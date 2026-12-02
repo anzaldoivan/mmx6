@@ -29,6 +29,8 @@ raise protected 1 2026-10-25 2.0 no-rom: gamestr check + badges --check
 raise protected 1 2026-11-06 2.6 T31 mmx4 repin to 4e16dfc: campaign.md:556,563,597 pin text
 raise protected 1 2026-11-22 3.3 T38 build.yml stages extracted per version, byte check at build/us
 raise protected 1 2026-12-02 RET-02: owner-authorized one-time transfer of tools/psxd_floor.py to repository-local governance
+raise protected 2 2026-12-02 CI-02: owner-authorized floor workflow and pinned compiler build workflow changes
+raise protected 1 2026-12-02 local-tool tools/psxd_publish.py 6afd75ac36914e537b79b3e106366cdebc18973bdcfccf081df5854d8bbe3eb0 BM-03: owner-authorized public ByteMatch publisher transition
 raise placeholder 8 2026-11-02 T9: 8 movement asm bodies banked to C bring their func_ names into the count
 raise placeholder 3 2026-11-03 2.6 boot bank func_8001344C func_800139F4 func_800EDBA8
 raise placeholder 25 2026-11-06 2026-11-06 2.6 T26 front-end bank: 28 asm bodies banked to C bring their func_ names into the count

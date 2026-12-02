@@ -118,7 +118,7 @@ ASM_EVIDENCE = "config/asm-evidence.tsv"
 TOOLCHAIN = "config/toolchain.tsv"
 GUARD = "config/guard.tsv"
 VENDORED = "tools/psxd_floor.py"
-VERSION = "0.7.0"                                    # psxdecomp's version: a game's tool changes only to a later one
+VERSION = "0.7.0"                                    # historical version; tools are repository-owned
 
 
 class Fail(Exception):
@@ -1923,49 +1923,33 @@ GIT_LOCATION_ENV = ("GIT_DIR", "GIT_WORK_TREE", "GIT_OBJECT_DIRECTORY", "GIT_COM
                     "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_NAMESPACE", "GIT_PREFIX")
 
 
-DIGESTS_URL = "https://raw.githubusercontent.com/anzaldoivan/psxdecomp/v%s/digests.json"   # the plugin's tag holds the file
-DIGESTS_ENV = "PSXD_DIGESTS"                         # a file in the URL's place: a machine with no network, and the tests
-README_WORKFLOW = WORKFLOWS + "psxdecomp-readme.yml"
-_DIGESTS: dict[str, dict] = {}
+# Protected tools belong to this repository. A new, owner-reviewed baseline row binds an
+# authorization to one path and the exact SHA-256 of its candidate bytes. Historical rows
+# never authorize another change. Review the complete diff before accepting the row.
+LOCAL_TOOL_RAISE = re.compile(r"raise protected \d{1,9} \S+ local-tool(?: |$)")
 
 
-def released_digests(version: str) -> dict[str, str]:
-    """{path in a game: sha256} of the files that psxdecomp <version> delivers, as its release holds them. Raises Fail
-    when the release cannot be read: a tool that nothing vouches for is not accepted."""
-    if version not in _DIGESTS:
-        src = os.environ.get(DIGESTS_ENV)
-        try:
-            if src:
-                data = pathlib.Path(src).read_bytes()
-            else:
-                import urllib.request
-                with urllib.request.urlopen(DIGESTS_URL % version, timeout=20) as r:
-                    data = r.read()
-            doc = json.loads(data)
-        except Exception as e:                         # no network, no such release, no JSON
-            raise Fail("cannot read the digests of psxdecomp %s (%s): %s" % (version, src or DIGESTS_URL % version, e))
-        if not isinstance(doc, dict) or doc.get("version") != version or not isinstance(doc.get("files"), dict):
-            raise Fail("the digests at %s are not those of psxdecomp %s" % (src or DIGESTS_URL % version, version))
-        _DIGESTS[version] = doc["files"]
-    return _DIGESTS[version]
-
-
-def _released(tree: "Tree", rel: str, version: tuple) -> str | None:
-    """Why the file of a tree is not the one that psxdecomp <version> released, or None when it is."""
-    name = ".".join(map(str, version))
-    try:
-        want = released_digests(name).get(rel)
-    except Fail as e:
-        return str(e)
-    have = hashlib.sha256(tree.raw(rel) or b"").hexdigest()
-    return None if want == have else "it is not the file that psxdecomp %s released (sha256 %s, the release holds %s)" % (
-        name, have[:12], (want or "no such file")[:12])
-
-
-def tool_version(text: str | None) -> tuple[int, ...]:
-    """The VERSION of a tool's text as a tuple; () for a text with none (a tool from before psxdecomp 0.6.0)."""
-    m = re.search(r'^VERSION = "(\d+)\.(\d+)\.(\d+)"', text or "", re.M)
-    return tuple(int(x) for x in m.groups()) if m else ()
+def local_tool_changes(base: Tree, head: Tree, approvals: list[str]) -> tuple[list[str], list[str], bool]:
+    fails, infos, publisher_changed = [], [], False
+    unused = list(approvals)
+    for rel in TOOLS:
+        was, now = base.raw(rel), head.raw(rel)
+        if was == now:
+            continue
+        if now is None:
+            fails.append("%s is gone: retire or rename a tool in a separate reviewed transition" % rel)
+            continue
+        digest = hashlib.sha256(now).hexdigest()
+        pattern = r"raise protected 1 \d{4}-\d\d-\d\d local-tool %s %s \S.*" % (re.escape(rel), digest)
+        matching = [line for line in unused if re.fullmatch(pattern, line)]
+        if len(matching) != 1:
+            fails.append("%s changed: needs exactly one new local-tool authorization for sha256 %s" % (rel, digest))
+            continue
+        unused.remove(matching[0])
+        infos.append("%s: local-tool authorization for sha256 %s (owner review required)" % (rel, digest))
+        publisher_changed |= rel == TOOLS[1]
+    fails += ["unused or invalid local-tool authorization: %s" % line for line in unused]
+    return fails, infos, publisher_changed
 
 
 def record_table(tree: Tree, table: str) -> dict[str, str]:
@@ -2008,48 +1992,12 @@ def _hook_rows(conf: dict) -> list[tuple[str, str, frozenset, str]]:
     return out
 
 
-def protected_findings(base: Tree, head: Tree, online: bool = False) -> tuple[list[str], list[str], bool]:
-    """(what a change may not do to the files that carry the floor, the INFO lines, a tool was replaced and that is
-    accepted). Each file is valid when it is valid against the tree the change starts from:
-    - psxdecomp's two tools are the same bytes, or a later version. `online` (CI, the pre-push hook): and the bytes
-      that psxdecomp released for that version (`released_digests`). A version number alone is no proof;
-    - a workflow is the same bytes (a new workflow is free; psxdecomp's own changes as its tools do);
-    - the settings keep each hook that runs a psxdecomp tool, each deny rule, and no `disableAllHooks`;
-    - the guard keeps each `deny` row and gets no `allow` row;
-    - the record keeps each value of [own], [trial], [floor] and [debt], and a file that such a value names keeps its
-      bytes (a script) or its lines (a ledger)."""
-    out, infos, replaced = [], [], False
-    for rel in TOOLS:
-        was, now = base.raw(rel), head.raw(rel)
-        if was is None or was == now:
-            continue
-        if now is None:
-            out.append("%s is gone" % rel)
-            continue
-        v0, v1 = tool_version(base.read(rel)), tool_version(head.read(rel))
-        text = lambda v: ".".join(map(str, v)) or "no version"  # noqa: E731
-        if v1 < v0:
-            out.append("%s went from version %s back to %s" % (rel, text(v0), text(v1)))
-        elif v1 == v0:
-            out.append("%s changed and its version did not (%s): a tool changes only with an upgrade of psxdecomp" % (
-                rel, text(v0)))
-        else:
-            why = _released(head, rel, v1) if online else None
-            if why:
-                out.append("%s changed: %s" % (rel, why))
-                continue
-            replaced = True
-            infos.append("%s: version %s -> %s%s" % (rel, text(v0), text(v1), ", the released file" if online else
-                                                     " (CI and the pre-push hook compare it with the released digest)"))
+def protected_findings(base: Tree, head: Tree) -> list[str]:
+    """Protected workflows, hooks, guard rules and project checks keep their base policy.
+    Local tool changes are checked separately against path-specific authorizations."""
+    out = []
     for rel in sorted(p for p in base.paths if p.startswith(WORKFLOWS)):
-        if base.raw(rel) == head.raw(rel):
-            continue
-        if rel == README_WORKFLOW and head.has(rel):     # psxdecomp's own workflow changes with an upgrade, as its tools do
-            why = _released(head, rel, tool_version(head.read(VENDORED))) if online else None if replaced else "no tool changed with it"
-            if not why:
-                continue
-            out.append("%s changed: %s" % (rel, why))
-        else:
+        if base.raw(rel) != head.raw(rel):
             out.append("%s %s" % (rel, "is gone" if not head.has(rel) else "changed: a workflow that exists keeps its bytes"))
     old, new = _settings(base), _settings(head)
     if new.get("_broken"):
@@ -2087,7 +2035,7 @@ def protected_findings(base: Tree, head: Tree, online: bool = False) -> tuple[li
     named: list[str] = []
     for table in RECORD_TABLES:
         vals0, vals1 = record_table(base, table), record_table(head, table)
-        if base.has(RECORD) and not replaced:
+        if base.has(RECORD):
             out += ["%s [%s] %s is new (%r): a key of this table changes what a check reads" % (RECORD, table, key, vals1[key])
                     for key in sorted(vals1) if key not in vals0]
         for key, val in sorted(vals0.items()):
@@ -2105,7 +2053,7 @@ def protected_findings(base: Tree, head: Tree, online: bool = False) -> tuple[li
                 out.append("%s lost or changed %d line(s) (the record names it: a ledger keeps its lines)" % (rel, len(lost)))
         elif was != now:
             out.append("%s changed (the record names it: a check of the game's own keeps its bytes)" % rel)
-    return out, infos, replaced
+    return out
 
 
 def _baseline_ok(tree: Tree) -> bool:
@@ -2153,17 +2101,21 @@ def _source_args(tree: Tree) -> list[str]:
     return [] if tree.source is None else ["--staged"] if tree.source == INDEX else ["--rev", tree.source]
 
 
-def transition(repo, base: Tree, head: Tree, online: bool = False) -> tuple[list, list, bool]:
+def transition(repo, base: Tree, head: Tree) -> tuple[list, list, bool]:
     """([(check, detail)], the INFO lines, a tool was replaced) for the change from the tree `base` to `head`: the
     two ends of a change decide, whatever the commits between them hold."""
     fails, infos = admission(repo, base, head)
-    found, more, replaced = protected_findings(base, head, online)
+    found = protected_findings(base, head)
     found += ["policy: " + d for ck, d in fails if ck == "policy"]       # a change of the policy is a protected change
     fails = [f for f in fails if f[0] != "policy"]
     other = parse_baseline(base.read(BASELINE)).other
-    slack = sum(int(m[1]) for l in parse_baseline(head.read(BASELINE)).other if l not in other
-                for m in [re.fullmatch(r"raise protected (\d{1,9}) \S+ \S.*", l)] if m)
-    infos += more
+    new_rows = [line for line in parse_baseline(head.read(BASELINE)).other if line not in other]
+    local = [line for line in new_rows if LOCAL_TOOL_RAISE.match(line)]
+    tool_fails, tool_infos, publisher_changed = local_tool_changes(base, head, local)
+    fails += [("protected", f) for f in tool_fails]
+    infos += tool_infos
+    slack = sum(int(m[1]) for line in new_rows if line not in local
+                for m in [re.fullmatch(r"raise protected (\d{1,9}) \S+ \S.*", line)] if m)
     if found and len(found) <= slack:
         infos += ["protected, and a `raise protected` line of the change allows it: %s" % f for f in found]
     else:
@@ -2172,7 +2124,7 @@ def transition(repo, base: Tree, head: Tree, online: bool = False) -> tuple[list
     if rc:
         fails += [("style", l[11:]) for l in lines if l.startswith("STYLE FAIL ")] or [
             ("style", "exit %d: %s" % (rc, (lines or ["no output"])[-1]))]
-    return fails, infos, replaced
+    return fails, infos, publisher_changed
 
 
 def state(repo, tree: Tree, here: bool = True, base: Tree | None = None) -> list[tuple[str, str]]:
@@ -2222,19 +2174,20 @@ def _rev(repo, name: str) -> str | None:
     return r.stdout.strip() if r.returncode == 0 and r.stdout.strip() else None
 
 
-def _handover(repo, tree: Tree, args: list[str]) -> tuple[int, str] | None:
-    """Run the gate again with the tools that `tree` holds, from a temporary folder: (its exit code, its output).
-    None when the tree holds the very tool that runs."""
-    mine = pathlib.Path(__file__).read_bytes()
-    if tree.raw(VENDORED) in (None, mine):
-        return None
+def _handover(repo, tree: Tree, args: list[str]) -> tuple[int, str]:
+    """Validate with the same floor judge and the explicitly authorized candidate publisher.
+    Never execute a candidate floor to judge the change that introduces it."""
+    publisher = tree.raw(TOOLS[1])
+    if publisher is None:
+        raise Fail("authorized publisher is missing")
     with tempfile.TemporaryDirectory() as td:
-        for rel in TOOLS:
-            if tree.raw(rel) is not None:
-                (pathlib.Path(td) / pathlib.Path(rel).name).write_bytes(tree.raw(rel))
-        r = subprocess.run([sys.executable, "-I", str(pathlib.Path(td) / pathlib.Path(VENDORED).name), "gate", *args,
-                            "--repo", str(repo)], capture_output=True, text=True)
-    return r.returncode, r.stdout + r.stderr
+        floor = pathlib.Path(td) / pathlib.Path(VENDORED).name
+        pub = pathlib.Path(td) / pathlib.Path(TOOLS[1]).name
+        floor.write_bytes(pathlib.Path(__file__).read_bytes())
+        pub.write_bytes(publisher)
+        r = subprocess.run([sys.executable, "-I", str(floor), "gate", *args, "--repo", str(repo)],
+                           capture_output=True, text=True)
+        return r.returncode, r.stdout + r.stderr
 
 
 def cmd_gate(repo, mode: str, rng: str | None = None, part: str = "all") -> int:
@@ -2276,7 +2229,7 @@ def cmd_gate(repo, mode: str, rng: str | None = None, part: str = "all") -> int:
             args = ["--" + mode, "%s..%s" % (first or "0" * 40, tip)]
         replaced = False
         if part == "all" and base is not None:
-            fails, infos, replaced = transition(repo, base, head, mode in ("ci", "push"))
+            fails, infos, replaced = transition(repo, base, head)
             acts = developer_acts(base, head)
             if mode in ("staged", "bank"):
                 if acts and os.environ.get("CLAUDECODE"):
@@ -2413,6 +2366,25 @@ def self_test() -> int:
         if not ok:
             bad.append(name)
             print("  FAILED: %s%s" % (name, "" if detail is None else " — %r" % (detail,)))
+
+    class ToolTree:
+        def __init__(self, files):
+            self.files = files
+
+        def raw(self, rel):
+            return self.files.get(rel)
+
+    before = ToolTree({TOOLS[0]: b"base floor", TOOLS[1]: b"base publisher"})
+    after = ToolTree({TOOLS[0]: b"base floor", TOOLS[1]: b"new publisher"})
+    digest = hashlib.sha256(b"new publisher").hexdigest()
+    row = "raise protected 1 2026-12-02 local-tool %s %s test" % (TOOLS[1], digest)
+    check("local tools: no authorization refused", bool(local_tool_changes(before, after, [])[0]))
+    check("local tools: wrong digest refused", bool(local_tool_changes(before, after, [row.replace(digest, "0" * 64)])[0]))
+    check("local tools: wrong path refused", bool(local_tool_changes(before, after, [row.replace(TOOLS[1], TOOLS[0])])[0]))
+    check("local tools: duplicate authorization refused", bool(local_tool_changes(before, after, [row, row])[0]))
+    check("local tools: exact authorization accepted", local_tool_changes(before, after, [row])[::2] == ([], True))
+    check("local tools: unused authorization refused", bool(local_tool_changes(before, before, [row])[0]))
+    check("local tools: removal refused", bool(local_tool_changes(before, ToolTree({TOOLS[0]: b"base floor"}), [])[0]))
 
     check("a clean file has no debt", file_debt("src/a.c", C_CLEAN) == {}, file_debt("src/a.c", C_CLEAN))
     for kind, (text, want) in C_DEBT.items():

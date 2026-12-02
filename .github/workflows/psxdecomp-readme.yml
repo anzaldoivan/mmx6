@@ -1,9 +1,5 @@
-# .github/workflows/psxdecomp-readme.yml — the gate of the floor: the README standard, the writing style of the public
-# prose files, the readability debt of the source with its ledgers, and the frozen category ids
-# (written by psxdecomp's S10 and /psxdecomp:upgrade, which own this file; the standard is psxdecomp's docs/PUBLISHING.md, and `python3 tools/psxd_floor.py --help` lists the debt kinds). No
-# game data needed: it reads README.md, the public prose files (every published `.md` file), the tracked source,
-# config/style-ratchet.txt, config/debt-baseline.txt, config/names.tsv, config/asm-evidence.tsv,
-# config/public-paths.txt, config/categories.tsv, config/discs.tsv and the tracked hash records.
+# Repository-owned floor gate: base-commit policy, source debt, public prose and category history.
+# Keep the existing workflow and job identity until the public repository cutover.
 name: psxdecomp-readme
 
 on:
@@ -25,26 +21,33 @@ jobs:
         with:
           fetch-depth: 0          # the gate reads the base of the change, and the category freeze every version
           persist-credentials: false
-      # One command holds every check of the floor (`python3 tools/psxd_floor.py --help`): the README lint, the
-      # writing style, the readability debt, the ledgers, the category ids and the files that carry
-      # the floor. The tools that judge are the ones of the commit that the change starts from, copied out of git: a
-      # change cannot rewrite its own judge. A tool that the change replaces must be a released psxdecomp tool.
-      - name: "the gate: the change against its base, with the tools of the base commit"
+      # PR and push transitions must use their actual base; never fall back to the candidate judge.
+      # A manual dispatch checks the current state without reinterpreting an old transition.
+      - name: Validate the transition with the base commit's tools
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          EVENT: ${{ github.event_name }}
         run: |
           set -eu
+          if [ "$EVENT" = workflow_dispatch ]; then
+            BASE=$(git rev-parse HEAD)
+          fi
+          case "$BASE" in
+            ""|0000000000000000000000000000000000000000)
+              echo "::error::Missing transition base"
+              exit 1
+              ;;
+          esac
+          git merge-base --is-ancestor "$BASE" HEAD
           judge="$RUNNER_TEMP/psxd-judge"
           mkdir -p "$judge"
-          case "$BASE" in
-            ""|0000000000000000000000000000000000000000) BASE=$(git merge-base HEAD "origin/$DEFAULT_BRANCH" 2>/dev/null || true) ;;
-          esac
-          if [ -n "$BASE" ] && git show "$BASE:tools/psxd_floor.py" > "$judge/psxd_floor.py" 2>/dev/null \
-              && git show "$BASE:tools/psxd_publish.py" > "$judge/psxd_publish.py" 2>/dev/null \
-              && python3 "$judge/psxd_floor.py" gate --help > /dev/null 2>&1; then
-            python3 "$judge/psxd_floor.py" gate --ci "$BASE..HEAD"
-          else
-            echo "::notice::the base commit holds no gate yet: the tools of this commit judge it, this once"
-            python3 tools/psxd_floor.py gate --ci "${BASE:-0000000000000000000000000000000000000000}..HEAD"
+          git show "$BASE:tools/psxd_floor.py" > "$judge/psxd_floor.py"
+          git show "$BASE:tools/psxd_publish.py" > "$judge/psxd_publish.py"
+          python3 -I "$judge/psxd_floor.py" gate --ci "$BASE..HEAD"
+
+          # Exercise the candidate's synthetic tests only for tooling changes or a manual check.
+          if [ "$EVENT" = workflow_dispatch ] || ! git diff --quiet "$BASE" HEAD -- \
+              tools/psxd_floor.py tools/psxd_publish.py .github/workflows/psxdecomp-readme.yml; then
+            python3 tools/psxd_floor.py --self-test
+            python3 tools/psxd_publish.py --self-test
           fi

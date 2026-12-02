@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""publish.py — the publishing standard of a psxdecomp game repository: its README and its decomp.dev report.
+"""publish.py — the publishing standard of a psxdecomp game repository: its README and its bytematch.dev report.
 
     publish.py lint [README.md] [--repo DIR] [--categories TSV] [--discs TSV] [--release]
                                           the README against the standard: FAIL / WARN / INFO lines; exit 1 on a FAIL
@@ -127,18 +127,16 @@ EXE_RE = re.compile(r"^[A-Z]{4}_\d{3}\.\d{2}$")             # SLUS_013.95
 SHA1_RE = re.compile(r"\b[0-9a-f]{40}\b")
 TODO_PHASE = "TODO(phase-"
 
-# ---- decomp.dev (encounter/decomp.dev main, read 2026-10-04: crates/images/src/badge.rs, crates/github/src/lib.rs)
-BADGE_MEASURES = {"fuzzy_match_percent", "fuzzy_match", "matched_code_percent", "matched_code", "code",
-                  "matched_code_bytes", "matched_code_size", "matched_data_percent", "matched_data", "data",
-                  "matched_data_bytes", "matched_data_size", "matched_functions", "functions",
-                  "matched_functions_percent", "complete_code_percent", "complete_code", "complete_code_bytes",
-                  "complete_code_size", "complete_data_percent", "complete_data", "complete_data_bytes",
-                  "complete_data_size", "complete_units", "complete_units_percent"}
-DECOMPDEV = "https://decomp.dev"
-DD_URL = re.compile(r"https?://decomp\.dev/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+?)(\.svg)?(?:\?([^\s)\"'<>\]]*))?"
+# ---- ByteMatch badges (https://bytematch.dev/docs/api)
+BADGE_MEASURES = {"fuzzy_match_percent", "matched_code_percent", "matched_code",
+                  "matched_data_percent", "matched_data", "matched_functions", "matched_functions_percent",
+                  "complete_code_percent", "complete_code", "complete_data_percent", "complete_data",
+                  "complete_units"}
+BYTEMATCH = "https://bytematch.dev"
+BM_URL = re.compile(r"https?://bytematch\.dev/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+?)(\.svg)?(?:\?([^\s)\"'<>\]]*))?"
                     r"(?=[\s)\"'<>\]]|$)")
-DD_RESERVED = {"api", "manage", "login", "logout", "auth", "assets", "static", "projects", "about"}
-REPORT_VERSION = 2                         # objdiff-core REPORT_VERSION: decomp.dev refuses any other after migrate()
+BM_RESERVED = {"api", "manage", "login", "logout", "auth", "assets", "static", "projects", "about"}
+REPORT_VERSION = 2                         # objdiff-core REPORT_VERSION: bytematch.dev refuses any other after migrate()
 ARTIFACT = re.compile(r"^[A-Za-z0-9._-]+_report$")
 
 # ---- what psxdecomp writes into a game repository from this standard (S10, /psxdecomp:upgrade) -------------------
@@ -304,7 +302,7 @@ def parse_categories(text: str, what: str = CATEGORIES_REL) -> tuple[list[dict],
         if k in ids and ids[k]["status"] != "active":
             errs.append("%s: %r must stay active" % (what, k))
         elif k not in ids:
-            errs.append("%s: %r is required (decomp.dev's guide: `game` and `sdk`)" % (what, k))
+            errs.append("%s: %r is required (bytematch.dev's guide: `game` and `sdk`)" % (what, k))
     return rows, errs
 
 
@@ -426,15 +424,15 @@ class RenderError(Exception):
 
 
 def badge(slug: str, label: str, measure: str, category: str) -> str:
-    return "%s/%s.svg?mode=shield&label=%s&measure=%s&category=%s" % (DECOMPDEV, slug, label, measure, category)
+    return "%s/%s.svg?mode=shield&label=%s&measure=%s&category=%s" % (BYTEMATCH, slug, label, measure, category)
 
 
 def progress_row(slug: str, r: dict) -> str:
     """One `| Category | Name | Status |` row: the Code and Functions badges of r's id, each linked to its page."""
-    page = "%s/%s?category=%s" % (DECOMPDEV, slug, r["id"])
+    page = "%s/%s?category=%s" % (BYTEMATCH, slug, r["id"])
     return "| `%s` | %s | [![Code](%s)](%s) [![Functions](%s)](%s) |" % (
-        r["id"], r["name"].replace("|", "\\|"), badge(slug, "Code", "code", r["id"]), page,
-        badge(slug, "Functions", "functions", r["id"]), page)
+        r["id"], r["name"].replace("|", "\\|"), badge(slug, "Code", "matched_code_percent", r["id"]), page,
+        badge(slug, "Functions", "matched_functions", r["id"]), page)
 
 
 # The one published number, said once under the table (generated: the README's prose never types a number).
@@ -483,8 +481,8 @@ def typed_numbers(lines: list[str], span: tuple[int, int], code: set) -> list[tu
 
 def render_progress(ctx: Ctx) -> list[str]:
     if ctx.categories is None:
-        return ["*Not published yet.* The progress table and its [decomp.dev](%s) badges appear here with the "
-                "project's first progress report. `config/categories.tsv` names what they count." % DECOMPDEV]
+        return ["*Not published yet.* The progress table and its [ByteMatch](%s) badges appear here with the "
+                "project's first progress report. `config/categories.tsv` names what they count." % BYTEMATCH]
     if ctx.categories_errs:
         raise RenderError("config/categories.tsv: %s" % ctx.categories_errs[0])
     if not ctx.slug:
@@ -501,10 +499,10 @@ def render_progress(ctx: Ctx) -> list[str]:
             out += ["", "<details><summary><code>%s</code>: %d overlay%s</summary>" % (
                 r["id"], len(kids), "" if len(kids) == 1 else "s"), ""] + head
             out += [progress_row(s, k) for k in kids] + ["", "</details>"]
-    out += ["", PROGRESS_NOTE, "", "Progress bars powered by [decomp.dev][psxd-progress].", "",
-            "[psxd-code]: %s" % badge(s, "Code", "code", "game"),
-            "[psxd-functions]: %s" % badge(s, "Functions", "functions", "game"),
-            "[psxd-progress]: %s/%s" % (DECOMPDEV, s)]
+    out += ["", PROGRESS_NOTE, "", "Progress bars powered by [ByteMatch][psxd-progress].", "",
+            "[psxd-code]: %s" % badge(s, "Code", "matched_code_percent", "game"),
+            "[psxd-functions]: %s" % badge(s, "Functions", "matched_functions", "game"),
+            "[psxd-progress]: %s/%s" % (BYTEMATCH, s)]
     return out
 
 
@@ -802,7 +800,7 @@ def lint(text: str, ctx: Ctx, release: bool = False) -> list[tuple[str, str, str
                     i + 1, marker("finished")))
     # the one published number: no percent or count typed in ## Progress; a second numbers block is said so
     for i, num in typed_numbers(lines, spans.get("Progress", (0, 0)), code):
-        add("FAIL", "numbers", "line %d: `%s` is typed in ## Progress: the decomp.dev report is the one published "
+        add("FAIL", "numbers", "line %d: `%s` is typed in ## Progress: the bytematch.dev report is the one published "
             "number; say it in words, or let the generated block show it" % (i + 1, num))
     begins = [i for i, l in enumerate(lines) if l.strip() == GAME_BLOCK[0] and i not in code]
     for i in begins:
@@ -814,7 +812,7 @@ def lint(text: str, ctx: Ctx, release: bool = False) -> list[tuple[str, str, str
             add("FAIL", "numbers", "line %d: the numbers block `%s` has no `<!-- generated by … -->` line: a tool "
                 "writes a published number, never a person" % (i + 1, GAME_BLOCK[0]))
         else:
-            add("WARN", "numbers", "line %d: a second numbers block (`%s`) beside the decomp.dev report: the report "
+            add("WARN", "numbers", "line %d: a second numbers block (`%s`) beside the bytematch.dev report: the report "
                 "is the one published number; retire the block" % (i + 1, GAME_BLOCK[0]))
     # the records behind the blocks
     if ctx.categories is None:
@@ -832,27 +830,27 @@ def lint(text: str, ctx: Ctx, release: bool = False) -> list[tuple[str, str, str
             if h not in known:
                 add("FAIL", "disc", "line %d: SHA-1 %s is in no tracked record (config/medium.sha1, "
                     "config/check.*.sha, manifest/*.jsonl, extracted/*/manifest.jsonl)" % (i + 1, h))
-    # decomp.dev URLs: this repository, a real measure, a registered category
+    # bytematch.dev URLs: this repository, a real measure, a registered category
     ids = {r["id"] for r in active(ctx.categories)}
     for i, l in enumerate(lines):
-        for m in DD_URL.finditer(l):
+        for m in BM_URL.finditer(l):
             owner, name, svg, query = m[1], m[2], m[3], m[4] or ""
-            if not svg and owner.lower() in DD_RESERVED:
+            if not svg and owner.lower() in BM_RESERVED:
                 continue
             if not ctx.slug:
-                add("FAIL", "badges", "line %d: a decomp.dev URL, but no GitHub `origin` remote to check it "
+                add("FAIL", "badges", "line %d: a bytematch.dev URL, but no GitHub `origin` remote to check it "
                     "against" % (i + 1))
             elif ("%s/%s" % (owner, name)).lower() != ctx.slug.lower():
-                add("FAIL", "badges", "line %d: decomp.dev/%s/%s is not this repository (%s)" % (
+                add("FAIL", "badges", "line %d: bytematch.dev/%s/%s is not this repository (%s)" % (
                     i + 1, owner, name, ctx.slug))
             q = urllib.parse.parse_qs(query.replace("&amp;", "&"))
             for meas in q.get("measure", []):
                 if meas not in BADGE_MEASURES:
-                    add("FAIL", "badges", "line %d: measure=%s is not one decomp.dev renders (\"Unknown measure\")"
+                    add("FAIL", "badges", "line %d: measure=%s is not one bytematch.dev renders (\"Unknown measure\")"
                         % (i + 1, meas))
             for cat in q.get("category", []):
                 if cat not in ids:
-                    add("FAIL", "badges", "line %d: category=%s is not an active id in %s; decomp.dev would "
+                    add("FAIL", "badges", "line %d: category=%s is not an active id in %s; bytematch.dev would "
                         "silently show the whole report" % (i + 1, cat, CATEGORIES_REL))
     # Repository layout: every path is real (tracked, or git-ignored like the folder for your own dump)
     if "Repository layout" in spans:
@@ -1059,7 +1057,7 @@ def validate(report, artifact: str | None = None, version: str | None = None, ca
     errs: list[str] = []
     if artifact is not None:
         if not ARTIFACT.match(artifact):
-            errs.append("artifact %r: decomp.dev reads an artifact named <version>_report" % artifact)
+            errs.append("artifact %r: bytematch.dev reads an artifact named <version>_report" % artifact)
         elif version is not None and artifact != "%s_report" % version:
             errs.append("artifact %r: the version %r wants %s_report" % (artifact, version, version))
         if exe is not None and artifact != "%s_report" % exe:
@@ -1068,7 +1066,7 @@ def validate(report, artifact: str | None = None, version: str | None = None, ca
         errs.append("--exe %s needs --artifact (the upload's name, %s_report)" % (exe, exe))
     top = _walk(report, "Report", "report", errs)
     if top.get("version") != REPORT_VERSION:
-        errs.append("report.version %r: emit %d (decomp.dev reads a v2 report's category measures as written and "
+        errs.append("report.version %r: emit %d (bytematch.dev reads a v2 report's category measures as written and "
                     "refuses unknown versions)" % (_get(report, "version"), REPORT_VERSION))
     _measures(top.get("measures", {}), "report.measures", errs)
     units = _get(report, "units", []) if isinstance(report, dict) else []
@@ -1086,7 +1084,7 @@ def validate(report, artifact: str | None = None, version: str | None = None, ca
         if declared.count(cid) > 1 and declared.index(cid) == i:
             errs.append("%s: id declared %d times" % (where, declared.count(cid)))
         if "." in cid and cid.split(".", 1)[0] not in declared:
-            errs.append("%s: its parent %r is not a category (decomp.dev nests `parent.child` under parent)"
+            errs.append("%s: its parent %r is not a category (bytematch.dev nests `parent.child` under parent)"
                         % (where, cid.split(".", 1)[0]))
         cm = _walk(c, "ReportCategory", where, []).get("measures", {})
         _measures(cm, where + ".measures", errs)
@@ -1206,7 +1204,7 @@ def categorize(report: dict, categories: list[dict]) -> tuple[dict, list[str]]:
         if r["id"] not in used:
             errs.append("active category %r: no unit lists it (retire it, or emit it)" % r["id"])
         elif not int(aggregate([u for u in units if r["id"] in unit_categories(u)])["total_code"]):
-            errs.append("active category %r has no code: decomp.dev would show it 100%% matched; a file with no "
+            errs.append("active category %r has no code: bytematch.dev would show it 100%% matched; a file with no "
                         "code belongs to no category" % r["id"])
     out = {"measures": aggregate(units), "units": units, "version": REPORT_VERSION,
            "categories": [{"id": r["id"], "name": r["name"],
@@ -5422,7 +5420,7 @@ def self_test() -> int:
         check("render is idempotent", render(text, ctx) == text)
         (repo / CONFIG_REL).write_text('[public]\nrepo = "example/synthetic-public"\n', encoding="utf-8")
         check("split mode: the README names [public].repo, not dev's origin",
-              Ctx(repo).slug == "example/synthetic-public" and "decomp.dev/example/synthetic-public" in render(
+              Ctx(repo).slug == "example/synthetic-public" and "bytematch.dev/example/synthetic-public" in render(
                   SELF_README, Ctx(repo)), Ctx(repo).slug)
         (repo / CONFIG_REL).unlink()
         named = make_targets_named("make -j 8 -C . -f Makefile build; echo done && make check|tee x  # make sure")
@@ -5444,11 +5442,11 @@ def self_test() -> int:
                 ("lint unknown h2", lambda t: t.replace("## Getting started", "## Status\n\nx\n\n## Getting started"),
                  "not a section", 0),
                 ("lint missing h3", lambda t: t.replace("### Reference", "### Links"), "missing ### Reference", 0),
-                ("lint bad measure", lambda t: t + "\n![x](https://decomp.dev/example/synthetic-decomp.svg?"
+                ("lint bad measure", lambda t: t + "\n![x](https://bytematch.dev/example/synthetic-decomp.svg?"
                  "measure=percent)\n", "measure=percent", 0),
-                ("lint unknown category", lambda t: t + "\n![x](https://decomp.dev/example/synthetic-decomp.svg?"
+                ("lint unknown category", lambda t: t + "\n![x](https://bytematch.dev/example/synthetic-decomp.svg?"
                  "category=ovl.stage9)\n", "category=ovl.stage9", 0),
-                ("lint other repo", lambda t: t + "\n[p](https://decomp.dev/other/repo)\n", "not this repository", 0),
+                ("lint other repo", lambda t: t + "\n[p](https://bytematch.dev/other/repo)\n", "not this repository", 0),
                 ("lint stale block", lambda t: t.replace("| `main` | Main executable", "| `main` | Main"), "stale", 0),
                 ("lint layout path", lambda t: t.replace("`config/`", "`include/`"), "include/ does not exist", 0),
                 ("lint make target", lambda t: t.replace("make build", "make all"), "`make all`", 0),
@@ -5528,7 +5526,7 @@ def self_test() -> int:
         (repo / CATEGORIES_REL).unlink()
         bare = Ctx(repo)
         t2 = render(text, bare)
-        check("render before phase 1.9", "Not published yet" in t2 and "decomp.dev/example" not in t2)
+        check("render before phase 1.9", "Not published yet" in t2 and "bytematch.dev/example" not in t2)
         got = lint(t2, bare)
         check("lint before phase 1.9", [f[0] for f in got] == ["INFO"], got)
         check("lint --release needs the list", any(f[0] == "FAIL" and f[1] == "categories"

@@ -1,7 +1,7 @@
 # .github/workflows/build.yml — the byte check of every change to the PUBLIC repository, and its decomp.dev report
 # (TEMPLATE; /psxdecomp:upgrade fills what it knows and writes the file only when absent). Placeholders: anzaldoivan/mmx6 (the
 # public OWNER/NAME, `[public].repo`), "SLUS_013.95" (the boot executables, quoted, comma-separated: one required check
-# `build <EXE>` each), mkdir -p .toolchain/2.95.2-psx && curl -fsSL -o /tmp/cc.tgz https://github.com/decompals/old-gcc/releases/download/0.17/gcc-2.95.2-psx.tar.gz && echo "932ed3669710a82b12570c29c46ff42989b6505b2af10db84d4551d55dfc0b1c  /tmp/cc.tgz" | sha256sum -c - && tar -xzf /tmp/cc.tgz -C .toolchain/2.95.2-psx cc1 (fetches the compiler by pinned sha256, as the game's recipe does; runs with
+# `build <EXE>` each), mkdir -p .toolchain/2.95.2-psx && curl -fsSL --retry 3 --retry-all-errors --retry-max-time 120 --connect-timeout 15 --max-time 90 -o /tmp/cc.tgz https://github.com/decompals/old-gcc/releases/download/0.17/gcc-2.95.2-psx.tar.gz && echo "932ed3669710a82b12570c29c46ff42989b6505b2af10db84d4551d55dfc0b1c  /tmp/cc.tgz" | sha256sum -c - && tar -xzf /tmp/cc.tgz -C .toolchain/2.95.2-psx cc1 (fetches the compiler by pinned sha256, as the game's recipe does; runs with
 # network and without game files), ln -sfn /work/.toolchain /opt/cc && make -j4 split build (e.g. `make split build`), python3 tools/gen_objdiff.py && objdiff-cli report generate -p /work -o /tmp/r.json && python3 tools/psxd_publish.py categorize /tmp/r.json --categories config/categories.tsv -o report.json (the game's report
 # generator, Phase 9; writes report.json for $EXE).
 #
@@ -99,7 +99,7 @@ jobs:
 
       # PR code from here on runs only in containers on $RUNNER_TEMP/work (no .git, no game files yet, network on)
       - name: Fetch the toolchain (pinned sha256)
-        run: docker run --rm -v "$RUNNER_TEMP/work:/work" -w /work "$IMAGE" sh -c 'mkdir -p .toolchain/2.95.2-psx && curl -fsSL -o /tmp/cc.tgz https://github.com/decompals/old-gcc/releases/download/0.17/gcc-2.95.2-psx.tar.gz && echo "932ed3669710a82b12570c29c46ff42989b6505b2af10db84d4551d55dfc0b1c  /tmp/cc.tgz" | sha256sum -c - && tar -xzf /tmp/cc.tgz -C .toolchain/2.95.2-psx cc1'
+        run: docker run --rm -v "$RUNNER_TEMP/work:/work" -w /work "$IMAGE" sh -c 'mkdir -p .toolchain/2.95.2-psx && curl -fsSL --retry 3 --retry-all-errors --retry-max-time 120 --connect-timeout 15 --max-time 90 -o /tmp/cc.tgz https://github.com/decompals/old-gcc/releases/download/0.17/gcc-2.95.2-psx.tar.gz && echo "932ed3669710a82b12570c29c46ff42989b6505b2af10db84d4551d55dfc0b1c  /tmp/cc.tgz" | sha256sum -c - && tar -xzf /tmp/cc.tgz -C .toolchain/2.95.2-psx cc1'
 
       - name: Stage the build's inputs
         env:

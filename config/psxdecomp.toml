@@ -62,6 +62,7 @@ recipe = "macos-arm64"
 # [delivered]: the sha256 of each owned file as psxdecomp last wrote it. A copy edited here since then is
 # never overwritten unasked (`upgrade apply --take <action>`).
 [delivered]
+# Historical framework delivery only; the publisher is now maintained locally.
 "tools/psxd_publish.py" = "f9d9b2b7977565c43f41013934b5f646744cdc3a82910cb06be7838c1fab3325"
 ".github/workflows/psxdecomp-readme.yml" = "e9d3f804fafd86930432b25af7c83f54f21fb81929750f5e84cec680585dfb35"
 "tools/psxd_floor.py" = "917628634786462d34b17f4c3f4f6b4d1240dc344a143b011dda7439c947ea12"

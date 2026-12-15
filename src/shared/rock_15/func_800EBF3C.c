@@ -5,7 +5,7 @@
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 #endif
 
-M2C_UNK animate_object();
+void animate_object();
 extern s16 D_800970AA;
 
 void func_800EBF3C(void* arg0) {

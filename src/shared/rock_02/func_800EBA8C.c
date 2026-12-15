@@ -6,7 +6,7 @@
 extern u8 D_800FAD30[][4];
 
 s32 func_800179A4(void*, s32);
-void func_8002C9B0();
+s32 func_8002C9B0();
 s32 func_8002CBFC();
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
 

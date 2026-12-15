@@ -1,5 +1,6 @@
 // rolefeed (3.1 T4): func_800EE368 of src/rock_18/E9860.c
 #include "common.h"
+#include "mmx6/version_values.h"
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
@@ -64,7 +65,7 @@ void func_800EE368(struct X4_BaseObj* self) {
     }
     DIGIT(base + 0xA, 4);
     DIGIT(base + 0xB, 10);
-    if (time > 0x57E3F) {
+    if (time > 100 * 60 * FRAMES_PER_SECOND - 1) {
         DIGIT(base + 9, 0);
         DIGIT(base + 9, 2);
         DIGIT(base + 5, 6);
@@ -79,16 +80,21 @@ void func_800EE368(struct X4_BaseObj* self) {
         DIGIT(base, 12);
         DIGIT(base, 14);
     } else {
-        hours = time / 3600;
-        minutes = time / 60;
+        hours = time / (60 * FRAMES_PER_SECOND);
+        minutes = time / FRAMES_PER_SECOND;
+#if VERSION > VER_US
+        minutes %=
+            FRAMES_PER_SECOND; /* EU: minutes mod 50, not minus hours * 60 */
+#else
         minutes -= hours * 60;
-        seconds = time % 60;
+#endif
+        seconds = time % FRAMES_PER_SECOND;
         if (hours >= 100) {
             hours = 99;
         }
         PAIR(hours, 0);
         PAIR(minutes, 6);
-        seconds = seconds * 100 / 60;
+        seconds = seconds * 100 / FRAMES_PER_SECOND;
         PAIR(seconds, 12);
     }
     self->state = 2;

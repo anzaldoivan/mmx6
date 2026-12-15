@@ -3,7 +3,7 @@
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
 M2C_UNK func_8003D308(M2C_UNK, M2C_UNK);
 

@@ -1,0 +1,4 @@
+# symport: config/eu/rock_20.manual.txt -- manual rows for config/eu/rock_20.yaml, kept by tools/mmx6/symport.py port.
+# symport: One row per key: <key> TAB <US value> TAB <EU value or -> TAB # <why>.
+# symport: Fill an EU value only from evidence. Then run symport.py port again.
+options.gp_value	0x8008EAA4	0x8008EAF0	# EU gp: lui/addiu gp at EU 80054BA4, the port of the US __start pair (fill)

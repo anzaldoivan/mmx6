@@ -1,21 +1,6 @@
-#ifdef NON_MATCHING
-#include "common.h"
-
-extern s8 D_800CD40C;
-extern s8 D_80097418;
-extern s32 D_800E2E1C;
-
-void func_80018774(s32 arg0) {
-    if ((*(u8*)&D_800CD40C) != 0) {
-        D_800E2E1C = arg0;
-        D_80097418 = 1;
-    }
-}
-#else
 // clang-format off
-INCLUDE_ASM("main/nonmatchings/120A0", func_80018774);
+#include "../shared/main/func_80018774.c"
 // clang-format on
-#endif
 
 #include "common.h"
 #include "mmx6/globals.h"
@@ -196,7 +181,7 @@ void func_80018B10(void) {
     }
 }
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/55C4.c:func_80016E84, AGPL-3.0; proven shared with X6 by exact signature adc4ba01bdcd (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/cd_music.c:func_80016E84, AGPL-3.0; proven shared with X6 by exact signature adc4ba01bdcd (see THIRD_PARTY.md). */
 #include "common.h"
 #include "psyq/libcd.h"
 #include "psyq/libetc.h"
@@ -234,7 +219,7 @@ void func_80018B60(void) {
 
 #include "common.h"
 
-s32 func_80018BE0(s32 arg0, u8* arg1) {
+s32 decompress(s32 arg0, u8* arg1) {
     u16* src;
     u16* dst;
     u16* p;
@@ -292,6 +277,7 @@ s32 func_80018BE0(s32 arg0, u8* arg1) {
 }
 
 #include "common.h"
+#include "mmx6/version_values.h"
 
 void func_8001A330(u8, s32, s32, s32, s32, s32);
 extern s32 D_800CCF60;
@@ -303,7 +289,7 @@ void func_80018CBC(void) {
     s32 m;
     s32 s;
 
-    if (D_800CCF60 > 0x57E3F) {
+    if (D_800CCF60 > 100 * 60 * FRAMES_PER_SECOND - 1) {
         d[0] = 9;
         d[1] = 9;
         d[2] = 5;
@@ -312,13 +298,14 @@ void func_80018CBC(void) {
         d[5] = 9;
     } else {
         x = D_800CCF60;
-        d[0] = x / 36000;
-        h = x / 3600;
+        d[0] = x / (600 * FRAMES_PER_SECOND);
+        h = x / (60 * FRAMES_PER_SECOND);
         d[1] = h % 60 % 10;
-        m = x / 60 - h * 60;
+        m = x / FRAMES_PER_SECOND - h * 60;
         d[2] = m / 10;
         d[3] = m % 10;
-        s = (x - x / 60 * 60) * 100 / 60;
+        s = (x - x / FRAMES_PER_SECOND * FRAMES_PER_SECOND) * 100 /
+            FRAMES_PER_SECOND;
         d[4] = s / 10;
         d[5] = s % 10;
     }
@@ -588,7 +575,7 @@ void func_800192CC(void) {
 #undef EB
 #else
 // clang-format off
-INCLUDE_ASM("main/nonmatchings/120A0", func_800192CC);
+INCLUDE_ASM("main/nonmatchings/18774", func_800192CC);
 // clang-format on
 #endif
 
@@ -812,7 +799,7 @@ void func_80019C84(void) {
 #undef GAUGE_BOX
 #else
 // clang-format off
-INCLUDE_ASM("main/nonmatchings/120A0", func_80019C84);
+INCLUDE_ASM("main/nonmatchings/18774", func_80019C84);
 // clang-format on
 #endif
 
@@ -842,7 +829,6 @@ void func_8001A278(void) {
 // clang-format off
 #include "../shared/main/func_8001A330.c"
 
-#ifdef NON_MATCHING
 #include "common.h"
 
 #define SCRATCH_3C (*(u8**)0x1F80003C)
@@ -850,7 +836,8 @@ void func_8001A278(void) {
 void func_8001A3D4(u8* o) {
     u8* p;
     s32 off;
-    s32 c;
+    // !FAKE: pin holds 0x7C10 in $3 so it is stored to +0x42 before the -1 stores (pin-free 42/48)
+    register s32 c asm("$3");
 
     *(s16*)(o + 0x40) = 0x1F00;
     p = SCRATCH_3C;
@@ -894,9 +881,6 @@ void func_8001A3D4(u8* o) {
 }
 
 #undef SCRATCH_3C
-#else
-INCLUDE_ASM("main/nonmatchings/120A0", func_8001A3D4);
-#endif
 // clang-format on
 
 #include "common.h"
@@ -985,12 +969,12 @@ void func_8001A604(s8* arg0) {
 #include "common.h"
 #include "mmx6/globals.h"
 
-void clear_object_slot(void* arg0);
+s32 ZeroObjectState();
 extern void (*D_80070C7C[])(s8*);
 
 void func_8001A674(s8* arg0) {
     if (D_800CCED1 == 0) {
-        ((void (*)())clear_object_slot)();
+        ((void (*)())ZeroObjectState)();
     } else {
         D_80070C7C[arg0[4]](arg0);
     }

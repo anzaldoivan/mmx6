@@ -4,7 +4,7 @@
 
 #define SCRATCH_4C (*(u8**)0x1F80004C)
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 s32 random_byte();
 extern s8 D_800CCF5C;
 #define D_800CCF5C (*(u8*)&D_800CCF5C)

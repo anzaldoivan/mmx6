@@ -18,8 +18,8 @@ M2C_UNK set_text_box_seen(M2C_UNK);
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 play_sound();
+s32 set_animation();
 M2C_UNK open_text_box(M2C_UNK, M2C_UNK, M2C_UNK);
 void func_800F9F7C(void* arg0, M2C_UNK arg1, M2C_UNK arg2);
 extern struct X4_EngineObj g_playthrough_state;

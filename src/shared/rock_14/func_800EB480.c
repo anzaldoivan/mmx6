@@ -3,7 +3,7 @@
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
 
-extern s32 func_80027BA0(s32 arg0, s32 arg1, s32 arg2, u8* arg3);
+s32 func_80027BA0();
 extern struct X4_PlayerObj g_Player;
 
 // clang-format on
@@ -15,7 +15,7 @@ extern struct X4_PlayerObj g_Player;
 
 #define SPAD (*(u8**)0x1F80004C)
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 void func_800EB6C8(struct X4_MainObj*);
 extern struct X4_PlayerObj g_Player;
 extern u8 D_800ED700[];

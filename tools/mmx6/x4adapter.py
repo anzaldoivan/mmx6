@@ -72,7 +72,8 @@ NAMES = ROOT / "config/x4/names.tsv"
 DOC = ROOT / "docs/x4-names.md"
 SCRATCH = ROOT / ".run/x4names"  # --widen intermediates: container only, never pulled or tracked
 GHIDRA = ROOT / "config/ghidra"
-WIDEN_HINT = "--widen runs in the container, after x4share.py --partners"
+WIDEN_HINT = ("--widen runs in the container; rebuild: bash tools/docker/mx.sh run python3 tools/mmx6/x4share.py "
+              f"--triple {TRIPLE} --partners")
 
 PHASE_1_10 = """## For phase 1.10
 

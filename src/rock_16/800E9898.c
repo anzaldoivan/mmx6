@@ -1,4 +1,5 @@
 #include "common.h"
+#include "mmx6/version_values.h"
 
 extern u8 menu_armor_slots[];
 extern u8 D_800F1CEB;
@@ -175,7 +176,7 @@ void func_800E9F70(u8* arg0) {
 }
 
 // clang-format off
-INCLUDE_ASM("rock_16/nonmatchings/E9860", func_800EA27C);
+#include "../shared/rock_16/func_800EA27C.c"
 
 INCLUDE_ASM("rock_16/nonmatchings/E9860", func_800EA3FC);
 // clang-format on
@@ -185,8 +186,8 @@ INCLUDE_ASM("rock_16/nonmatchings/E9860", func_800EA3FC);
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-void func_80027BA0(s32, s32, s32, void*);
+s32 play_sound();
+s32 func_80027BA0();
 void func_800F0DDC();
 extern struct X4_BackgroundObj background_objects[3];
 extern struct X4_EngineObj g_playthrough_state;
@@ -318,7 +319,7 @@ void func_800EA894(struct X4_EngineObj* arg0) {
         break;
     }
 
-    if (g_pad1_buttons[2] & 0x840) {
+    if (g_pad1_buttons[2] & (0x800 | BUTTON_CONFIRM)) {
         if (ENG_SEL == 8) {
             u8 t = ((u8*)arg0)[0x66];
             if (t == 3) {
@@ -454,7 +455,7 @@ void func_800EAEF8(void* arg0) {
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 extern struct X4_EngineObj g_playthrough_state;
 extern u8 menu_armor_slots[];
 extern u8 D_800F1CEB;
@@ -487,7 +488,7 @@ void func_800EB080(void* arg0) {
         EB080_F(0x2, u8) += 1;
         return;
     }
-    if (g_pad1_buttons[2] & 0x840) {
+    if (g_pad1_buttons[2] & (0x800 | BUTTON_CONFIRM)) {
         u8 v = menu_armor_slots[old];
         EB080_F(0x5E, u8) = v;
         if (v == 5) {
@@ -501,7 +502,7 @@ void func_800EB080(void* arg0) {
         EB080_F(0x2, u8) += 2;
         return;
     }
-    if (g_pad1_buttons[2] & 0x10) {
+    if (g_pad1_buttons[2] & BUTTON_CANCEL) {
         EB080_F(0x2, u8) = 9;
         EB080_DONE = 1;
         EB080_F(0x8, s16) = 0;
@@ -695,7 +696,7 @@ void func_800EBACC(u8* arg0) {
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
 
-void func_80027BA0(s32, s32, s32, void*);
+s32 func_80027BA0();
 extern struct X4_BackgroundObj background_objects[3];
 extern u8 D_800F0BC4[][6][8];
 extern s16 D_800F0DA4[][3];
@@ -727,7 +728,7 @@ void func_800EBC5C(struct X4_EngineObj* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-void func_80027BA0(s32, s32, s32, void*);
+s32 func_80027BA0();
 extern struct X4_BackgroundObj background_objects[3];
 extern s8 D_800CCEF9;
 extern u8 D_800F0E2C[];
@@ -763,8 +764,8 @@ void func_800EBD6C(struct X4_EngineObj* arg0) {
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-void func_80027BA0(s32, s32, s32, void*);
+s32 play_sound();
+s32 func_80027BA0();
 extern struct X4_BackgroundObj background_objects[3];
 extern s8 D_80097244;
 extern struct X4_EngineObj g_playthrough_state;
@@ -838,7 +839,7 @@ void func_800EBEA8(struct X4_EngineObj* arg0) {
                 background_objects[1].unk4C = 1;
             }
         }
-        if (g_pad1_buttons[2] & 0x840) {
+        if (g_pad1_buttons[2] & (0x800 | BUTTON_CONFIRM)) {
             play_sound(5, 1, 0);
             arg0->unk8 = 0;
             arg0->unk2++;
@@ -881,7 +882,7 @@ s32 func_800EC1FC(s32 arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 extern u16 D_800C4570;
 extern struct X4_EngineObj g_playthrough_state;
 extern s8 D_800F0FC8[][0x18];
@@ -912,7 +913,7 @@ void func_800EC28C(void* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 void* alloc_sprite_slot();
 s32 func_800EC1FC(s32);
 extern u16 D_800C4570;
@@ -935,7 +936,7 @@ void func_800EC35C(void* arg0) {
     u8* o;
     s32 t;
 
-    if (D_800C4570 & 0x840) {
+    if (D_800C4570 & (0x800 | BUTTON_CONFIRM)) {
         play_sound(5, 1, 0);
         if ((EC35C_F(0x70, s32) & D_800F0E74[EC35C_ENG_2A]) &&
             func_800EC1FC(EC35C_ENG_2A) == 0) {
@@ -982,7 +983,7 @@ void func_800EC35C(void* arg0) {
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 void func_800EC28C(void*);
 void func_800EC35C(void* arg0);
 extern u8 D_800F1CC4[];
@@ -1012,7 +1013,7 @@ void func_800EC508(struct X4_EngineObj* arg0) {
         t = 0;
     }
     if (t == 0) {
-        if (g_pad1_buttons[2] & 0x10) {
+        if (g_pad1_buttons[2] & BUTTON_CANCEL) {
             if (arg0->unk5F & 0x10) {
                 play_sound(5, 1, 0);
             }
@@ -1050,7 +1051,9 @@ void func_800EC634(struct X4_EngineObj* arg0) {
         background_objects[1].unk4C = 1;
         arg0->unk1 = 4;
         arg0->unk2 = 0;
+#if !(VERSION < VER_US)
         background_objects[2].unk3 = 1;
+#endif
     }
     background_objects[0].x_pos.i.hi = background_objects[1].x_pos.i.hi;
     background_objects[0].unk4C = background_objects[1].unk4C;
@@ -1061,7 +1064,7 @@ void func_800EC634(struct X4_EngineObj* arg0) {
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 extern s8 D_800CCEFB;
 extern u8 D_800F1CC4[];
 extern s8 D_800F1CCA[];
@@ -1122,7 +1125,7 @@ void func_8002048C(void);
 void func_800207D4(void);
 void func_80020378(void);
 void func_800206C0(void);
-void run_text_box(void);
+void update_dialogue(void);
 void func_8002ACA8();
 void func_80025FB0();
 
@@ -1132,7 +1135,7 @@ void func_800EC858(u8* arg0) {
     func_800207D4();
     func_80020378();
     func_800206C0();
-    run_text_box();
+    update_dialogue();
     func_8002ACA8();
     func_80025FB0();
 }
@@ -1161,7 +1164,7 @@ void func_800EC8CC(s32 arg0) {
 #undef D_800F0BC4
 
 // clang-format off
-INCLUDE_ASM("rock_16/nonmatchings/E9860", func_800EC96C);
+#include "../shared/rock_16/func_800EC96C.c"
 // clang-format on
 
 #include "common.h"
@@ -1440,7 +1443,9 @@ void func_800ECF14(struct X4_EngineObj* arg0) {
 extern s8 D_800972A3;
 
 void func_800ECFA0(void* arg0) {
+#if !(VERSION < VER_US)
     D_800972A3 = 0;
+#endif
     if (!(M2C_FIELD(arg0, u8*, 0x5F) & 0x10)) {
         M2C_FIELD(arg0, s8*, 1) = 6;
         M2C_FIELD(arg0, u8*, 2) = 0U;
@@ -1454,7 +1459,7 @@ void func_800ECFA0(void* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 extern u16 D_800C4570;
 extern u8 D_800F1CC4[];
 
@@ -1590,7 +1595,9 @@ void func_800ED27C(struct X4_EngineObj* arg0) {
         background_objects[1].x_pos.i.hi = 0x600;
         background_objects[1].unk4C = 1;
         arg0->unk2++;
+#if !(VERSION < VER_US)
         background_objects[2].unk3 = 0;
+#endif
     }
     background_objects[0].x_pos.i.hi = background_objects[1].x_pos.i.hi;
     background_objects[0].unk4C = background_objects[1].unk4C;
@@ -1796,7 +1803,7 @@ INCLUDE_ASM("rock_16/nonmatchings/E9860", func_800ED71C);
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-s32 func_8002CB50();
+void func_8002CB50();
 extern struct X4_EngineObj g_playthrough_state;
 extern u16 D_800F111C[][2];
 
@@ -1850,8 +1857,8 @@ void func_800EDB2C(void* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK set_animation(void*, M2C_UNK);
-s32 func_8002CB50();
+s32 set_animation();
+void func_8002CB50();
 extern struct X4_EngineObj g_playthrough_state;
 extern u16 D_800F10F8[][2];
 
@@ -1873,7 +1880,7 @@ void func_800EDC30(struct X4_AnimatedObj* self) {
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-s32 func_8002CB50(); /* extern */
+void func_8002CB50(); /* extern */
 
 void func_800EDCC0(void* arg0) {
     if (D_800CCEF6 != 0) {
@@ -1888,8 +1895,8 @@ void func_800EDCC0(void* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK set_animation(void*, M2C_UNK);
-s32 func_8002CB50();
+s32 set_animation();
+void func_8002CB50();
 extern struct X4_EngineObj g_playthrough_state;
 
 void func_800EDD04(struct X4_AnimatedObj* self) {
@@ -1911,7 +1918,7 @@ void func_800EDD04(struct X4_AnimatedObj* self) {
 #include "mmx6/x4.h"
 
 M2C_UNK set_animation_frame(void*, M2C_UNK, s8);
-s32 func_8002CB50();
+void func_8002CB50();
 extern struct X4_EngineObj g_playthrough_state;
 extern u8 D_800F1CF9;
 
@@ -1943,7 +1950,7 @@ void func_800EDD90(void* arg0) {
 #include "mmx6/globals.h"
 #define M2C_UNK s32
 
-s32 func_8002CB50();
+void func_8002CB50();
 extern u16 D_800F111C[][2];
 extern u8 D_800F1CF0[];
 
@@ -1985,7 +1992,7 @@ void func_800EDEB0(u8* arg0) {
 #include "common.h"
 #define M2C_UNK s32
 
-s32 func_8002CB50();
+void func_8002CB50();
 extern u8 D_800F1CF0[];
 
 void func_800EDF20(void* arg0) {
@@ -2008,10 +2015,10 @@ void func_800EDF20(void* arg0) {
 
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_800EDFB0(void) {
-    clear_object_slot();
+    ZeroObjectState();
 }
 
 #include "common.h"
@@ -2142,13 +2149,13 @@ void func_800EE274(void) {
 
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 extern s8 D_800CCF02;
 extern void (*D_800F126C[])(s8*);
 
 void func_800EE2B8(s8* arg0) {
     if (D_800CCF02 != 0) {
-        clear_object_slot();
+        ZeroObjectState();
         return;
     }
     D_800F126C[arg0[4]](arg0);
@@ -2158,7 +2165,7 @@ void func_800EE2B8(s8* arg0) {
 #include "mmx6/globals.h"
 #define M2C_UNK s32
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 M2C_UNK set_animation_frame(void*, M2C_UNK, s8);
 extern s8 D_800CCEF8;
 extern u8 D_800F124C[];
@@ -2220,7 +2227,7 @@ void func_800EE410(void* arg0) {
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 extern s8 D_800CCEF8;
 
 void func_800EE438(void* arg0) {
@@ -2239,7 +2246,7 @@ void func_800EE438(void* arg0) {
 #define PTR(o) M2C_FIELD(arg0, void**, o)
 #define SCRATCH_PTR (*(u8**)0x1F800020)
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 extern struct X4_EngineObj g_playthrough_state;
 extern u8 D_800F1284[];
 extern u16 D_800F128C[][2];
@@ -2288,8 +2295,8 @@ void func_800EE460(void* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK set_animation(void*, M2C_UNK);
-M2C_UNK animate_object();
+s32 set_animation();
+void animate_object();
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
 extern struct X4_BackgroundObj background_objects[3];
 extern struct X4_EngineObj g_playthrough_state;
@@ -2332,14 +2339,14 @@ void func_800EE5AC(struct X4_AnimatedObj* self) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK set_animation(void*, M2C_UNK);
-M2C_UNK animate_object();
+s32 set_animation();
+void animate_object();
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
 extern struct X4_EngineObj g_playthrough_state;
 extern u16 D_800F128C[][2];
 
 void func_800EE744(struct X4_AnimatedObj* self) {
-    animate_object();
+    ((s32(*)())animate_object)();
     if (g_playthrough_state.character_state.bytes[3] != self->unk7) {
         self->x_pos.i.hi =
             D_800F128C[g_playthrough_state.character_state.bytes[3]][0] + 0x600;
@@ -2363,10 +2370,10 @@ void func_800EE744(struct X4_AnimatedObj* self) {
 
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_800EE828(void) {
-    clear_object_slot();
+    ZeroObjectState();
 }
 
 #include "common.h"
@@ -2381,9 +2388,9 @@ void func_800EE828(void) {
 #define PTR(o) M2C_FIELD(arg0, void**, o)
 #define SCRATCH_PTR (*(u8**)0x1F800020)
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 M2C_UNK set_animation_frame(void*, M2C_UNK, s8);
-M2C_UNK clear_object_slot();
+s32 ZeroObjectState();
 s32 func_800EC1FC(s32);
 extern struct X4_EngineObj g_playthrough_state;
 extern s8 D_800CCEF9;
@@ -2449,7 +2456,7 @@ void func_800EE848(void* arg0) {
         U8(0x16) = 3;
         U8(0x5) = 2;
     } else if (v == 0x22 || v == 0x25) {
-        clear_object_slot(arg0);
+        ZeroObjectState(arg0);
         return;
     } else if ((u8)(U8(2) - 0x26) < 2) {
         ((void (*)(void*, s32))set_animation)(arg0, 5);
@@ -2519,7 +2526,7 @@ void func_800EE848(void* arg0) {
 #include "mmx6/x4.h"
 
 M2C_UNK set_animation_frame(void*, M2C_UNK, s8);
-s32 func_8002CB50();
+void func_8002CB50();
 s32 func_800EC1FC(s32);
 extern struct X4_BackgroundObj background_objects[3];
 extern u16 D_800F12A8[][2];
@@ -2549,8 +2556,8 @@ void func_800EEDA0(void* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK animate_object();
-s32 func_8002CB50();
+void animate_object();
+void func_8002CB50();
 extern struct X4_EngineObj g_playthrough_state;
 extern u16 D_800F12A8[][2];
 
@@ -2582,7 +2589,7 @@ void func_800EEE80(void* arg0) {
 #include "mmx6/x4.h"
 
 M2C_UNK set_animation_frame(void*, M2C_UNK, s8);
-s32 func_8002CB50();
+void func_8002CB50();
 extern struct X4_BackgroundObj background_objects[3];
 extern struct X4_EngineObj g_playthrough_state;
 extern u16 D_800F1328[][2];
@@ -2610,7 +2617,7 @@ void func_800EEF78(void* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-s32 func_8002CB50();
+void func_8002CB50();
 extern struct X4_BackgroundObj background_objects[3];
 extern struct X4_EngineObj g_playthrough_state;
 extern u16 D_800F12A8[][2];
@@ -2646,7 +2653,7 @@ void func_800EF064(void* arg0) {
 #include "mmx6/x4.h"
 
 M2C_UNK set_animation_frame(void*, M2C_UNK, s8);
-s32 func_8002CB50();
+void func_8002CB50();
 extern struct X4_BackgroundObj background_objects[3];
 extern struct X4_EngineObj g_playthrough_state;
 extern u16 D_800F1328[][2];
@@ -2788,7 +2795,7 @@ void func_800EF478(void* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-s32 func_8002CB50();
+void func_8002CB50();
 extern struct X4_BackgroundObj background_objects[3];
 extern u16 D_800F1520[][2];
 
@@ -2808,8 +2815,8 @@ void func_800EF550(void* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK clear_object_slot();
-s32 func_8002CB50();
+s32 ZeroObjectState();
+void func_8002CB50();
 extern struct X4_EngineObj g_playthrough_state;
 extern u16 D_800F12A8[][2];
 extern s8 D_800F1CEA;
@@ -2821,7 +2828,7 @@ void func_800EF5D8(void* arg0) {
         D_800F12A8[(s8)g_playthrough_state.character_state.bytes[4]][1];
     ((void (*)())func_8002CB50)(arg0);
     if (D_800F1CEA != 2) {
-        ((void (*)())clear_object_slot)(arg0);
+        ((void (*)())ZeroObjectState)(arg0);
     }
 }
 
@@ -2837,10 +2844,10 @@ void func_800EF5D8(void* arg0) {
 
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_800EF690(void) {
-    clear_object_slot();
+    ZeroObjectState();
 }
 
 #include "common.h"
@@ -2889,10 +2896,18 @@ void func_800EF6B0(void* arg0) {
         F6B0_U8(0x16) = 3;
         F6B0_U8(5) = 0;
     } else if (v < 0x12) {
+#if VERSION < VER_US
+        F6B0_U8(0) = 0x21;
+        F6B0_S16(0x40) = 0x1D00;
+        q = F6B0_SCRATCH;
+        F6B0_PTR(0x3C) = q + *(s32*)(q + 0x10);
+        F6B0_S16(0x42) = 0x7900;
+#else
         F6B0_S16(0x40) = 0x1800;
         F6B0_S16(0x42) = 0x7882;
         q = F6B0_SCRATCH;
         F6B0_PTR(0x3C) = q + *(s32*)(q + 0x10);
+#endif
         F6B0_S8(2) = u - 2;
         if (get_reploid_status(F6B0_ENG2B * 16 + F6B0_S8(2)) >= 2) {
             F6B0_S8(0x47) = F6B0_U8(2) + F6B0_ENG2B * 16;
@@ -2905,8 +2920,13 @@ void func_800EF6B0(void* arg0) {
         F6B0_U8(5) = 1;
     } else if (v < 0x22) {
         F6B0_S8(2) = u - 0x12;
+#if VERSION < VER_US
+        ((void (*)(void*, s32, s32))set_animation_frame)(
+            arg0, 2, get_reploid_status(D_800CCEFB * 16 + F6B0_S8(2)));
+#else
         ((void (*)(void*, s32, s32))set_animation_frame)(
             arg0, 2, get_reploid_status(D_800CCEFB * 16 + F6B0_S8(2), u));
+#endif
         F6B0_U16(0xA) = D_800F1688[F6B0_S8(2)][0] + 0x59;
         F6B0_U16(0xE) = D_800F1688[F6B0_S8(2)][1];
         F6B0_U8(0x16) = 3;
@@ -2996,6 +3016,14 @@ extern struct X4_EngineObj g_playthrough_state;
 extern u16 D_800F1688[][2];
 
 void func_800EFAB4(struct X4_AnimatedObj* self) {
+#if VERSION < VER_US
+    /* JP: x = table x + 77 (retail 800F110C); a u16 x would mask, an s32 x folds the - 0x600 into the load. */
+    self->x_pos.i.hi = D_800F1688[self->unk2][0] + 0x4D;
+    self->y_pos.i.hi = D_800F1688[self->unk2][1];
+    if (background_objects[self->bg_offset].x_pos.i.hi < 0x400) {
+        self->x_pos.i.hi -= 0x600;
+    }
+#else
     u16 x;
 
     x = D_800F1688[self->unk2][0];
@@ -3004,6 +3032,7 @@ void func_800EFAB4(struct X4_AnimatedObj* self) {
     if (background_objects[self->bg_offset].x_pos.i.hi < 0x400) {
         self->x_pos.i.hi = x - 0x600;
     }
+#endif
     func_8002CCB0(self, 0x40, 0x10);
     if (get_reploid_status(g_playthrough_state.character_state.bytes[5] * 16 +
                            self->unk2) >= 2) {
@@ -3171,7 +3200,8 @@ void func_800EFF60(struct X4_AnimatedObj* self) {
         self->x_pos.i.hi =
             D_800F16C8[g_playthrough_state.character_state.bytes[5]][0] + 0x782;
         self->y_pos.i.hi =
-            D_800F16C8[g_playthrough_state.character_state.bytes[5]][1] + 0xB1;
+            D_800F16C8[g_playthrough_state.character_state.bytes[5]][1] +
+            ROCK_16_800EFF60_Y;
     } else {
         // !FAKE: depin: dropping it breaks the match (63/66)
         register s32 a asm("$2");
@@ -3328,7 +3358,7 @@ void func_800F0338(struct X4_AnimatedObj* self) {
 #include "mmx6/x4.h"
 
 M2C_UNK set_animation_frame(void*, M2C_UNK, s8);
-s32 func_8002CB50();
+void func_8002CB50();
 extern struct X4_BackgroundObj background_objects[3];
 extern u16 D_800F1680[][2];
 extern s8 D_800F1CCA[];
@@ -3370,10 +3400,10 @@ void func_800F05C0(void* arg0) {
 
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_800F0638(void) {
-    clear_object_slot();
+    ZeroObjectState();
 }
 
 #define func_80041AB8 func_800F0658
@@ -3509,10 +3539,10 @@ void func_800F086C(void* arg0) {
 
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_800F093C(void) {
-    clear_object_slot();
+    ZeroObjectState();
 }
 
 // clang-format off

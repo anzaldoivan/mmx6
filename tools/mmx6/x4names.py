@@ -84,7 +84,7 @@
          `prog vram kind x6name alias tier scope reason` (every failing clause, comma-separated). The votes used are
          copied to campaign/x4/votes.tsv (rewrite later with --votes that path). A voter that is no names
          row's basis `path:function` -> `X4NAMES promote REFUSE stale votes <voter>` rc 1; no votes file ->
-         `X4NAMES promote REFUSE no votes (run --widen in the container)` rc 1. Lines
+         `X4NAMES promote REFUSE no votes (rebuild: <--widen in the container, then pull>)` rc 1. Lines
          `X4NAMES promote rows <n> = admitted <a> + held <h>`, last `X4NAMES promote <a> admitted (func <f> data <d>);
          held <h>`
   x4names.py --upstream
@@ -241,7 +241,8 @@ def write_tsv(path, head, lines):
 def promote(names, votes_path, basis, held, votes_log):
     """The admission rules of docs/naming.md over names.tsv + votes + the hand basis rows (module header)."""
     if not os.path.isfile(votes_path):
-        print(f"{TAG} promote REFUSE no votes (run --widen in the container)")
+        print(f"{TAG} promote REFUSE no votes (rebuild: bash tools/docker/mx.sh run python3 tools/mmx6/x4names.py "
+              f"--widen && bash tools/docker/mx.sh pull .run/x4names/votes.tsv)")
         return 1
     rows = load(names)
     votes = read_tsv(votes_path)  # prog vram jump|addr symbol voter
@@ -341,6 +342,8 @@ def upstream(basis, partners, out):
 def x4_exe():
     import extract  # the ISO reader (parse_cue, iso9660); imported here: the host modes do not need it
     os.chdir(ROOT)
+    if not Path(x4share.CLONE, "check.us.txt").is_file():
+        sys.exit(f"x4names: {x4share.CLONE}/check.us.txt missing ({x4adapter.WIDEN_HINT})")
     cues = sorted(Path("/disc").glob("*.cue"))
     if len(cues) != 1:
         sys.exit(f"x4names: {len(cues)} *.cue at /disc (--x4-exe runs in the container with MX6_DISC_VOLUME=mmx4-disc)")
@@ -410,9 +413,10 @@ def probe(syms, images):
 def data_probe():
     os.chdir(ROOT)
     syms4 = Path(x4share.CLONE, "config/symbols.us.txt")
-    for p in (X4EXE, syms4, f"{BUILD}/{EXE}.elf"):
+    for p, how in ((X4EXE, "rebuild: MX6_DISC_VOLUME=mmx4-disc bash tools/docker/mx.sh run python3 "
+                            "tools/mmx6/x4names.py --x4-exe"), (syms4, x4adapter.WIDEN_HINT), (f"{BUILD}/{EXE}.elf", "rebuild: bash tools/docker/mx.sh run make")):
         if not os.path.exists(p):
-            sys.exit(f"x4names: {p} missing (--data-probe runs in the container, after --x4-exe)")
+            sys.exit(f"x4names: {p} missing (--data-probe runs in the container; {how})")
     exe = X4EXE.read_bytes()
     t_addr, t_size = struct.unpack_from("<II", exe, 0x18)  # PS-X EXE: 0x800-byte header, then t_size bytes at t_addr
     syms = []

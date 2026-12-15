@@ -5,7 +5,7 @@
 #ifndef ADDR_H
 #define ADDR_H
 
-// The task slot table, 4 struct TaskSlot of 0x80 (create_task, end_task_slot; config/symbols g_task_slots).
+// The task slot table, 4 struct TaskSlot of 0x80 (create_task, close_game_thread; config/symbols g_task_slots).
 #define g_task_slots ((struct TaskSlot*)0x801F8100)
 // The running task's slot pointer (task_yield; config/symbols g_cur_task_slot).
 #define g_cur_task_slot (*(struct TaskSlot**)0x801F8300)

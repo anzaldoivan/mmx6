@@ -2,9 +2,9 @@
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK set_animation(void*, M2C_UNK);
-M2C_UNK animate_object();
-M2C_UNK clear_object_slot();
+s32 set_animation();
+void animate_object();
+s32 ZeroObjectState();
 s32 is_off_screen();
 void func_8002CCB0();
 #define set_animation ((void (*)(void*, s32))set_animation)
@@ -22,7 +22,7 @@ void func_80049A14(struct X4_MainObj* self) {
     u8 side;
 
     if (player->action == 0x14) {
-        ((M2C_UNK(*)())clear_object_slot)();
+        ((M2C_UNK(*)())ZeroObjectState)();
         return;
     }
     if (self->unk2 == 0x10) {
@@ -49,7 +49,7 @@ void func_80049A14(struct X4_MainObj* self) {
             flag = 1;
         }
         if (flag != 0) {
-            ((M2C_UNK(*)())clear_object_slot)(self);
+            ((M2C_UNK(*)())ZeroObjectState)(self);
             return;
         }
         side = player->facing;
@@ -104,7 +104,7 @@ void func_80049A14(struct X4_MainObj* self) {
                       D_80077C2C[self->unk2][1]);
         break;
     case 2:
-        ((M2C_UNK(*)())clear_object_slot)(self);
+        ((M2C_UNK(*)())ZeroObjectState)(self);
         break;
     }
 }

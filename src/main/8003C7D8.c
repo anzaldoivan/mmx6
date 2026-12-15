@@ -106,7 +106,7 @@ void spawn_wall_jump_visual(void* arg0) {
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-s32 play_sound(s32 a0, s32 a1, void* arg2);
+s32 play_sound();
 s32 func_8002A47C(s32);
 struct X4_VisualObj* find_free_visual_obj(void);
 u8 func_80030234(struct X4_PlayerObj*, s16, s16);

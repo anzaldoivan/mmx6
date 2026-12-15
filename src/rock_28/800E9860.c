@@ -16,12 +16,12 @@ INCLUDE_ASM("rock_28/nonmatchings/E9860", D_800E9860);
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK clear_object_slot(void*, void*); /* extern */
+s32 ZeroObjectState(); /* extern */
 extern u16 D_80097214;
 
 void func_800E98C4(void* arg0) {
     if (D_800CCEED == 1) {
-        clear_object_slot(arg0, arg0);
+        ZeroObjectState(arg0, arg0);
         return;
     }
     M2C_FIELD(arg0, u16*, 0x14) = (u16)D_80097214;
@@ -51,7 +51,7 @@ void func_800E9918(void* arg0) {
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK clear_object_slot();
+s32 ZeroObjectState();
 extern struct X4_PlayerObj g_Player;
 extern struct X4_BackgroundObj background_objects[3];
 
@@ -62,7 +62,7 @@ void func_800E995C(void* arg0) {
         struct X4_PlayerObj* pl = &g_Player;
 
         M2C_FIELD(pl, s32*, 0xF4) -= 0x8000;
-        ((M2C_UNK(*)())clear_object_slot)();
+        ((M2C_UNK(*)())ZeroObjectState)();
         return;
     }
     bg->x_pos.val += 0x8000;
@@ -73,7 +73,22 @@ void func_800E995C(void* arg0) {
 }
 
 // clang-format off
-INCLUDE_ASM("rock_28/nonmatchings/E9860", func_800E99E0);
+// D_800F401C lands on the exemplar's D_800F35A8 address; the suffix keeps the renames from chaining
+#define D_800F401C D_800F35A8_nochain
+#define func_800E9878 func_800E99E0
+#define D_800F35A0 D_800F2C08
+#define D_800F35A8 D_800F2C10
+#define D_800F35D0 D_800F2C38
+#define D_800F35D4 D_800F2C3C
+#define D_800F4018 D_800F35A4
+#include "../shared/rock_06/func_800E9878.c"
+#undef func_800E9878
+#undef D_800F35A0
+#undef D_800F35A8
+#undef D_800F35D0
+#undef D_800F35D4
+#undef D_800F4018
+#undef D_800F401C
 
 #define func_800E9A30 func_800E9B98
 #define D_800F3608 D_800F2C70
@@ -81,7 +96,9 @@ INCLUDE_ASM("rock_28/nonmatchings/E9860", func_800E99E0);
 #undef func_800E9A30
 #undef D_800F3608
 
-INCLUDE_ASM("rock_28/nonmatchings/E9860", func_800E9EC4);
+#define func_800E9D5C func_800E9EC4
+#include "../shared/rock_06/func_800E9D5C.c"
+#undef func_800E9D5C
 // clang-format on
 
 #define func_80048DC8 func_800EA000
@@ -126,16 +143,16 @@ INCLUDE_ASM("rock_28/nonmatchings/E9860", func_800EA398);
 
 // clang-format off
 #define func_800EA5F0 func_800EA6E4
-#define func_8002CA14 func_8002CA54
+#define despawn_object func_8002CA54
 #include "../shared/rock_11/func_800EA5F0.c"
 #undef func_800EA5F0
-#undef func_8002CA14
+#undef despawn_object
 
 #define func_800EA5F0 func_800EA704
-#define func_8002CA14 func_8002C9D4
+#define despawn_object func_8002C9D4
 #include "../shared/rock_11/func_800EA5F0.c"
 #undef func_800EA5F0
-#undef func_8002CA14
+#undef despawn_object
 // clang-format on
 
 #define func_80041AB8 func_800EA724
@@ -159,7 +176,11 @@ INCLUDE_ASM("rock_28/nonmatchings/E9860", func_800EA398);
 #undef func_800EA64C
 
 // clang-format off
-INCLUDE_ASM("rock_28/nonmatchings/E9860", func_800EA84C);
+#define func_800EA5F0 func_800EA84C
+#define despawn_object ZeroObjectState
+#include "../shared/rock_11/func_800EA5F0.c"
+#undef func_800EA5F0
+#undef despawn_object
 // clang-format on
 
 #define func_800EA704 func_800EA86C
@@ -179,7 +200,15 @@ INCLUDE_ASM("rock_28/nonmatchings/E9860", func_800EA84C);
 #undef D_800950A0
 
 // clang-format off
-INCLUDE_ASM("rock_28/nonmatchings/E9860", func_800EAD34);
+#define func_800EABCC func_800EAD34
+#define D_800F369C D_800F2D04
+#define D_800F36A0 D_800F2D08
+#define D_800F36A4 D_800F2D0C
+#include "../shared/rock_06/func_800EABCC.c"
+#undef func_800EABCC
+#undef D_800F369C
+#undef D_800F36A0
+#undef D_800F36A4
 
 #define func_800EAD08 func_800EAE70
 #define D_800F3698 D_800F2D00
@@ -229,9 +258,13 @@ INCLUDE_ASM("rock_28/nonmatchings/E9860", func_800EAD34);
 #undef func_800EB070
 
 // clang-format off
-INCLUDE_ASM("rock_28/nonmatchings/E9860", func_800EB274);
+#define func_800F1AD0 func_800EB274
+#include "../shared/rock_07/func_800F1AD0.c"
+#undef func_800F1AD0
 
-INCLUDE_ASM("rock_28/nonmatchings/E9860", func_800EB31C);
+#define func_800F1B78 func_800EB31C
+#include "../shared/rock_07/func_800F1B78.c"
+#undef func_800F1B78
 
 #define func_800EB2B8 func_800EB420
 #define D_800743DC D_800743DC
@@ -269,9 +302,21 @@ INCLUDE_ASM("rock_28/nonmatchings/E9860", func_800EB31C);
 #undef func_800EB4D4
 
 // clang-format off
-INCLUDE_ASM("rock_28/nonmatchings/E9860", func_800EB704);
+#define func_800EA5F0 func_800EB704
+#define despawn_object ZeroObjectState
+#include "../shared/rock_11/func_800EA5F0.c"
+#undef func_800EA5F0
+#undef despawn_object
 
-INCLUDE_ASM("rock_28/nonmatchings/E9860", func_800EB724);
+#define func_800EAC8C func_800EB724
+#define D_800FAB58 D_800F2EFC
+#define D_800FAB44 D_800F2EE8
+#define func_800EB1F4 func_800EBC8C
+#include "../shared/rock_02/func_800EAC8C.c"
+#undef func_800EAC8C
+#undef D_800FAB58
+#undef D_800FAB44
+#undef func_800EB1F4
 // clang-format on
 
 #define func_800EAE0C func_800EB8A4
@@ -285,7 +330,17 @@ INCLUDE_ASM("rock_28/nonmatchings/E9860", func_800EB724);
 #undef D_800FAA64
 
 // clang-format off
-INCLUDE_ASM("rock_28/nonmatchings/E9860", func_800EBA94);
+#define func_800EAFFC func_800EBA94
+#define D_800FAADC D_800F2E80
+#define D_800FAAE0 D_800F2E84
+#define D_800FAAE4 D_800F2E88
+#define D_800FAB24 D_800F2EC8
+#include "../shared/rock_02/func_800EAFFC.c"
+#undef func_800EAFFC
+#undef D_800FAADC
+#undef D_800FAAE0
+#undef D_800FAAE4
+#undef D_800FAB24
 // clang-format on
 
 #define func_800EB10C func_800EBBA4
@@ -303,11 +358,23 @@ INCLUDE_ASM("rock_28/nonmatchings/E9860", func_800EBA94);
 #include "../shared/rock_28/func_800EBC8C.c"
 
 // clang-format off
-INCLUDE_ASM("rock_28/nonmatchings/E9860", func_800EBCD4);
+#define func_800EB23C func_800EBCD4
+#define D_800FAB68 D_800F2F0C
+#define D_800FAB6C D_800F2F10
+#include "../shared/rock_02/func_800EB23C.c"
+#undef func_800EB23C
+#undef D_800FAB68
+#undef D_800FAB6C
 
-INCLUDE_ASM("rock_28/nonmatchings/E9860", func_800EBDD8);
+#define func_800EB340 func_800EBDD8
+#include "../shared/rock_02/func_800EB340.c"
+#undef func_800EB340
 
-INCLUDE_ASM("rock_28/nonmatchings/E9860", func_800EBE8C);
+#define func_800EA5F0 func_800EBE8C
+#define despawn_object ZeroObjectState
+#include "../shared/rock_11/func_800EA5F0.c"
+#undef func_800EA5F0
+#undef despawn_object
 // clang-format on
 
 #define func_80041AB8 func_800EBEAC
@@ -337,7 +404,13 @@ INCLUDE_ASM("rock_28/nonmatchings/E9860", func_800EBF64);
 #undef func_800EE828
 
 // clang-format off
-INCLUDE_ASM("rock_28/nonmatchings/E9860", func_800EC6B4);
+#define func_800EE924 func_800EC6B4
+#define D_800F3A44 D_800F2F28
+#define D_800F3A48 D_800F2F2C
+#include "../shared/rock_06/func_800EE924.c"
+#undef func_800EE924
+#undef D_800F3A44
+#undef D_800F3A48
 
 #define func_800EEACC func_800EC85C
 #define D_800F3A44 D_800F2F28
@@ -509,7 +582,13 @@ INCLUDE_ASM("rock_28/nonmatchings/E9860", func_800EC6B4);
 #undef D_800F3A5C
 
 // clang-format off
-INCLUDE_ASM("rock_28/nonmatchings/E9860", func_800F04C0);
+#define func_800ED4D0 func_800F04C0
+#define D_800F981C D_800F35AC
+#define D_800F8C08 D_800F3524
+#include "../shared/rock_07/func_800ED4D0.c"
+#undef func_800ED4D0
+#undef D_800F981C
+#undef D_800F8C08
 
 #define func_800ED764 func_800F0754
 #define D_80097420 D_80097420
@@ -523,7 +602,7 @@ INCLUDE_ASM("rock_28/nonmatchings/E9860", func_800F04C0);
 #include "common.h"
 #include "mmx6/x4.h"
 
-s32 func_80027BA0(s32 arg0, s32 arg1, s32 arg2, u8* arg3);
+s32 func_80027BA0();
 extern struct X4_BackgroundObj background_objects[3];
 extern s16 D_800F34FC[][4];
 extern u16 D_800F3504[][8][2];
@@ -550,9 +629,9 @@ void func_800F089C() {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK clear_object_slot();
-s32 func_80030234();
+s32 play_sound();
+s32 ZeroObjectState();
+u8 func_80030234(struct X4_PlayerObj*, s16, s16);
 void func_800F04C0();
 void func_800F0754(void);
 void func_800F089C();
@@ -572,7 +651,7 @@ void func_800F0984(struct X4_PlayerObj* self) {
         // !FAKE: depin: dropping it breaks the match (10/155)
         register s32 t asm("$4") = D_800E3142;
         D_800F35EC = t;
-        func_800F04C0(t);
+        ((void (*)())func_800F04C0)(t);
         func_800F089C();
         self->state++;
     }
@@ -589,7 +668,7 @@ void func_800F0984(struct X4_PlayerObj* self) {
     }
     if (D_80097202 >= 0xAC0) {
         play_sound(5, 3, 0);
-        ((M2C_UNK(*)())clear_object_slot)(self);
+        ((M2C_UNK(*)())ZeroObjectState)(self);
         return;
     }
     if (self->bg_offset == 0 || *(s16*)((u8*)pl + 0x14C) != 0) {
@@ -604,18 +683,20 @@ void func_800F0984(struct X4_PlayerObj* self) {
     }
     if (P->action != 0x14 && pl->state == 1 && pl->hp != 0) {
         if (P->terrain_box != 0) {
-            if (func_80030234(pl, pl->x_pos.i.hi,
-                              (s16)(pl->terrain_box->unk1 +
-                                    (pl->y_pos.i.hi + pl->terrain_box->unk3)),
-                              pl->terrain_box) == 0x3A) {
+            if (((s32(*)())func_80030234)(
+                    pl, pl->x_pos.i.hi,
+                    (s16)(pl->terrain_box->unk1 +
+                          (pl->y_pos.i.hi + pl->terrain_box->unk3)),
+                    pl->terrain_box) == 0x3A) {
                 pl->x_pos.i.hi--;
             }
         }
         ra = &D_800CD340;
         if (ra->unk68 != 0 && !(ra->unk70 & 2) &&
-            func_80030234(ra, ra->x_pos.i.hi,
-                          (s16)(ra->unk68->unk1 +
-                                (ra->y_pos.i.hi + ra->unk68->unk3))) == 0x3A) {
+            ((s32(*)())func_80030234)(
+                ra, ra->x_pos.i.hi,
+                (s16)(ra->unk68->unk1 + (ra->y_pos.i.hi + ra->unk68->unk3))) ==
+                0x3A) {
             ra->x_pos.i.hi--;
         }
     }
@@ -629,7 +710,17 @@ void func_800F0984(struct X4_PlayerObj* self) {
 #undef g_class4_slots
 
 // clang-format off
-INCLUDE_ASM("rock_28/nonmatchings/E9860", func_800F0D24);
+#define func_800ECBEC func_800F0D24
+#define D_800F39F4 D_800F355C
+#define D_800F3A14 D_800F357C
+#define D_800F3A18 D_800F3580
+#define func_800ECAB8 func_800F0BF0
+#include "../shared/rock_06/func_800ECBEC.c"
+#undef func_800ECBEC
+#undef D_800F39F4
+#undef D_800F3A14
+#undef D_800F3A18
+#undef func_800ECAB8
 
 #define func_800ECE74 func_800F0FAC
 #define D_800F3A0C D_800F3574

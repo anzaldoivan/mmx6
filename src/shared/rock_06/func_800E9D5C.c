@@ -2,7 +2,7 @@
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK clear_object_slot();
+s32 ZeroObjectState();
 s32 func_80030ECC();
 extern s16 D_800970AA;
 extern struct X4_BackgroundObj background_objects[3];
@@ -29,9 +29,9 @@ void func_800E9D5C(u8* self) {
                 return;
             }
         }
-        clear_object_slot(self);
+        ZeroObjectState(self);
     } else if (g_playthrough_state.stage >= 0x13 &&
                g_playthrough_state.checkpoint > 0) {
-        clear_object_slot(self);
+        ZeroObjectState(self);
     }
 }

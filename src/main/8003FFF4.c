@@ -6,7 +6,7 @@
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
 
-s32 play_sound(s32, s32, void*);
+s32 play_sound();
 
 void update_special_charge(struct X4_PlayerObj* self) {
     s32 full;

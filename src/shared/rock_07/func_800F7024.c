@@ -7,14 +7,14 @@
 #include "mmx6/x4.h"
 
 M2C_UNK start_pad_vibration(M2C_UNK);
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 M2C_UNK func_80029478(M2C_UNK, M2C_UNK, M2C_UNK);
 extern struct X4_BackgroundObj background_objects[3];
 
 #include "common.h"
 #define M2C_UNK s32
 
-extern M2C_UNK clear_object_slot();
+s32 ZeroObjectState();
 extern s16 D_800F9868;
 extern s16 D_800F986A;
 
@@ -27,5 +27,5 @@ void func_800F7024(u8* arg0) {
     } else if (kind == 0x50 && arg0[0x96] == 1) {
         D_800F986A--;
     }
-    ((M2C_UNK(*)())clear_object_slot)(arg0, kind);
+    ((M2C_UNK(*)())ZeroObjectState)(arg0, kind);
 }

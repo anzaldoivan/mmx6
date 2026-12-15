@@ -111,6 +111,7 @@ extern u8 D_80097187;
 extern s32 D_8009718C;
 extern s16 D_800971EC;
 extern struct X4_BackgroundObj background_objects[3];
+extern s16 D_80097202; // 9 files declared it u16; they compile the same bytes with s16
 extern s16 D_80097206;
 extern s16 D_80097216;
 extern s16 D_8009721C;

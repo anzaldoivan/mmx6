@@ -7,17 +7,17 @@
 
 M2C_UNK func_8001750C(M2C_UNK, M2C_UNK);
 struct X4_VisualObj* func_8002C398(void);
-M2C_UNK func_8002C9B0();
+s32 func_8002C9B0();
 s32 func_8002CAB4(void*);
 M2C_UNK func_8002CD6C(void*);
-s32 func_8002F288();
+void func_8002F288();
 M2C_UNK func_8003CCBC();
 M2C_UNK func_800477E4(M2C_UNK, M2C_UNK*, void*);
 M2C_UNK func_80049E50(void*);
 M2C_UNK func_80049EBC(void*, M2C_UNK, M2C_UNK, M2C_UNK);
 void func_800EC0D4(void*);
 void func_800EC450(void* self);
-void func_800EC5B8(void* self);
+void func_800EC5B8();
 void func_800EFA10(void* self);
 s32 func_800EFB38();
 
@@ -106,7 +106,7 @@ void func_800EFC54(void* self) {
         S8(0x6) = 0;
     }
     func_800EC450(self);
-    func_800EC5B8(self);
+    ((s32(*)())func_800EC5B8)(self);
     func_800EC0D4(self);
     if (U8(0x8D) == 0) {
         if (S8(0x2) == 0) {
@@ -118,7 +118,7 @@ void func_800EFC54(void* self) {
             D_800F2F90[S8(0x5)](self);
         }
         func_800EFA10(self);
-        func_8002F288(self);
+        ((s32(*)())func_8002F288)(self);
         if (U8(0x97) & 0x40) {
             EFC54_PL.x_pos.val = S32(0x8);
             EFC54_PL.y_pos.val = S32(0xC);

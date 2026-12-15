@@ -1,9 +1,10 @@
 #include "common.h"
+#include "mmx6/version_values.h"
 #include "mmx6/x4.h"
 
 void build_mission_report_list(u8* arg0);
 void func_8001BD40();
-void func_800F02A0(u8, s8, s32, s16);
+void func_800F02A0(s32, s32, s32, s32);
 void func_800F0784(s32);
 #include "mmx6/state.h"
 
@@ -35,12 +36,14 @@ void init_mission_report(u8* arg0) {
     e[0x28] = 1;
     arg0[3] = 4;
     func_800F0784(4);
-    func_800F02A0(0x8C, 1, 0x108, 0x9E);
-    func_800F02A0(0x8D, 1, 0x108, 0xB0);
-    func_800F02A0(0xDB, 1, 0x1F2, 0xB0);
-    func_800F02A0(0x8E, 1, 0x108, 0xBE);
-    func_800F02A0(0x8F, 1, 0x108, 0xCC);
-    func_800F02A0(0x90, 1, 0, 0);
+    func_800F02A0((u8)(0x8C), (s8)(1), (s32)(0x108), (s16)(0x9E));
+    func_800F02A0((u8)(0x8D), (s8)(1), (s32)(0x108), (s16)(0xB0));
+#if !(VERSION < VER_US)
+    func_800F02A0((u8)(0xDB), (s8)(1), (s32)(0x1F2), (s16)(0xB0));
+#endif
+    func_800F02A0((u8)(0x8E), (s8)(1), (s32)(0x108), (s16)(0xBE));
+    func_800F02A0((u8)(0x8F), (s8)(1), (s32)(0x108), (s16)(0xCC));
+    func_800F02A0((u8)(0x90), (s8)(1), (s32)(0), (s16)(0));
     D_80097420.transition.selection = 0;
     arg0[2]++;
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "mmx6/version_values.h"
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
@@ -12,7 +13,7 @@ extern struct X4_BackgroundObj background_objects[3];
 
 void func_800E98B0(u8* arg0) {
     reset_level();
-    func_800EA3F0(0x10, 0, 0x150, 0x20);
+    func_800EA3F0(0x10, 0, ROCK_18_800E98B0_TEXT_10_X, 0x20);
     func_800EA470(0x11, 0, 0xD0, 0x40, 0);
     func_800EA3F0(0xF0, 0, 0x1B8, 0x40);
     func_800EA470(0x12, 0, 0xD0, 0x58, 1);
@@ -24,7 +25,11 @@ void func_800E98B0(u8* arg0) {
     func_800EA3F0(0xF3, 0, 0x1B8, 0xA0);
     func_800EA3F0(0xF4, 0, 0x1C8, 0xA0);
     func_800EA470(0x26, 0, 0xD0, 0xB8, 5);
-    func_800EA3F0(0x33, 0, 0xF0, 0xD3);
+    func_800EA3F0(0x33, 0, ROCK_18_800E98B0_TEXT_33_X,
+                  ROCK_18_800E98B0_TEXT_33_Y);
+#if VERSION < VER_US
+    func_800EA3F0(0x34, 0, 0x1A4, 0xD8);
+#endif
     arg0[3] = 0;
     D_80097420.transition.selection = 0;
     func_800EA3F0(1, 0, 0, 0);
@@ -44,7 +49,7 @@ void func_800E98B0(u8* arg0) {
 #define M2C_UNK s32
 
 M2C_UNK func_800139F4(M2C_UNK);
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, M2C_UNK);
+s32 play_sound();
 void func_800174D4(u8 arg0);
 M2C_UNK play_bgm_xa_track(M2C_UNK, M2C_UNK);
 void stop_cd_audio();
@@ -74,14 +79,16 @@ void func_800E9A64(u8* arg0) {
         // !FAKE: goto shares the self[1]++ exit block; a copied increment per arm moved bytes
         goto inc;
     }
-    if ((g_pad1_buttons[2] & 0x10) && D_80097420.transition.selection != 4) {
+    if ((g_pad1_buttons[2] & BUTTON_CANCEL) &&
+        D_80097420.transition.selection != 4) {
         ((void (*)(s32))func_800139F4)(8);
         D_80097420.transition.selection = five;
         // !FAKE: goto shares the self[1]++ exit block; a copied increment per arm moved bytes
         goto inc;
     }
-    if ((g_pad1_buttons[2] & 0x40) && (D_80097420.transition.selection == 2 ||
-                                       D_80097420.transition.selection == 5)) {
+    if ((g_pad1_buttons[2] & BUTTON_CONFIRM) &&
+        (D_80097420.transition.selection == 2 ||
+         D_80097420.transition.selection == 5)) {
         play_sound(0, 0x22, 0);
         func_800139F4(8);
     inc:
@@ -108,13 +115,13 @@ void func_800E9A64(u8* arg0) {
             }
         }
     }
-    if (g_pad1_buttons[2] & 0xA040) {
+    if (g_pad1_buttons[2] & (0xA000 | BUTTON_CONFIRM)) {
         if (D_80097420.transition.selection == 3) {
             play_sound(0, 0xC, 0);
             D_800CC869 ^= 1;
             func_800174D4(D_800CC869);
         }
-        if ((g_pad1_buttons[2] & 0xA040) &&
+        if ((g_pad1_buttons[2] & (0xA000 | BUTTON_CONFIRM)) &&
             D_80097420.transition.selection == 1) {
             play_sound(0, 0xC, 0);
             D_8006D5F9 ^= 1;
@@ -137,7 +144,7 @@ void func_800E9A64(u8* arg0) {
             }
         }
     }
-    if (g_pad1_buttons[2] & 0xA050) {
+    if (g_pad1_buttons[2] & (0xA000 | BUTTON_CONFIRM | BUTTON_CANCEL)) {
         if (D_80097420.transition.selection != 4) {
             // !FAKE: goto jumps into the prev == 4 check; a merged && test moved bytes
             goto check;
@@ -153,9 +160,9 @@ void func_800E9A64(u8* arg0) {
         if (old != OPT_SB(3)) {
             play_sound(0, 0xC, 0);
         }
-        if (g_pad1_buttons[2] & 0x10) {
+        if (g_pad1_buttons[2] & BUTTON_CANCEL) {
             stop_cd_audio();
-        } else if (g_pad1_buttons[2] & 0x40) {
+        } else if (g_pad1_buttons[2] & BUTTON_CONFIRM) {
             stop_cd_audio();
             {
                 // !FAKE: depin: dropping it breaks the match (243/248)
@@ -182,6 +189,32 @@ void func_800EA470(s32, s32, s32, s32, s32);
 
 void func_800E9E44(u8* arg0) {
     reset_level();
+#if VERSION < VER_US
+    func_800EA3F0(0x27, 0, 0x128, 0x20);
+    func_800EA470(0x28, 0, 0x110, 0x38, 0);
+    func_800EA3F0(0xE0, 0, 0xE0, 0x38);
+    func_800EA470(0x29, 0, 0x110, 0x46, 1);
+    func_800EA3F0(0xE1, 0, 0xE0, 0x46);
+    func_800EA470(0x2A, 0, 0x110, 0x54, 2);
+    func_800EA3F0(0xE2, 0, 0xE0, 0x54);
+    func_800EA470(0x2B, 0, 0x110, 0x62, 3);
+    func_800EA3F0(0xE3, 0, 0xE0, 0x62);
+    func_800EA470(0x2C, 0, 0x110, 0x70, 4);
+    func_800EA3F0(0xE4, 0, 0xE0, 0x70);
+    func_800EA470(0x2D, 0, 0x110, 0x7E, 5);
+    func_800EA3F0(0xE5, 0, 0xE0, 0x7E);
+    func_800EA470(0x2E, 0, 0x110, 0x8C, 6);
+    func_800EA3F0(0xE6, 0, 0xE0, 0x8C);
+    func_800EA470(0x2F, 0, 0x110, 0x9A, 7);
+    func_800EA3F0(0xD0, 0, 0x200, 0x9A);
+    func_800EA470(0x30, 0, 0x110, 0xA8, 8);
+    func_800EA3F0(0xD1, 0, 0x200, 0xA8);
+    func_800EA470(0x31, 0, 0x110, 0xB6, 9);
+    func_800EA3F0(0xD2, 0, 0x200, 0xB6);
+    func_800EA470(0x32, 0, 0x110, 0xCC, 0xA);
+    func_800EA3F0(0x33, 0, 0xCC, 0xDA);
+    func_800EA3F0(0x34, 0, 0x1BC, 0xDA);
+#else
     func_800EA3F0(0x27, 0, 0x114, 0x20);
     func_800EA470(0x28, 0, 0xF0, 0x32, 0);
     func_800EA3F0(0xE0, 0, 0xC0, 0x32);
@@ -207,6 +240,7 @@ void func_800E9E44(u8* arg0) {
     func_800EA3F0(0xD3, 0, 0x1E0, 0xB4);
     func_800EA470(0x32, 0, 0xF0, 0xC1, 0xB);
     func_800EA3F0(0x33, 0, 0xF0, 0xD3);
+#endif
     func_800EA3F0(2, 0, 0, 0);
     D_80097420.transition.selection = 0;
     ((void (*)(s32))func_800139A0)(8);
@@ -219,7 +253,7 @@ void func_800E9E44(u8* arg0) {
 #define M2C_UNK s32
 
 M2C_UNK func_800139F4(M2C_UNK);
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, M2C_UNK);
+s32 play_sound();
 extern u8 option_values[];
 
 void func_800EA0E8(u8* arg0) {
@@ -236,7 +270,8 @@ void func_800EA0E8(u8* arg0) {
         // !FAKE: goto shares the hit block between both button tests; one merged || test moved bytes
         goto hit;
     }
-    if ((g_pad1_buttons[2] & 0x40) && D_80097420.transition.selection == 0xB) {
+    if ((g_pad1_buttons[2] & BUTTON_CONFIRM) &&
+        D_80097420.transition.selection == OPTIONS_EXIT_ITEM) {
     hit:
         play_sound(0, 0x22, 0);
         ((void (*)(s32))func_800139F4)(8);
@@ -246,7 +281,7 @@ void func_800EA0E8(u8* arg0) {
     if (g_pad1_buttons[2] & 0x1000) {
         play_sound(0, 0xC, 0);
         if (D_80097420.transition.selection == 0) {
-            D_80097420.transition.selection = 0xB;
+            D_80097420.transition.selection = OPTIONS_EXIT_ITEM;
         } else {
             D_80097420.transition.selection =
                 D_80097420.transition.selection - 1;
@@ -254,7 +289,7 @@ void func_800EA0E8(u8* arg0) {
     }
     if (g_pad1_buttons[2] & 0x4000) {
         play_sound(0, 0xC, 0);
-        if (D_80097420.transition.selection == 0xB) {
+        if (D_80097420.transition.selection == OPTIONS_EXIT_ITEM) {
             D_80097420.transition.selection = 0;
         } else {
             D_80097420.transition.selection =
@@ -305,8 +340,8 @@ void func_800EA0E8(u8* arg0) {
                 return;
             }
         }
-    } else if (D_80097420.transition.selection < 0xB &&
-               (g_pad1_buttons[2] & 0x40)) {
+    } else if (D_80097420.transition.selection < OPTIONS_EXIT_ITEM &&
+               (g_pad1_buttons[2] & BUTTON_CONFIRM)) {
         play_sound(0, 0x22, 0);
         g_temp_options ^= option_values[D_80097420.transition.selection - 7];
     }
@@ -425,7 +460,7 @@ void func_800EA62C(u8* arg0) {
 #define M2C_UNK s32
 
 M2C_UNK func_800139F4(M2C_UNK);
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, M2C_UNK);
+s32 play_sound();
 
 void func_800EA76C(u8* arg0) {
     u8 v;
@@ -449,7 +484,7 @@ void func_800EA76C(u8* arg0) {
                 D_80097420.transition.selection = v + 1;
             }
         }
-        if (g_pad1_buttons[2] & 0x40) {
+        if (g_pad1_buttons[2] & BUTTON_CONFIRM) {
             play_sound(0, 0x22, 0);
             if (D_80097420.transition.selection != 1) {
                 func_800139F4(8);
@@ -458,7 +493,7 @@ void func_800EA76C(u8* arg0) {
             *(s16*)(arg0 + 0xA) = D_80097420.transition.selection;
             return;
         }
-        if (g_pad1_buttons[2] & 0x10) {
+        if (g_pad1_buttons[2] & BUTTON_CANCEL) {
             func_800139F4(8);
             {
                 // !FAKE: depin: dropping it breaks the match (80/85)
@@ -571,7 +606,7 @@ void func_800EA9D0(u8* arg0) {
     obj = alloc_sprite_slot();
     if (obj != 0) {
         obj[0] = 1;
-        *(s16*)(obj + 0xA) = 0xE0;
+        *(s16*)(obj + 0xA) = ROCK_18_800EA9D0_SPRITE_X;
         *(s16*)(obj + 0xE) = 0x58;
         obj[1] = 0x2E;
         obj[2] = -0x10;
@@ -596,7 +631,7 @@ void* alloc_sprite_slot();
 void func_800EC114(void);
 void func_800ED3F4(s32, s32, s32, s32);
 void func_800ED478(u8 arg0, s8 arg1, s16 arg2, s16 arg3, u8 arg4);
-void func_800ED6D4(void*);
+void func_800ED6D4(s32 arg0);
 extern u8 D_800E9864[];
 
 #define AB_B(p, o) (*(u8*)((u8*)(p) + (o)))
@@ -676,7 +711,7 @@ void func_800EAAC0(u8* arg0) {
                 obj = alloc_sprite_slot();
                 if (obj != 0) {
                     AB_B(obj, 0) = 1;
-                    AB_H(obj, 0xA) = 0xE0;
+                    AB_H(obj, 0xA) = ROCK_18_800EA9D0_SPRITE_X;
                     AB_H(obj, 0xE) = 0xC8;
                     AB_B(obj, 1) = 0x2E;
                     AB_SB(obj, 2) = -0x10;
@@ -713,7 +748,7 @@ void func_800EAAC0(u8* arg0) {
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, M2C_UNK);
+s32 play_sound();
 s32 func_8001C5EC(u8);
 M2C_UNK reset_level();
 void* alloc_sprite_slot();
@@ -779,13 +814,14 @@ void func_800EAD9C(u8* arg0) {
         }
         func_800EC114();
     }
-    if (g_pad1_buttons[2] & 0x10) {
+    if (g_pad1_buttons[2] & BUTTON_CANCEL) {
         play_sound(0, 0x22, 0);
         reset_level();
         D_800CD3F9 = 4;
         return;
     }
-    if ((g_pad1_buttons[2] & 0x40) && *(u8*)D_800E2F90.y_pos.val != 0xFF) {
+    if ((g_pad1_buttons[2] & BUTTON_CONFIRM) &&
+        *(u8*)D_800E2F90.y_pos.val != 0xFF) {
         play_sound(0, 0x22, 0);
         D_800E2F90.unk7 = D_80097420.transition.selection;
         obj = alloc_sprite_slot();
@@ -813,7 +849,7 @@ void func_800EAD9C(u8* arg0) {
 #include "mmx6/globals.h"
 
 M2C_UNK func_800139F4(M2C_UNK);
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, M2C_UNK);
+s32 play_sound();
 s32 func_8001C5EC(u8);
 void func_800EC114(void);
 void func_800ECE54(void);
@@ -861,7 +897,7 @@ void func_800EAFF0(u8* arg0) {
         play_sound(0, 0xC, 0);
         g_playthrough_state.unkA ^= 1;
     }
-    if (g_pad1_buttons[2] & 0x40) {
+    if (g_pad1_buttons[2] & BUTTON_CONFIRM) {
         play_sound(0, 0x22, 0);
         p = D_800F1744;
         n = 0x5F;
@@ -892,57 +928,9 @@ s32 func_800ED69C(u8 arg0);
 extern struct X4_EngineObj g_playthrough_state;
 extern s16 D_800F0B30[];
 
-static inline void spawn_7b8(u8 spr, s16 x, s16 y) {
-    u8* obj = alloc_sprite_slot();
-    if (obj != 0) {
-        obj[0] = 1;
-        obj[1] = 0x2D;
-        obj[2] = spr;
-        *(s16*)(obj + 0xA) = x;
-        *(s16*)(obj + 0xE) = y;
-        obj[0x58] = 1;
-        obj[0x59] = g_playthrough_state.unk1;
-        obj[0x5A] = D_80097420.transition.selection;
-    }
-}
+#include "mmx6/sprite_spawn.h"
 
-void func_800EB7B8(s32 a0, s32 a1) {
-    s16 arg0 = a0;
-    s16 arg1 = a1;
-    s32 t;
-    s32 i;
-    s32 d0;
-    s32 d1;
-    s32 d2;
-
-    t = 0;
-    i = 0;
-    do {
-        if (func_800ED69C(i & 0xFF) != 0) {
-            t++;
-        }
-        i++;
-    } while (i < 0x80);
-    if (t >= 999) {
-        spawn_7b8(0xB7, D_800F0B30[0] + arg0, D_800F0B30[1] + arg1);
-        spawn_7b8(0xB7, D_800F0B30[2] + arg0, D_800F0B30[3] + arg1);
-        spawn_7b8(0xB7, D_800F0B30[4] + arg0, D_800F0B30[5] + arg1);
-    } else if (t <= 0) {
-        spawn_7b8(0xAE, D_800F0B30[4] + arg0, D_800F0B30[5] + arg1);
-    } else {
-        d0 = t / 100;
-        d1 = t - d0 * 100;
-        d2 = t % 10;
-        d1 /= 10;
-        if (d0 != 0) {
-            spawn_7b8(d0 - 0x52, D_800F0B30[0] + arg0, D_800F0B30[1] + arg1);
-        }
-        if (d1 != 0 || d0 != 0) {
-            spawn_7b8(d1 - 0x52, D_800F0B30[2] + arg0, D_800F0B30[3] + arg1);
-        }
-        spawn_7b8(d2 - 0x52, D_800F0B30[4] + arg0, D_800F0B30[5] + arg1);
-    }
-}
+#include "../shared/rock_18/func_800EB7B8.c"
 
 #include "common.h"
 #include "mmx6/x4.h"
@@ -952,61 +940,9 @@ extern struct X4_EngineObj g_playthrough_state;
 extern void* D_800E2F9C;
 extern s16 D_800F0B30[];
 
-static inline void spawn_bc8(u8 spr, s16 x, s16 y) {
-    u8* obj = alloc_sprite_slot();
-    if (obj != 0) {
-        obj[0] = 1;
-        obj[1] = 0x2D;
-        obj[2] = spr;
-        *(s16*)(obj + 0xA) = x;
-        *(s16*)(obj + 0xE) = y;
-        obj[0x58] = 1;
-        obj[0x59] = g_playthrough_state.unk1;
-        obj[0x5A] = D_80097420.transition.selection;
-    }
-}
+#include "mmx6/sprite_spawn.h"
 
-void func_800EBBC8(s32 a0, s32 a1, s32 a2) {
-    s16 arg0 = a0;
-    s16 arg1 = a1;
-    s32 t;
-    s32 i;
-    s32 d0;
-    s32 d1;
-    s32 d2;
-    s32 d3;
-    u16* p;
-
-    i = a2 & 1;
-    p = (u16*)((u8*)D_800E2F9C + 0xB8);
-    i *= 2;
-    t = (s16) * (u16*)((u8*)p + i);
-    if (t >= 9999) {
-        spawn_bc8(0xB7, D_800F0B30[0] + arg0, D_800F0B30[1] + arg1);
-        spawn_bc8(0xB7, D_800F0B30[2] + arg0, D_800F0B30[3] + arg1);
-        spawn_bc8(0xB7, D_800F0B30[4] + arg0, D_800F0B30[5] + arg1);
-        spawn_bc8(0xB7, D_800F0B30[6] + arg0, D_800F0B30[7] + arg1);
-    } else if (t <= 0) {
-        spawn_bc8(0xAE, D_800F0B30[6] + arg0, D_800F0B30[7] + arg1);
-    } else {
-        d0 = t / 1000;
-        d1 = t % 1000;
-        d1 /= 100;
-        d2 = t % 1000 - d1 * 100;
-        d2 /= 10;
-        d3 = t % 10;
-        if (d0 != 0) {
-            spawn_bc8(d0 - 0x52, D_800F0B30[0] + arg0, D_800F0B30[1] + arg1);
-        }
-        if (d1 != 0 || d0 != 0) {
-            spawn_bc8(d1 - 0x52, D_800F0B30[2] + arg0, D_800F0B30[3] + arg1);
-        }
-        if (d2 != 0 || d1 != 0 || d0 != 0) {
-            spawn_bc8(d2 - 0x52, D_800F0B30[4] + arg0, D_800F0B30[5] + arg1);
-        }
-        spawn_bc8(d3 - 0x52, D_800F0B30[6] + arg0, D_800F0B30[7] + arg1);
-    }
-}
+#include "../shared/rock_18/func_800EBBC8.c"
 
 #include "common.h"
 #include "mmx6/x4.h"
@@ -1032,152 +968,9 @@ extern u8 D_800F0A10[][0xC];
 #define T(t, b, i, sz, o) (*(t*)((u8*)(b) + (o) + (i) * (sz)))
 #define SAVE ((u8*)D_800E2F90.y_pos.val)
 
-static inline void spawnA(u8 spr, s16 x, s16 y) {
-    u8* obj = alloc_sprite_slot();
-    if (obj != NULL) {
-        B(obj, 0) = 1;
-        B(obj, 1) = 0x2D;
-        B(obj, 2) = spr;
-        H(obj, 0xA) = x;
-        H(obj, 0xE) = y;
-        B(obj, 0x58) = 1;
-        B(obj, 0x59) = g_playthrough_state.unk1;
-        B(obj, 0x5A) = D_80097420.transition.selection;
-    }
-}
+#include "mmx6/sprite_spawn.h"
 
-static inline void spawnB(u8 spr, s16 x, s16 y) {
-    u8* obj = alloc_sprite_slot();
-    if (obj != NULL) {
-        B(obj, 0) = 1;
-        B(obj, 1) = 0x2D;
-        B(obj, 2) = spr;
-        H(obj, 0xA) = x;
-        H(obj, 0xE) = y;
-        B(obj, 0x58) = 1;
-        B(obj, 0x59) = g_playthrough_state.unk1;
-        B(obj, 0x5A) = D_80097420.transition.selection;
-    }
-}
-
-void func_800EC114(void) {
-    u32 i;
-    u8 j;
-    u8 count;
-    u8 id;
-    s16 x;
-    s16 y;
-    u8* e;
-    s8* p;
-    s32 n;
-    s8 z = 0;
-
-    for (i = 0; i < 0x60; i++) {
-        e = (u8*)&g_displayed_sprites[i];
-        if (SB(e, 1) == 0x2D && SB(e, 0x58) != 0) {
-            s8* q = (s8*)e;
-            s32 k = 0x60;
-            while (k--) {
-                *q++ = z;
-            }
-        }
-    }
-    g_playthrough_state.unk4 = 2;
-    if (UB(SAVE, 0) == 0xFF) {
-        {
-            u8* obj = alloc_sprite_slot();
-            if (obj != NULL) {
-                B(obj, 0) = 1;
-                B(obj, 1) = 0x2E;
-                B(obj, 2) = 0x27;
-                H(obj, 0xA) = 0x158;
-                H(obj, 0xE) = 0x68;
-                B(obj, 0x58) = 1;
-                B(obj, 0x59) = g_playthrough_state.unk1;
-                B(obj, 0x5A) = D_80097420.transition.selection;
-            }
-        }
-        g_playthrough_state.unk4 = 1;
-        return;
-    }
-    spawnA(0xA8, 0x108, 0x2E);
-    for (j = 0; j < 8; j++) {
-        if ((UB(SAVE, 0x3A) >> j) & 1) {
-            if ((s8)(s32)g_playthrough_state.controlled_player == 0) {
-                n = j;
-                spawnB(T(u8, D_800F0930, n, 6, 0),
-                       T(s16, D_800F0930, n, 6, 2) + 0xA,
-                       T(s16, D_800F0930, n, 6, 4) + 4);
-            } else {
-                n = j + 8;
-                spawnB(T(u8, D_800F0930, n, 6, 0),
-                       T(s16, D_800F0930, n, 6, 2) + 0xA,
-                       T(s16, D_800F0930, n, 6, 4) + 4);
-            }
-        }
-    }
-    spawnA(0xA9, 0x172, 0x2E);
-    for (j = 0; j < 8; j++) {
-        if ((UB(SAVE, 0x3C) >> j) & 1) {
-            spawnB(T(u8, D_800F0990, j, 6, 0),
-                   T(s16, D_800F0990, j, 6, 2) + 0xA,
-                   T(s16, D_800F0990, j, 6, 4) + 4);
-        }
-    }
-    spawnA(0xAA, 0x1DC, 0x2E);
-    for (j = 0; j < 4; j++) {
-        if (UH(SAVE, 0x14) & T(u16, D_800F09F0, j, 8, 0)) {
-            spawnB(T(u8, D_800F09F0, j, 8, 2), T(s16, D_800F09F0, j, 8, 4) - 2,
-                   T(u16, D_800F09F0, j, 8, 6) + 0xFFFC);
-        }
-    }
-    spawnA(0x7A, 0x92, 0x5E);
-    spawnA(0xAC, 0xAA, 0x60);
-    count = 0;
-    for (j = 0; j < 0x10; j++) {
-        if (*(u32*)((u8*)D_800E2F9C + 0x10) & (1 << j)) {
-            count++;
-        }
-    }
-    spawnA(count / 10 + 0xAE, 0xBE, 0x60);
-    spawnA(count % 10 + 0xAE, 0xD2, 0x60);
-    spawnA(0x7B, 0xFC, 0x5E);
-    spawnA(0xAC, 0x114, 0x60);
-    count = 0;
-    for (; j < 0x20; j++) {
-        if (*(u32*)((u8*)D_800E2F9C + 0x10) & (1 << j)) {
-            count++;
-        }
-    }
-    spawnA(count / 10 + 0xAE, 0x128, 0x60);
-    spawnA(count % 10 + 0xAE, 0x13C, 0x60);
-    for (j = 0; j < 0x18; j++) {
-        if (W(SAVE, 4) & *(s32*)&D_800F0A10[j][0]) {
-            u8* r = D_800F0A10[j];
-            spawnB(B(r, 4), H(r, 6) + 0xC, H(r, 8) + 4);
-        }
-    }
-    spawnA(0xAB, 0x108, 0x86);
-    spawnA(0x9D, 0x92, 0x93);
-    id = UB(SAVE, 0x3D) + 0x84;
-    spawnA(id, 0xB4, 0x95);
-    spawnA(0xAD, 0xD2, 0x95);
-    spawnA(0x9A, 0xE5, 0x93);
-    func_800EBBC8(0xFE, 0x96, 0);
-    if (UB(SAVE, 0x3B) & 0x10) {
-        g_playthrough_state.unk4 = 0;
-        spawnA(0x9E, 0x92, 0xA3);
-        id = UB(SAVE, 0x3E) + 0x84;
-        spawnA(id, 0xB4, 0xA5);
-        spawnA(0xAD, 0xD2, 0xA5);
-        spawnA(0x9A, 0xE5, 0xA3);
-        func_800EBBC8(0xFE, 0xA6, 1);
-    }
-    spawnA(0x9B, 0x168, 0x8F);
-    func_800EB7B8(0x180, 0x91);
-    spawnA(0x9C, 0x168, 0xA3);
-    func_800EB15C(0x184, 0xA5);
-}
+#include "../shared/rock_18/func_800EC114.c"
 
 #include "common.h"
 #define M2C_UNK s32
@@ -1303,18 +1096,18 @@ void func_800ECE54(void) {
 #include "mmx6/x4.h"
 
 M2C_UNK func_800139F4(M2C_UNK);
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, M2C_UNK);
+s32 play_sound();
 extern u16 D_800C4570;
 
 void func_800ED188(u8* arg0) {
     if (D_80097420.transition.active == 0) {
-        if (D_800C4570 & 0x40) {
+        if (D_800C4570 & BUTTON_CONFIRM) {
             play_sound(0, 0x22, 0);
             arg0[1] = arg0[1] + 1;
             *(s16*)(arg0 + 0xA) = (u8)D_80097420.transition.selection;
             return;
         }
-        if (D_800C4570 & 0x10) {
+        if (D_800C4570 & BUTTON_CANCEL) {
             ((void (*)(s32))func_800139F4)(8);
             *(s16*)(arg0 + 0xA) = 2;
             arg0[1] = arg0[1] + 1;
@@ -1347,7 +1140,7 @@ void func_800ED22C(u8* arg0) {
     func_800ED61C(0, 1, 0, 0);
 }
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/game_info.c:func_8001DAD0, AGPL-3.0; proven shared with X6 by exact signature b05a02ff1ea5 (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/game_info.c:func_8001DAD0, AGPL-3.0; proven shared with X6 by exact signature b05a02ff1ea5 (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 extern struct X4_EngineObj g_playthrough_state;
@@ -1361,7 +1154,7 @@ void func_800ED330(struct X4_GameInfo* arg0) {
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, M2C_UNK);
+s32 play_sound();
 extern u16 D_800C4570;
 extern void (*D_800F0914[])(struct X4_EngineObj*);
 
@@ -1389,24 +1182,7 @@ void func_800ED354(struct X4_EngineObj* arg0) {
 
 void* alloc_sprite_slot();
 
-void func_800ED3F4(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    u8 a = arg0;
-    s8 b = arg1;
-    s16 c = arg2;
-    s16 d = arg3;
-    void* obj = alloc_sprite_slot();
-
-    if (obj != 0) {
-        M2C_FIELD(obj, s8*, 0) = 1;
-        M2C_FIELD(obj, s8*, 1) = 0x2D;
-        M2C_FIELD(obj, s8*, 2) = a;
-        M2C_FIELD(obj, s8*, 0x54) = b;
-        M2C_FIELD(obj, s8*, 0x57) = 0;
-        M2C_FIELD(obj, s8*, 0x58) = 0;
-        M2C_FIELD(obj, s16*, 0xA) = c;
-        M2C_FIELD(obj, s16*, 0xE) = d;
-    }
-}
+#include "../shared/rock_18/func_800ED3F4.c"
 
 #include "common.h"
 #include "mmx6/x4.h"
@@ -1414,59 +1190,19 @@ void func_800ED3F4(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 
 void* alloc_sprite_slot();
 
-void func_800ED478(u8 arg0, s8 arg1, s16 arg2, s16 arg3, u8 arg4) {
-    void* obj;
-
-    obj = alloc_sprite_slot();
-    if (obj != 0) {
-        M2C_FIELD(obj, u8*, 0) = 1;
-        M2C_FIELD(obj, u8*, 1) = 0x2D;
-        M2C_FIELD(obj, u8*, 2) = arg0;
-        M2C_FIELD(obj, s8*, 0x54) = arg1;
-        M2C_FIELD(obj, u8*, 0x57) = arg4 + 1;
-        M2C_FIELD(obj, u8*, 0x58) = 0;
-        M2C_FIELD(obj, s16*, 0xA) = arg2;
-        M2C_FIELD(obj, s16*, 0xE) = arg3;
-    }
-}
+#include "../shared/rock_18/func_800ED478.c"
 
 #include "common.h"
 
 void* alloc_sprite_slot();
 
-void func_800ED50C(u8 arg0, s8 arg1, s16 arg2, s16 arg3) {
-    u8* obj;
-
-    obj = alloc_sprite_slot();
-    if (obj != 0) {
-        obj[0] = 1;
-        obj[1] = 0x2E;
-        obj[2] = arg0;
-        obj[0x54] = arg1;
-        obj[0x57] = 0;
-        *(s16*)(obj + 0xA) = arg2;
-        *(s16*)(obj + 0xE) = arg3;
-    }
-}
+#include "../shared/rock_18/func_800ED50C.c"
 
 #include "common.h"
 
 void* alloc_sprite_slot();
 
-void func_800ED58C(u8 arg0, s8 arg1, s16 arg2, s16 arg3, u8 arg4) {
-    u8* obj;
-
-    obj = alloc_sprite_slot();
-    if (obj != 0) {
-        obj[0] = 1;
-        obj[1] = 0x2E;
-        obj[2] = arg0;
-        obj[0x54] = arg1;
-        obj[0x57] = arg4 + 1;
-        *(s16*)(obj + 0xA) = arg2;
-        *(s16*)(obj + 0xE) = arg3;
-    }
-}
+#include "../shared/rock_18/func_800ED58C.c"
 
 #define func_800EA3F0 func_800ED61C
 #include "../shared/rock_18/func_800EA3F0.c"
@@ -1475,7 +1211,7 @@ void func_800ED58C(u8 arg0, s8 arg1, s16 arg2, s16 arg3, u8 arg4) {
 #include "../shared/rock_18/func_800ED69C.c"
 
 // clang-format off
-INCLUDE_ASM("rock_18/nonmatchings/E9860", func_800ED6D4);
+#include "../shared/rock_18/func_800ED6D4.c"
 
 #include "../shared/rock_18/func_800ED760.c"
 // clang-format on
@@ -1526,30 +1262,7 @@ void func_800ED50C(u8 arg0, s8 arg1, s16 arg2, s16 arg3);
 #define AB_H(p, o) (*(s16*)((u8*)(p) + (o)))
 #define AB_SB(p, o) (*(s8*)((u8*)(p) + (o)))
 
-void func_800ED87C(void* arg0) {
-    struct X4_QuadObj* q;
-    void* obj;
-    s32 k;
-
-    reset_level();
-    func_800ED50C(0x25, 0, 0x130, 0x30);
-    k = 0x10;
-    q = alloc_class6_slot();
-    if (q != 0) {
-        q->active = 1;
-        q->id = k;
-        q->unk2 = k;
-    }
-    obj = alloc_sprite_slot();
-    if (obj != 0) {
-        AB_B(obj, 0) = 1;
-        AB_H(obj, 0xA) = 0xE0;
-        AB_H(obj, 0xE) = 0x58;
-        AB_B(obj, 1) = 0x2E;
-        AB_SB(obj, 2) = -0x10;
-    }
-    AB_B(arg0, 1)++;
-}
+#include "../shared/rock_18/func_800ED87C.c"
 
 #undef AB_B
 #undef AB_H
@@ -1559,13 +1272,13 @@ void func_800ED87C(void* arg0) {
 
 #define M2C_UNK s32
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
-M2C_UNK reset_level();                         /* extern */
+s32 play_sound();      /* extern */
+M2C_UNK reset_level(); /* extern */
 extern u16 D_800C4570;
 extern s8 D_800CD3F9;
 
 void func_800ED920(void) {
-    if (D_800C4570 & 0x40) {
+    if (D_800C4570 & BUTTON_CONFIRM) {
         play_sound(0, 0x22, 0);
         reset_level();
         D_800CD3F9 = 4;
@@ -1578,7 +1291,7 @@ void func_800ED920(void) {
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-s32 func_8002CB50();
+void func_8002CB50();
 extern u8 D_800F0B44[];
 extern s32 D_800F0BF0;
 
@@ -1616,7 +1329,7 @@ void func_800ED96C(struct X4_BaseObj* self) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-s32 func_8002CB50();
+void func_8002CB50();
 extern s8 D_800CD3F8[];
 extern u8 D_800F0B48;
 extern u8 D_800F0B4E;
@@ -1645,6 +1358,17 @@ void func_800EDA38(s8* arg0) {
         }
     }
     s = arg0[2];
+#if VERSION < VER_US
+    if ((u32)(s - 4) < 2U) {
+        arg0[3] = 0;
+        if (D_80097420.frame_counter & 0x10) {
+            func_8002CB50(arg0);
+        }
+    } else {
+        arg0[3] = 1;
+        func_8002CB50(arg0);
+    }
+#else
     if ((u32)(s - 4) < 2U || (s8)s == 7) {
         arg0[3] = 0;
         if (D_80097420.frame_counter & 0x10) {
@@ -1654,6 +1378,7 @@ void func_800EDA38(s8* arg0) {
         arg0[3] = 1;
         func_8002CB50(arg0);
     }
+#endif
 }
 
 #define func_80041AB8 func_800EDB6C
@@ -1681,73 +1406,7 @@ extern void (*D_800F0BF8[])(s8*);
 #define F_S16(o) M2C_FIELD(self, s16*, (o))
 #define F_PTR(o) M2C_FIELD(self, void**, (o))
 
-void func_800EDBC8(struct X4_BaseObj* self) {
-    u8* tmp;
-    // !FAKE: depin: dropping it breaks the match (116/123)
-    register s32 t asm("$4");
-
-    self->on_screen = 0;
-    self->unk15 = 0;
-    self->active = 1;
-    if (*(s8*)&D_800CCEDC == 0xF) {
-        F_S16(0x40) = 0x1800;
-        F_PTR(0x3C) = (u8*)SPAD20 + SPAD20[0];
-    } else {
-        F_S16(0x40) = 0x1900;
-        F_PTR(0x3C) = (u8*)SPAD20 + SPAD20[1];
-    }
-    t = self->unk2;
-    F_PTR(0x30) = &D_800F0BF8[3];
-    self->bg_offset = -1;
-    self->unk16 = 4;
-    self->state = 1;
-    F_U8(0x47) = 0;
-    self->action_phase = 0;
-    if ((t & 0xF0) == 0xF0) {
-        switch ((u8)self->unk2 & 0xF) {
-        case 0:
-            self->action = 1;
-            break;
-        case 1:
-            self->action = 2;
-            break;
-        case 2:
-            self->action = 3;
-            break;
-        case 3:
-            self->action = 6;
-            break;
-        case 4:
-            self->action = 4;
-            break;
-        case 5:
-            F_U8(0x47) = F_U8(0x55);
-            tmp = (u8*)SPAD20 + SPAD20[1];
-            self->action = 0;
-            F_S16(0x42) = 0x7844;
-            F_PTR(0x3C) = tmp;
-            break;
-        case 7:
-            self->action = 8;
-            break;
-        case 8:
-            self->action = 0x12;
-            break;
-        case 9:
-            self->action = 0x13;
-            break;
-        }
-    } else {
-        F_S16(0x42) = (D_800F0C04[(u8)self->unk2][1] & 0xF) |
-                      (((D_800F0C04[(u8)self->unk2][1] >> 4) + 0x1E0) << 6);
-        F_U8(0x47) = D_800F0C04[(u8)self->unk2][2];
-        if (F_U8(0x58) == 0) {
-            self->action = D_800F0C04[(u8)self->unk2][0];
-        } else {
-            self->action = 0x10;
-        }
-    }
-}
+#include "../shared/rock_18/func_800EDBC8.c"
 
 #include "common.h"
 #define M2C_UNK s32
@@ -1892,10 +1551,10 @@ extern struct X4_EngineObj g_playthrough_state;
 
 // clang-format off
 #define func_800EA5F0 func_800EF6A4
-#define func_8002CA14 clear_object_slot
+#define despawn_object ZeroObjectState
 #include "../shared/rock_11/func_800EA5F0.c"
 #undef func_800EA5F0
-#undef func_8002CA14
+#undef despawn_object
 // clang-format on
 
 #define func_8001A5F8 func_800EF6C4
@@ -2030,7 +1689,7 @@ void func_800EFB44(void* arg0) {
 }
 
 // clang-format off
-INCLUDE_ASM("rock_18/nonmatchings/E9860", func_800EFBFC);
+#include "../shared/rock_18/func_800EFBFC.c"
 // clang-format on
 
 #include "common.h"
@@ -2048,52 +1707,7 @@ void func_800F02F4(void*, s32, s32, s32, s32);
 #define F_S16(o) M2C_FIELD(self, s16*, (o))
 #define F_PTR(o) M2C_FIELD(self, void**, (o))
 
-void func_800EFC78(struct X4_BaseObj* self) {
-    s32 t;
-
-    self->on_screen = 0;
-    self->unk15 = 0;
-    self->active = 1;
-    if (*(s8*)&D_800CCEDC == 0xF) {
-        F_S16(0x40) = 0x1800;
-        F_PTR(0x3C) = (u8*)SPAD20 + SPAD20[2];
-    } else {
-        F_S16(0x40) = 0x1900;
-        F_PTR(0x3C) = (u8*)SPAD20 + SPAD20[2];
-    }
-    F_PTR(0x30) = (void*)&D_800F0F80[2];
-    t = self->unk2;
-    F_U8(0x47) = 0;
-    self->bg_offset = -1;
-    self->unk16 = 0;
-    self->state = 1;
-    self->action_phase = 0;
-    switch (t & 0xF0) {
-    case 0xF0:
-        F_S16(0x42) = 0x7844;
-        F_U8(0x47) = 0;
-        self->action = 1;
-        if (t < 0x14) {
-            func_800F02F4(self, 0xE0, 0, 0, 0);
-        }
-        break;
-    case 0xE0:
-        F_S16(0x42) = 0x7844;
-        F_U8(0x47) = 0;
-        self->action = 2;
-        break;
-    default:
-        F_S16(0x42) = (D_800F0F88[(u8)self->unk2][1] & 0xF) |
-                      (((D_800F0F88[(u8)self->unk2][1] >> 4) + 0x1E0) << 6);
-        F_U8(0x47) = D_800F0F88[(u8)self->unk2][2];
-        if (F_U8(0x58) == 0) {
-            self->action = D_800F0F88[(u8)self->unk2][0];
-        } else {
-            self->action = 3;
-        }
-        break;
-    }
-}
+#include "../shared/rock_18/func_800EFC78.c"
 
 // clang-format off
 #include "../shared/rock_18/func_800EFDE4.c"
@@ -2117,10 +1731,10 @@ void func_800EFC78(struct X4_BaseObj* self) {
 
 // clang-format off
 #define func_800EA5F0 func_800F00F4
-#define func_8002CA14 clear_object_slot
+#define despawn_object ZeroObjectState
 #include "../shared/rock_11/func_800EA5F0.c"
 #undef func_800EA5F0
-#undef func_8002CA14
+#undef despawn_object
 
 #define func_800EFA6C func_800F0114
 #define D_800F0C04 D_800F0F88
@@ -2155,10 +1769,10 @@ extern u8 D_800F0F88[][3];
 
 // clang-format off
 #define func_800EA5F0 func_800F03C4
-#define func_8002CA14 clear_object_slot
+#define despawn_object ZeroObjectState
 #include "../shared/rock_11/func_800EA5F0.c"
 #undef func_800EA5F0
-#undef func_8002CA14
+#undef despawn_object
 // clang-format on
 
 #include "common.h"
@@ -2265,10 +1879,10 @@ next2:
 
 // clang-format off
 #define func_800EA5F0 func_800F0870
-#define func_8002CA14 clear_object_slot
+#define despawn_object ZeroObjectState
 #include "../shared/rock_11/func_800EA5F0.c"
 #undef func_800EA5F0
-#undef func_8002CA14
+#undef despawn_object
 // clang-format on
 
 #define func_80041AB8 func_800F0890

@@ -6,7 +6,7 @@
 #define HU(p, o) M2C_FIELD(p, u16*, o)
 #define H(p, o) M2C_FIELD(p, s16*, o)
 
-M2C_UNK animate_object();
+void animate_object();
 
 void func_800F668C(void* arg0) {
     if (HU(arg0, 0x7C) & 1) {

@@ -7,8 +7,8 @@
 #include "mmx6/x4.h"
 extern s16 D_800F7E10;
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 play_sound();
+s32 set_animation();
 extern struct X4_PlayerObj g_Player;
 extern u8 D_800F7BA0[][6];
 extern s16 D_800F7E40[][4];

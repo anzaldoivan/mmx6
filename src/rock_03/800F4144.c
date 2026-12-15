@@ -43,10 +43,10 @@ void func_800F4188(void* arg0) {
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK animate_object();
+void animate_object();
 void* enemy_slot_alloc();
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
-M2C_UNK apply_object_motion(void*);
+M2C_UNK apply_object_motion();
 extern s32 D_800F7950;
 extern s16 D_800F7DC4;
 extern u16* D_800F7DF0;
@@ -57,51 +57,16 @@ extern s16 D_800F7E0C;
 #define W(p, o) (*(s32*)((u8*)(p) + (o)))
 #define P(p, o) (*(void**)((u8*)(p) + (o)))
 
-void func_800F42D8(void* arg0) {
-    s32 i;
-    void* p;
-
-    if (P(arg0, 0x68) == 0 && H(arg0, 0xE) >= D_800F7DC4 - 0x80) {
-        P(arg0, 0x68) = &D_800F7950;
-    }
-    i = 0;
-    if (UB(arg0, 0x70) & 8) {
-        // !FAKE: depin: dropping it breaks the match (66/71)
-        register u16* q asm("$4") = D_800F7DF0;
-        // !FAKE: depin: dropping it breaks the match (64/71)
-        register s32 n asm("$3") = *(s16*)q;
-        D_800F7E0C = 0;
-        if (n > 0) {
-            do {
-                p = enemy_slot_alloc();
-                if (p != 0) {
-                    u8 b;
-                    UB(p, 0x0) = UB(arg0, 0x0);
-                    b = UB(arg0, 0x1);
-                    UB(p, 0x2) = 1;
-                    UB(p, 0x5) = 0;
-                    P(p, 0x80) = arg0;
-                    UB(p, 0x1) = b;
-                }
-                i++;
-            } while (i < *(s16*)D_800F7DF0);
-        }
-        W(arg0, 0x24) = 0;
-        UB(arg0, 0x6)++;
-    }
-    animate_object(arg0);
-    apply_object_motion(arg0);
-    func_8002CCB0(arg0, 0x40, 0x40);
-}
+#include "../shared/rock_03/func_800F42D8.c"
 
 #include "common.h"
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK animate_object();
+void animate_object();
 M2C_UNK open_text_box(M2C_UNK, M2C_UNK, M2C_UNK);
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
-M2C_UNK apply_object_motion(void*);
+M2C_UNK apply_object_motion();
 extern struct X4_EngineObj g_playthrough_state;
 extern u16* D_800F7DF0;
 #define D_800F7DF0 (*(s16**)&D_800F7DF0)
@@ -220,8 +185,8 @@ void func_800F4CDC(void* arg0) {
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 play_sound();
+s32 set_animation();
 extern s16 D_800F7E0C;
 extern s16 D_800F7E0E;
 
@@ -264,8 +229,8 @@ void func_800F4F24(void* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 play_sound();
+s32 set_animation();
 extern s16 D_800F7E0C;
 extern s16 D_800F7E0E;
 

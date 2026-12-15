@@ -26,7 +26,7 @@ void func_800382C8(void* arg0) {
 
 #define M2C_UNK s32
 
-// 0x80038310 func_80038310: ceiling_jump_phase_table[4] (action 31 phase 4): animation event 0x40 calls func_8003D26C; event 0x80 plays sound 1/5, sets afterimage, advances the phase.
+// 0x80038310 func_80038310: ceiling_jump_phase_table[4] (action 31 phase 4): animation event 0x40 calls player_spawn_dash_dust; event 0x80 plays sound 1/5, sets afterimage, advances the phase.
 // basis: none
 // callers: none known
 void func_80038310(void* arg0) {
@@ -37,7 +37,7 @@ void func_80038310(void* arg0) {
     temp_v1 = *(u8*)&self->animation_step.fields.event;
     if (temp_v1 & 0x40) {
         self->animation_step.fields.event = (u8)(temp_v1 & 0x3F);
-        func_8003D26C(arg0);
+        player_spawn_dash_dust(arg0);
     }
     if ((s8) * (u8*)&self->animation_step.fields.event & 0x80) {
         self->animation_step.fields.event =
@@ -56,7 +56,7 @@ void func_80038310(void* arg0) {
 
 #define M2C_UNK s32
 
-// 0x80038390 func_80038390: ceiling_jump_phase_table[5] (action 31 phase 5): when check_dash_end ends the dash, func_8003B30C and action 13; event 0x40 calls func_8003D26C.
+// 0x80038390 func_80038390: ceiling_jump_phase_table[5] (action 31 phase 5): when check_dash_end ends the dash, func_8003B30C and action 13; event 0x40 calls player_spawn_dash_dust.
 // basis: none
 // callers: none known
 void func_80038390(void* arg0) {
@@ -72,7 +72,7 @@ void func_80038390(void* arg0) {
     v = *(u8*)&self->animation_step.fields.event;
     if (v & 0x40) {
         self->animation_step.fields.event = v & 0x3F;
-        func_8003D26C(arg0);
+        player_spawn_dash_dust(arg0);
     }
 }
 
@@ -147,7 +147,7 @@ void func_800383F8(void* arg0) {
     {                                                                          \
         u16 f;                                                                 \
         s32 r;                                                                 \
-        silence_sound(1, 5);                                                   \
+        stop_sound(1, 5);                                                      \
         player_clear_dash(arg0);                                               \
         f = self->input.buttons.held;                                          \
         s = 0;                                                                 \
@@ -239,7 +239,7 @@ static inline s32 func_80038788_turn(void* arg0) {
     s32 bad;
     u16 flags;
 
-    silence_sound(1, 5);
+    stop_sound(1, 5);
     player_clear_dash(arg0);
     flags = self->input.buttons.held;
     res = 0;

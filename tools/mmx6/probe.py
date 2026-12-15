@@ -7,13 +7,13 @@
       -> one line per triple x probe, then `PIN <t> <k> of <k>` | `PIN NONE` | `PIN AMBIGUOUS <t1>,<t2>,...`;
          rc 0 only on a unique PIN (exactly one triple matching every probe, k >= 1)
   probe.py --self-test [--triples ...]
-      -> known-true control (main 0x80055A04, its INCLUDE_ASM written to .run/probe/mut/) must MATCH under
-         every triple; planted names that spell no address (.run/probe/plant/) resolve from symbols file + asm rows;
-         planted mutation (.run/probe/mut/, one unrelocated instruction -> nop) must FAIL n-1/n; ends
+      -> known-true control (main 0x80055A04, its INCLUDE_ASM written to .run/<phase>/probe/mut/) must MATCH under
+         every triple; planted names that spell no address (.run/<phase>/probe/plant/) resolve from symbols file + asm rows;
+         planted mutation (.run/<phase>/probe/mut/, one unrelocated instruction -> nop) must FAIL n-1/n; ends
          `SELF-TEST OK` (rc 0) or `SELF-TEST FAIL` (rc 1)
 
 Compiles through the product C rule (`make -s -B TRIPLE=<t> build/us/<src>.o`), serially, copying each object to
-.run/probe/<t>/<src dir, / -> _>/; a stored draft drafts/<p>/<func>.c gets its TU's CFLAGS_<tu> override (draft_cflags).
+.run/<phase>/probe/<t>/<src dir, / -> _>/ (run_dir: run.sh's phase; .run/probe outside one); a stored draft drafts/<p>/<func>.c gets its TU's CFLAGS_<tu> override (draft_cflags).
 Retail extent: splat glabel..endlabel (or next glabel) under asm/us/<p>/ (a body #included from src/shared/: its build/us/corpus/functions.jsonl row); bytes from the yaml
 target_path at segment start + (vram - segment vram); both sides trimmed to the last `jr $ra` + delay slot (C0021).
 Relocated fields of the compiled .o (.rel.text) are masked on both sides: R_MIPS_26 low 26 bits, HI16/LO16/GPREL16
@@ -39,8 +39,22 @@ MASKS = {4: 0x03FFFFFF, 5: 0xFFFF, 6: 0xFFFF, 7: 0xFFFF}  # R_MIPS_26, HI16, LO1
 FRAGMENT_PLANT = ("func_800EA448", "rock_15", "src/rock_15/800E9860.c", "gcc2.95.2-psx-aspsx2.86")  # a fragment of
 # src/rock_15/E9860.c under the pinned triple (3.3b T4)
 SELFTEST_PROG, SELFTEST_VRAM = "main", 0x80055A04  # the known-true control; its name is looked up (sym_name)
-MUT_DIR = ".run/probe/mut"
-PLANT_DIR = ".run/probe/plant"  # self-test: a planted tree whose symbols are not spelled with their address
+
+
+def run_dir():
+    """The phase's scratch root (3.5b I98): `.run/<phase>` with <phase> the open plan's `# Phase <id>` line, as
+    tools/run.sh takes it; `.run` outside an open phase (run.sh's fallback)."""
+    try:
+        with open("phase-ends/current/PHASE_PLAN.md") as f:
+            m = re.match(r"#\s*Phase\s+([A-Za-z0-9._-]+)", f.readline())
+    except OSError:
+        m = None
+    return f".run/{m.group(1)}" if m and m.group(1) not in (".", "..") else ".run"
+
+
+PROBE_DIR = os.path.join(run_dir(), "probe")
+MUT_DIR = os.path.join(PROBE_DIR, "mut")
+PLANT_DIR = os.path.join(PROBE_DIR, "plant")  # self-test: a planted tree whose symbols are not spelled with their address
 CORPUS = f"{BUILD}/corpus/functions.jsonl"
 SYMBOLS = CONFIG_V + "/symbols.{}.txt"
 SYM_RE = re.compile(r"^\s*(\w+)\s*=\s*0x([0-9A-Fa-f]+)\s*;(.*)$")
@@ -104,7 +118,7 @@ def sym_name(prog, vram, prefix="func", root="."):
 def plant_lookup(tool, prog, vram, prefix="func"):
     """Self-test plant: a scratch symbols file naming (prog, vram) `alpha_helper`, a name that spells no address;
     True iff both lookups read the table and the splat-default spelling resolves to nothing."""
-    root = f".run/{tool}/lookup-plant"
+    root = os.path.join(run_dir(), tool, "lookup-plant")
     shutil.rmtree(root, ignore_errors=True)
     os.makedirs(os.path.join(root, CONFIG_V))
     with open(os.path.join(root, SYMBOLS.format(prog)), "w") as f:
@@ -323,12 +337,18 @@ def draft_cflags(src, triple=None):
     return dumps.recipe(tu_c, [f"TRIPLE={triple}"] if triple else [])[1][1:]
 
 
+def compile_log(src, triple):
+    """compile_obj's log of src under triple: PROBE_DIR/<triple>/<src dir, / -> _>/<src name>.log (bank.py reads it)."""
+    outdir = os.path.join(PROBE_DIR, triple, os.path.dirname(src).replace("/", "_").lstrip(".") or "_")  # keyed by
+    # the source dir (holds the program): same-named functions of two programs never share a scratch path
+    return os.path.join(outdir, os.path.basename(src) + ".log")
+
+
 def compile_obj(src, triple):
     obj = f"{BUILD}/{src}.o"
-    outdir = os.path.join(".run/probe", triple, os.path.dirname(src).replace("/", "_").lstrip(".") or "_")  # keyed by
-    # the source dir (holds the program): same-named functions of two programs never share a scratch path
+    log = compile_log(src, triple)
+    outdir = os.path.dirname(log)
     os.makedirs(outdir, exist_ok=True)
-    log = os.path.join(outdir, os.path.basename(src) + ".log")
     cflags = draft_cflags(src, triple)
     over = [f"CFLAGS_{os.path.basename(src)[:-2]}={' '.join(cflags)}"] if cflags else []
     with open(log, "w") as lf:

@@ -97,4 +97,4 @@ There are no inherited codegen idioms from either (measured 2026-10-02, T6).
 
 DC2 `/Users/ThinkPad/orca/workspaces/dino-crisis-2-decomp/bootstrap/cookbook/INDEX.md` has 50 entries. 1 entry has the tag `idiom` (C0001, the entry-shape doc). There are 6 codegen-map/`sym-` rows (C0045..C0050), plus C0002 the triage table (origin decomp-architect). All 6 are phase/task 1.7/T3..T5, that is, copied from mmx6. There are 0 DC2-original codegen idioms.
 
-There is no mmx4 cookbook under /Users/ThinkPad/orca (no `*mmx4*` path with a `*cookbook*` file to depth 7). The only mmx4 tree is `.run/prior-art/mmx4/` (build/replay scripts, no idioms).
+There is no mmx4 cookbook under /Users/ThinkPad/orca (no `*mmx4*` path with a `*cookbook*` file to depth 7). The only mmx4 tree then was a prior-art probe clone (docs/prior-art.md `## Probes`), with build/replay scripts and no idioms. The pinned clone comes from `x4share.py` (C0426).

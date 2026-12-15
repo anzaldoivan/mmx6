@@ -1,7 +1,7 @@
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 extern u8 D_800F7BA0[][6];
 
 void func_800F48EC(u8* arg0) {

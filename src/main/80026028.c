@@ -54,7 +54,7 @@ u32 func_800260C4(s32 arg0, s32 arg1, s32 arg2) {
     return v & 0xFFFF;
 }
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/144A4.c:func_800241E8, AGPL-3.0; proven shared with X6 by exact signature df4775baa321 (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/144A4.c:func_800241E8, AGPL-3.0; proven shared with X6 by exact signature df4775baa321 (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
@@ -1592,8 +1592,8 @@ extern struct X4_PlayerObj g_Player;
 extern struct X4_BackgroundObj background_objects[3];
 extern void (*D_80071E80[])(struct X4_BackgroundObj*);
 void func_80028EBC(struct X4_BackgroundObj* arg0);
-void func_80029A6C(struct X4_BackgroundObj* arg0);
-void func_80029AFC(struct X4_BackgroundObj* arg0);
+void update_screen_shake_x(struct X4_BackgroundObj* arg0);
+void update_screen_shake_y(struct X4_BackgroundObj* arg0);
 
 void func_8002927C(void) {
     struct X4_BackgroundObj* bg = &background_objects[0];
@@ -1606,10 +1606,10 @@ void func_8002927C(void) {
             D_80071E80[bg->unk4](bg);
             if (p->ride_animation != -2) {
                 if (bg->unk34 & 0x10) {
-                    func_80029A6C(bg);
+                    update_screen_shake_x(bg);
                 }
                 if (bg->unk34 & 1) {
-                    func_80029AFC(bg);
+                    update_screen_shake_y(bg);
                 }
             }
             func_80028EBC(bg);
@@ -1617,7 +1617,7 @@ void func_8002927C(void) {
     }
 }
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/background.c:func_80027D40, AGPL-3.0; proven shared with X6 by exact signature 6ee72b467391 (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/background.c:func_80027D40, AGPL-3.0; proven shared with X6 by exact signature 6ee72b467391 (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 extern struct X4_PlayerObj D_800970B0;
@@ -1637,7 +1637,7 @@ void func_8002935C(void) {
 #include "../shared/main/func_800293CC.c"
 // clang-format on
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/stage_objects.c:start_screen_shake_x, AGPL-3.0; proven shared with X6 by exact signature 43e71a929bf8 (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/stage_objects.c:start_screen_shake_x, AGPL-3.0; proven shared with X6 by exact signature 43e71a929bf8 (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 extern struct X4_BackgroundObj background_objects[3];
@@ -1651,7 +1651,7 @@ void func_8002943C(s8 arg0, s8 arg1, s8 arg2) {
     background_objects[0].unk34 |= 0x10;
 }
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/stage_objects.c:start_screen_shake_y, AGPL-3.0; proven shared with X6 by exact signature 503943cdb46f (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/stage_objects.c:start_screen_shake_y, AGPL-3.0; proven shared with X6 by exact signature 503943cdb46f (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 extern struct X4_BackgroundObj background_objects[3];
@@ -1693,7 +1693,7 @@ void func_800294B4(u8* arg0) {
     arg0[4]++;
 }
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/background.c:func_80027974, AGPL-3.0; proven shared with X6 by exact signature a09eb2b42e5f (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/background.c:func_80027974, AGPL-3.0; proven shared with X6 by exact signature a09eb2b42e5f (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 void func_80029598(struct X4_BackgroundObj*);
@@ -1733,7 +1733,7 @@ void func_80029598(struct X4_BackgroundObj* arg0) {
     }
 }
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/background.c:func_80027AFC, AGPL-3.0; proven shared with X6 by exact signature 3108906f66dd (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/background.c:func_80027AFC, AGPL-3.0; proven shared with X6 by exact signature 3108906f66dd (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 
@@ -1827,7 +1827,7 @@ void func_800297B4(void) {
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-extern u16 D_80097202;
+extern s16 D_80097202;
 
 void func_800297BC(void* arg0) {
     M2C_FIELD(arg0, s16*, 0xA) =
@@ -1838,7 +1838,7 @@ void func_800297BC(void* arg0) {
 
 #include "../shared/mugshot/func_800297F8.c"
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/background.c:func_80027FA8, AGPL-3.0; proven shared with X6 by exact signature 8a39aba72637 (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/background.c:func_80027FA8, AGPL-3.0; proven shared with X6 by exact signature 8a39aba72637 (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 
@@ -1939,7 +1939,7 @@ void func_800299C4(void) {
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-extern u16 D_80097202;
+extern s16 D_80097202;
 
 void func_800299CC(void* arg0) {
     M2C_FIELD(arg0, s16*, 0xA) =
@@ -1969,11 +1969,11 @@ void func_800299E8(struct X4_BackgroundObj* arg0) {
 #include "../shared/mugshot/func_800297F8.c"
 #undef func_800297F8
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/background.c:update_screen_shake_x, AGPL-3.0; proven shared with X6 by exact signature 53e7a3858f9c (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/background.c:update_screen_shake_x, AGPL-3.0; proven shared with X6 by exact signature 53e7a3858f9c (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 
-void func_80029A6C(struct X4_BackgroundObj* arg0) {
+void update_screen_shake_x(struct X4_BackgroundObj* arg0) {
     if (--arg0->unk36 == 0) {
         arg0->unk34 &= ~0x10;
         return;
@@ -1987,11 +1987,11 @@ void func_80029A6C(struct X4_BackgroundObj* arg0) {
     }
 }
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/background.c:update_screen_shake_y, AGPL-3.0; proven shared with X6 by exact signature a0d9f0b7dd5c (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/background.c:update_screen_shake_y, AGPL-3.0; proven shared with X6 by exact signature a0d9f0b7dd5c (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 
-void func_80029AFC(struct X4_BackgroundObj* arg0) {
+void update_screen_shake_y(struct X4_BackgroundObj* arg0) {
     if (--arg0->unk37 == 0) {
         arg0->unk34 &= 0xFFFE;
         return;

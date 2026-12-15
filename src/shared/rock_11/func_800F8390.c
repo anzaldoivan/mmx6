@@ -18,7 +18,7 @@ M2C_UNK set_text_box_seen(M2C_UNK);
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK animate_object();
+void animate_object();
 s32 check_enemy_hits(void*);
 s32 func_800FA664(u8* arg0);
 extern s32 D_800FD44C;
@@ -33,7 +33,7 @@ void func_800F8390(void* arg0) {
         M2C_FIELD(arg0, s8*, 3) = 0;
         return;
     }
-    animate_object(arg0);
+    ((s32(*)())animate_object)(arg0);
     (*(void (**)(void*))((M2C_FIELD(arg0, s8*, 5) << 2) + (s32)&D_800FD44C))(
         arg0);
     temp_v0 = check_enemy_hits(arg0);

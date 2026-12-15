@@ -12,7 +12,7 @@
 // callers: none known (no jal caller; object type table)
 void update_buster_shot_visual(struct ObjectHeader* arg0) {
     if (D_800970A5 == 0x14) {
-        clear_object_slot(arg0, arg0);
+        ZeroObjectState(arg0, arg0);
         return;
     }
     if (arg0->state == 0) {

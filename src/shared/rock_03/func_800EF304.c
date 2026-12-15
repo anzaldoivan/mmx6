@@ -9,9 +9,9 @@
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 #define SPAD20 (*(s32**)0x1F800020)
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 s32 func_8002A47C(s32);
-M2C_UNK clear_object_slot();
+s32 ZeroObjectState();
 s32 random_byte();
 extern u32* D_80095098;
 extern struct X4_BackgroundObj background_objects[3];
@@ -22,7 +22,7 @@ void func_800EF304(void* arg0) {
     u8 t;
 
     if (D_800CD30A != 6) {
-        clear_object_slot(arg0);
+        ZeroObjectState(arg0);
         return;
     }
     M2C_FIELD(arg0, u8*, 3) = 0;

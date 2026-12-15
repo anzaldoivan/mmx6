@@ -1,0 +1,10 @@
+# symport: config/jp/symbols.rock_20.manual.txt -- manual rows for config/jp/symbols.rock_20.txt, kept by tools/mmx6/symport.py port.
+# symport: One row per key: <key> TAB <US value> TAB <JP value or -> TAB # <why>.
+# symport: Fill a JP value only from evidence. Then run symport.py port again.
+func_800EA1F0	0x800EA1F0	-	# rock_20 800EA1F0 in no run (a run's last word or end; its offset changes)
+func_800EEDAC	0x800EEDAC	0x800EB2DC	# JP rewrite, moved: its table slot (word 800F4FF0, the US slot's port) holds 800EB2DC; jp.pairs.manual.tsv (T6.c1)
+func_800EEF84	0x800EEF84	0x800EB4CC	# JP rewrite, moved: its table slot (word 800F5004, the US slot's port) holds 800EB4CC; jp.pairs.manual.tsv (T6.c1)
+func_800EF3D8	0x800EF3D8	0x800EC32C	# JP rewrite, moved: its table slot (word 800F5050, the US slot's port) holds 800EC32C; jp.pairs.manual.tsv (T6.c1)
+func_jp_800F4720	-	0x800F4720	# JP version-only (jp.diff.tsv, jp.version-only.tsv, 3.5b T2)
+func_jp_800F472C	-	0x800F472C	# JP version-only (jp.diff.tsv, jp.version-only.tsv, 3.5b T2)
+func_jp_800F4738	-	0x800F4738	# JP version-only (jp.diff.tsv, jp.version-only.tsv, 3.5b T2)

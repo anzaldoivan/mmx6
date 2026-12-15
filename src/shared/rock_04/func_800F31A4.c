@@ -4,7 +4,7 @@
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK animate_object();
+void animate_object();
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
 s32 func_80030ECC();
 s32 check_enemy_hits(void*);
@@ -17,7 +17,7 @@ void func_800F31A4(struct X4_BaseObj* self) {
         self->on_screen = 0;
         return;
     }
-    animate_object(self);
+    ((s32(*)())animate_object)(self);
     (*(void (**)(struct X4_BaseObj*))((self->action << 2) + (s32)&D_800F7684))(
         self);
     if (check_enemy_hits(self) < 0) {

@@ -59,7 +59,7 @@ void clamp_player_to_ceiling(struct X4_MainObj* self) {
         if ((box = player->terrain_box) != 0) {
             if (g_Player.x_pos.i.hi >= 0xB50 ||
                 g_playthrough_state.checkpoint == 1) {
-                ((void (*)())clear_object_slot)(arg0);
+                ((void (*)())ZeroObjectState)(arg0);
                 return;
             }
             var_s3 = background_objects[0].y_pos.i.hi -
@@ -71,7 +71,7 @@ void clamp_player_to_ceiling(struct X4_MainObj* self) {
             if ((box = player->terrain_box) != 0) {
                 if (g_Player.x_pos.i.hi >= 0x1180 ||
                     g_playthrough_state.checkpoint == 1) {
-                    ((void (*)())clear_object_slot)(arg0);
+                    ((void (*)())ZeroObjectState)(arg0);
                     return;
                 }
                 if (player->x_pos.i.hi >= 0x10A1) {
@@ -85,7 +85,7 @@ void clamp_player_to_ceiling(struct X4_MainObj* self) {
             if ((box = player->terrain_box) != 0) {
                 if (g_Player.y_pos.i.hi >= 0x500 ||
                     g_playthrough_state.checkpoint >= 2) {
-                    ((void (*)())clear_object_slot)(arg0);
+                    ((void (*)())ZeroObjectState)(arg0);
                     return;
                 }
                 if (g_playthrough_state.checkpoint == 0) {
@@ -107,7 +107,7 @@ void clamp_player_to_ceiling(struct X4_MainObj* self) {
     } else {
         if ((box = player->terrain_box) != 0) {
             if (g_playthrough_state.checkpoint >= 3) {
-                ((void (*)())clear_object_slot)(arg0);
+                ((void (*)())ZeroObjectState)(arg0);
                 return;
             }
             flag = 0;

@@ -6,7 +6,7 @@
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK clear_object_slot();
+s32 ZeroObjectState();
 extern struct X4_PlayerObj g_Player;
 
 #include "common.h"

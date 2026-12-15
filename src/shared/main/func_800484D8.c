@@ -1,10 +1,10 @@
-/* Adapted from sozud/mmx4 @4e16dfc src/main/items/item_20_gravity_switch.c:gravity_switch_main, AGPL-3.0; proven shared with X6 by exact signature 590ed0325c72 (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/items/item_20_gravity_switch.c:gravity_switch_main, AGPL-3.0; proven shared with X6 by exact signature 590ed0325c72 (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 extern void (*D_80077BA4[])(struct X4_ItemObj*);
 
 #define M2C_UNK s32
-s32 func_8002CB50();
+void func_8002CB50();
 void func_800484D8(struct X4_ItemObj* arg0) {
     D_80077BA4[arg0->unk5](arg0);
     func_8002CB50(BASE_OBJECT(arg0));

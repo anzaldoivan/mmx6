@@ -4,14 +4,15 @@
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 M2C_UNK end_dash(s32);
 void load_player_palette(void*, s32);
 M2C_UNK player_spawn_weapon(M2C_UNK, s8, M2C_UNK, void*);
-M2C_UNK func_801EC678(); /* extern */
+M2C_UNK player_nova_strike_hit_wall(); /* extern */
 
 void func_801EC514(void* arg0) {
-    if ((func_801EC678() != 0) && (M2C_FIELD(arg0, u8*, 0x45) & 0x40)) {
+    if ((player_nova_strike_hit_wall() != 0) &&
+        (M2C_FIELD(arg0, u8*, 0x45) & 0x40)) {
         if (M2C_FIELD(arg0, s8*, 0xD3) == 0) {
             M2C_FIELD(arg0, s8*, 0x7A) = 0;
         }
@@ -45,13 +46,13 @@ void func_801EC514(void* arg0) {
 M2C_UNK move_by_velocity(void*);
 M2C_UNK end_dash(s32);
 M2C_UNK player_load_weapon_palette();
-M2C_UNK func_801EC678();
+M2C_UNK player_nova_strike_hit_wall();
 
 void func_801EC5F4(void* arg0) {
     s32 var_v0;
     u8 temp_v1;
 
-    var_v0 = func_801EC678() != 0;
+    var_v0 = player_nova_strike_hit_wall() != 0;
     temp_v1 = M2C_FIELD(arg0, u8*, 0xE1);
     if (temp_v1 == 0) {
         var_v0 = 1;
@@ -71,7 +72,7 @@ void func_801EC5F4(void* arg0) {
 }
 
 // clang-format off
-INCLUDE_ASM("rock_00/nonmatchings/1EA000", func_801EC678);
+#include "../shared/rock_00/func_801EC678.c"
 // clang-format on
 
 #include "common.h"
@@ -100,7 +101,7 @@ void func_801EC6D0(void* arg0, s32 arg1) {
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 M2C_UNK move_by_velocity(void*);
 M2C_UNK end_dash(s32);
 M2C_UNK func_8003B9AC(void*);
@@ -147,7 +148,7 @@ void func_801EC754(u8* arg0) {
 #define M2C_UNK s32
 
 M2C_UNK player_set_animation(void*, M2C_UNK);
-M2C_UNK func_8003D26C(void*);
+M2C_UNK player_spawn_dash_dust(void*);
 
 void func_801EC878(void* arg0) {
     s32 v;
@@ -162,7 +163,7 @@ void func_801EC878(void* arg0) {
             player_set_animation(arg0, 0xAB);
         }
         *(u8*)((u8*)arg0 + 0x8C) = 1;
-        func_8003D26C(arg0);
+        player_spawn_dash_dust(arg0);
         *(u8*)((u8*)arg0 + 6) = *(u8*)((u8*)arg0 + 6) + 1;
     }
 }
@@ -219,7 +220,7 @@ void func_801EC9A0(s32 arg0) {
 
 s32 func_8002B2F8(s32);
 M2C_UNK func_8002B36C(M2C_UNK);
-M2C_UNK clear_object_slot();
+s32 ZeroObjectState();
 extern s8 D_80090D56;
 extern s16 D_80090D5C;
 extern s8 D_8009742C;
@@ -244,7 +245,7 @@ void func_801EC9CC(void* arg0) {
     temp_v0 = M2C_FIELD(arg0, u8*, 0x47);
     if (temp_v0 == 0 || (M2C_FIELD(arg0, u8*, 0x47) = --temp_v0) == 0) {
         func_8002B2F8(0);
-        clear_object_slot(arg0);
+        ZeroObjectState(arg0);
     }
 }
 
@@ -253,7 +254,7 @@ void func_801EC9CC(void* arg0) {
 #include "mmx6/x4.h"
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 M2C_UNK end_dash(s32);
 
 void func_801ECA84(void* arg0) {
@@ -271,8 +272,8 @@ void func_801ECA84(void* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-void animate_object(struct X4_AnimatedObj*);
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+void animate_object();
+s32 play_sound();
 void* func_8002C32C();
 extern struct X4_BackgroundObj background_objects[3];
 
@@ -361,7 +362,7 @@ void func_801ECC94(u8* arg0) {
 #include "common.h"
 #include "mmx6/x4.h"
 
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 
 void func_801ECCDC(void* arg0) {
     animate_object((struct X4_AnimatedObj*)arg0);
@@ -370,12 +371,12 @@ void func_801ECCDC(void* arg0) {
     }
 }
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/weapons/weapon_01_lightning_web.c:lightning_web_release, AGPL-3.0; proven shared with X6 by exact signature 9736cfd16dd5 (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/weapons/weapon_01_lightning_web.c:lightning_web_release, AGPL-3.0; proven shared with X6 by exact signature 9736cfd16dd5 (see THIRD_PARTY.md). */
 #include "common.h"
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 M2C_UNK end_dash(s32);
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 
 void func_801ECD24(struct X4_WeaponObj* arg0) {
     animate_object(ANIMATED_OBJECT(arg0));
@@ -435,7 +436,7 @@ void func_801ECDEC(void) {
 #include "mmx6/globals.h"
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
 M2C_UNK player_spawn_visual(M2C_UNK, M2C_UNK, s8, M2C_UNK);
 void func_801EEB7C(struct X4_WeaponObj* arg0);
@@ -500,7 +501,7 @@ void func_801ECE0C(struct X4_WeaponObj* arg0) {
 #include "mmx6/globals.h"
 #define M2C_UNK s32
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
 extern s32 D_801F3794;
 extern s32 D_801F37B4;
@@ -547,7 +548,7 @@ void func_801ECF64(u8* arg0) {
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 s32 random_byte();
 extern struct X4_BackgroundObj background_objects[3];
 extern s32 D_801F37CC;
@@ -603,7 +604,7 @@ void func_801ED058(u8* arg0) {
 #include "mmx6/globals.h"
 #define M2C_UNK s32
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
 extern s32 D_801F37A4;
 extern s32 D_801F37A8;

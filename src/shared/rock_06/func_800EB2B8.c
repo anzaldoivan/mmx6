@@ -7,8 +7,8 @@
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK set_animation(void*, M2C_UNK); /* extern */
-M2C_UNK animate_object();              /* extern */
+s32 set_animation(); /* extern */
+void animate_object();              /* extern */
 void move_object();                    /* extern */
 extern M2C_UNK D_800F369C;
 extern M2C_UNK D_800F36A4;

@@ -1,4 +1,4 @@
-/* Adapted from sozud/mmx4 @4e16dfc src/main/memcard.c:func_8001CE84, AGPL-3.0; proven shared with X6 by exact signature e642975dc52e (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/memcard.c:func_8001CE84, AGPL-3.0; proven shared with X6 by exact signature e642975dc52e (see THIRD_PARTY.md). */
 // prog main | system memcard | range 0x8001C6C0-0x8001C714
 // Shared file: included by src/main/120A0.c, between func_8001C5EC and func_8001C718.
 #include "common.h"

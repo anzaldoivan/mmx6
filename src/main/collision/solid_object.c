@@ -5,7 +5,7 @@
 
 void check_box_collision(struct X4_PlayerObj* a, struct X4_PlayerObj* b,
                          s32 mode);
-s32 func_8002F288();
+void func_8002F288();
 s32 func_80032208(struct X4_MainObj* self, struct X4_PlayerObj* tgt);
 void func_800324C8(struct X4_MainObj* a, struct X4_MainObj* b, u8 flags);
 extern s8 D_800950A0[];

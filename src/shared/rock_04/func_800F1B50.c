@@ -7,7 +7,7 @@
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
 M2C_UNK start_pad_vibration(M2C_UNK);
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 void move_object();
 extern struct X4_BackgroundObj background_objects[3];
 

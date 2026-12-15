@@ -6,7 +6,7 @@
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK clear_object_slot();
+s32 ZeroObjectState();
 extern struct X4_PlayerObj g_Player;
 
 #undef ARM
@@ -19,8 +19,8 @@ extern struct X4_PlayerObj g_Player;
 #define S16(p, o) (*(s16*)((u8*)(p) + (o)))
 #define F32(p, o) (*(s32*)((u8*)(p) + (o)))
 
-M2C_UNK set_animation(void*, M2C_UNK);
-M2C_UNK animate_object();
+s32 set_animation();
+void animate_object();
 void move_object();
 extern u8 D_800E9860[];
 extern s8 D_800CCF5C;

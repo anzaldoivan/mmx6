@@ -1,0 +1,30 @@
+# symport: config/jp/identity.rock_24.manual.txt -- manual rows for config/jp/identity.rock_24.txt, kept by tools/mmx6/symport.py port.
+# symport: One row per key: <key> TAB <US value> TAB <JP value or -> TAB # <why>.
+# symport: Fill a JP value only from evidence. Then run symport.py port again.
+D_800F75FC	0x800F75FC	0x800F8C48	# JP from 136 reference sites (fill)
+D_800F7620	0x800F7620	0x800F8C6C	# JP from 2 reference sites (fill)
+D_800F7640	0x800F7640	0x800F8C8C	# JP from 46 reference sites (fill)
+D_800F7648	0x800F7648	0x800F8C94	# JP from 36 reference sites (fill)
+D_800F778C	0x800F778C	0x800F8DD8	# JP from 1 reference sites (fill)
+D_800F7790	0x800F7790	0x800F8DDC	# JP from 1 reference sites (fill)
+D_800F7794	0x800F7794	0x800F8DE0	# JP from 3 reference sites (fill)
+D_800F7798	0x800F7798	0x800F8DE4	# JP from 7 reference sites (fill)
+D_800F77B8	0x800F77B8	0x800F8E04	# JP from 37 reference sites (fill)
+D_800F77D8	0x800F77D8	0x800F8E24	# JP from 11 reference sites (fill)
+D_800F77DC	0x800F77DC	0x800F8E28	# JP from 12 reference sites (fill)
+D_800F77E4	0x800F77E4	0x800F8E30	# JP from 4 reference sites (fill)
+D_800F77E8	0x800F77E8	0x800F8E34	# JP from 18 reference sites (fill)
+D_800F77EC	0x800F77EC	0x800F8E38	# JP from 27 reference sites (fill)
+D_800F77F0	0x800F77F0	0x800F8E3C	# JP from 4 reference sites (fill)
+D_800F77F4	0x800F77F4	0x800F8E40	# JP from 4 reference sites (fill)
+D_800F77F8	0x800F77F8	0x800F8E44	# JP from 4 reference sites (fill)
+D_800F77FA	0x800F77FA	0x800F8E46	# JP from 2 reference sites (fill)
+D_800F77FC	0x800F77FC	0x800F8E48	# JP from 22 reference sites (fill)
+D_800F7800	0x800F7800	0x800F8E4C	# JP from 24 reference sites (fill)
+D_800F7804	0x800F7804	0x800F8E50	# JP from 1 reference sites (fill)
+D_800F7806	0x800F7806	0x800F8E52	# JP from 3 reference sites (fill)
+D_800F7808	0x800F7808	0x800F8E54	# JP from 1 reference sites (fill)
+func_801EA454	0x801EA454	-	# rock_24 801EA454 in no run
+func_801EA560	0x801EA560	-	# rock_24 801EA560 in no run
+func_801EBF94	0x801EBF94	-	# rock_24 801EBF94 in no run
+func_801EC178	0x801EC178	-	# rock_24 801EC178 in no run

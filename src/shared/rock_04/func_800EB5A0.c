@@ -3,7 +3,7 @@
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-s32 func_8002F288();
+void func_8002F288();
 extern void (*D_800F6A84[])(void*);
 
 void func_800EB5A0(void* arg0) {

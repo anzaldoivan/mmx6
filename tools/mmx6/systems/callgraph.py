@@ -176,8 +176,9 @@ def main():
       f"Counts: {len(reached)} reached, {len(members)} members, {len(mfiles)} member files, {len(shared)} shared helpers, "
       f"{len(boundary)} boundary callees.")
     P(f"HEAD {HEAD}, 2026-11-02 (2.6 T3.c1); script `tools/mmx6/systems/callgraph.py`; rerun: `mx.sh sync && mx.sh run bash -c "
-      f"\"make extract && make build && python3 tools/mmx6/corpus.py --prog main && mkdir -p {T} && cp {BUILD}/corpus/functions.jsonl {T}/\"`; "
-      f"`mx.sh pull {T}/functions.jsonl`; `PY tools/psxd_floor.py debt --files > {T}/debt.txt`; `PY tools/mmx6/systems/callgraph.py {T}`.")
+      f"\"make extract && make build && python3 tools/mmx6/corpus.py --prog main && mkdir -p WORK && cp {BUILD}/corpus/functions.jsonl WORK/\"`; "
+      f"`mx.sh pull WORK/functions.jsonl`; `PY tools/psxd_floor.py debt --files > WORK/debt.txt`; `PY tools/mmx6/systems/callgraph.py WORK` "
+      f"(WORK: a scratch folder under `.run/<phase>/`).")
     P("")
     P("### Entry tables")
     P("")

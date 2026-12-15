@@ -1,9 +1,9 @@
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK set_animation(void*, M2C_UNK);
-M2C_UNK animate_object();
-M2C_UNK apply_object_motion(void*);
+s32 set_animation();
+void animate_object();
+M2C_UNK apply_object_motion();
 
 void func_800EA750(u8* arg0) {
     if ((arg0[0x70] & 8) && ((s8)arg0[0x45] == 2)) {

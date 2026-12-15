@@ -9,7 +9,7 @@ M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
 s32 func_80030ECC();
 s32 check_enemy_hits(void*);
 M2C_UNK func_80049E50(void*);
-void func_8004E654(struct X4_BaseObj* arg0, s8 arg1);
+void func_8004E654();
 extern M2C_UNK D_800F6D84;
 
 void func_800EF5D0(struct X4_BaseObj* self) {

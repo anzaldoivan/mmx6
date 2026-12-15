@@ -2,8 +2,8 @@
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK set_animation(void*, M2C_UNK);
-M2C_UNK apply_object_motion(void*);
+s32 set_animation();
+M2C_UNK apply_object_motion();
 extern struct X4_PlayerObj g_Player;
 
 void func_800F4B14(struct X4_MainObj* self) {

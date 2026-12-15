@@ -13,7 +13,7 @@ void start_slide_down(void* arg0) {
     struct X4_PlayerObj* self = arg0;
     player_set_animation_shooting(arg0, 0xF);
     if (self->armor != 2) {
-        spawn_dust(arg0);
+        player_spawn_wall_slide_dust(arg0);
     }
     self->air_state = -1;
     self->x_vel.val = 0;

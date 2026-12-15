@@ -1,8 +1,9 @@
 #include "common.h"
+#include "mmx6/version_values.h"
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 
 extern u8 D_8007397C[];
 extern struct X4_PlayerObj g_Player;
@@ -25,7 +26,7 @@ void func_80033214(u8* arg0) {
         arg0[4] = 2;
         arg0[5] = 0;
         break;
-    case 0x40:
+    case BUTTON_CONFIRM:
         if (arg0[0x14] < 10) {
             struct X4_PlayerObj* pl = &g_Player;
             w = D_8007397C[cur];

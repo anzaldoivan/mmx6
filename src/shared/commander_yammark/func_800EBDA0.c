@@ -1,7 +1,7 @@
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 
 #define BDA0_SP64 (*(u8**)(0x1F800064))
 #define BDA0_UB(p, o) (*(u8*)((u8*)(p) + (o)))

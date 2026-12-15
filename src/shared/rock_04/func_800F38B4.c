@@ -3,8 +3,8 @@
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 play_sound();
+s32 set_animation();
 s32 random_byte();
 
 void func_800F38B4(struct X4_MainObj* self) {

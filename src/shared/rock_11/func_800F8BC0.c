@@ -15,7 +15,7 @@ M2C_UNK set_text_box_seen(M2C_UNK);
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 s32 random_byte();
 void func_800F9E00(u8* arg0, u8 arg1);
 

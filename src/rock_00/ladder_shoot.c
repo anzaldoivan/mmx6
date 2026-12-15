@@ -1,8 +1,8 @@
-/* Adapted from sozud/mmx4 @4e16dfc src/main/player_special.c:player_ladder_shoot, AGPL-3.0; proven shared with X6 by exact signature 543816517dc7 (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/player_special.c:player_ladder_shoot, AGPL-3.0; proven shared with X6 by exact signature 543816517dc7 (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 void player_set_animation_frame(struct X4_PlayerObj*, s32, s32);
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 s32 try_shoot_on_ladder(struct X4_PlayerObj*);
 s32 func_8003A5D8(struct X4_PlayerObj* self);
 void player_enter_ladder_climb_down(struct X4_PlayerObj* self);
@@ -17,7 +17,7 @@ void player_ladder_shoot(struct X4_PlayerObj* self) {
             self->facing = PLAYER_FACING_RIGHT;
         }
         if (self->attack_ended != 0) {
-            player_set_animation_frame(self, 0x20, 3);
+            player_set_animation_frame(self, PLAYER_ANIM(0x20), 3);
             player_enter_ladder_climb_down(self);
         }
     }

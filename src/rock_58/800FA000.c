@@ -1,7 +1,9 @@
 // clang-format off
 INCLUDE_ASM("rock_58/nonmatchings/FA000", D_800FA000);
 
-INCLUDE_ASM("rock_58/nonmatchings/FA000", func_800FA004);
+#define D_800FA470 D_800FA454
+#include "../shared/rock_49/func_800FA004.c"
+#undef D_800FA470
 // clang-format on
 
 #include "common.h"
@@ -57,7 +59,7 @@ void func_800FA0E8(u8* arg0) {
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 #include "mmx6/state.h"
 
 void func_800FA1C8(u8* arg0) {

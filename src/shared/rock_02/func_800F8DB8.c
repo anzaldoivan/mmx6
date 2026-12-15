@@ -3,7 +3,7 @@
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK animate_object(); /* extern */
+void animate_object(); /* extern */
 
 void func_800F8DB8(void* arg0) {
     // !FAKE: depin: dropping it breaks the match (17/28)

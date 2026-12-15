@@ -6,9 +6,9 @@
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-s32 func_80027BA0(s32 arg0, s32 arg1, s32 arg2, u8* arg3);
+s32 func_80027BA0();
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
-M2C_UNK apply_object_motion(void*);
+M2C_UNK apply_object_motion();
 void func_800FA070(s8* self, u32 arg1);
 extern M2C_UNK D_800FE82C;
 

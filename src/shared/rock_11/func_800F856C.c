@@ -15,7 +15,7 @@ M2C_UNK set_text_box_seen(M2C_UNK);
 #include "common.h"
 #include "mmx6/x4.h"
 
-s32 func_80027BA0(s32 arg0, s32 arg1, s32 arg2, u8* arg3);
+s32 func_80027BA0();
 void func_800FA31C(void* arg0);
 extern struct X4_BackgroundObj background_objects[3];
 extern u8 D_800FD464[];

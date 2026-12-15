@@ -10,7 +10,7 @@
 #include "mmx6/globals.h"
 
 void func_80014E60(s32, s32);
-u8 func_80016570(void);
+u8 get_cd_status(void);
 s32 func_80064894(s32, s32);
 X4_CdlCB func_800648B4(X4_CdlCB func);
 extern M2C_UNK* D_800B91B8;
@@ -45,7 +45,7 @@ s32 func_80014B78(void) {
         D_800E0379 = s1;
         D_800E037C = s2;
         do {
-        } while (func_80016570() & 0x40);
+        } while (get_cd_status() & 0x40);
         {
             // !FAKE: depin: dropping it breaks the match (69/118)
             register s32 b asm("$5") = *(s32*)(off + rock_bin_file_table);
@@ -72,7 +72,7 @@ s32 func_80014B78(void) {
     return 0;
 }
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/3D88.c:func_800136B0, AGPL-3.0; proven shared with X6 by exact signature 630fc0e04ff1 (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/3D88.c:func_800136B0, AGPL-3.0; proven shared with X6 by exact signature 630fc0e04ff1 (see THIRD_PARTY.md). */
 #include "common.h"
 #include "psyq/libds.h"
 #include "mmx6/x4.h"

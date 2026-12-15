@@ -96,4 +96,10 @@ typedef struct {
     u8 a[8];
 } S5B;
 
+// evidence: JP D_jp_800100E0, four (x, y) sign pairs copied as one 8-byte block (src/main/func_jp_80012190_tail.c;
+// moved from that file in 3.5b T10, th-types refused a definition outside include/mmx6/)
+typedef struct {
+    u8 b[8];
+} Sign8;
+
 #endif /* MMX6_TYPES_H */

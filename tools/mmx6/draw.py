@@ -291,10 +291,11 @@ def tsv(path):
 def pv_class(inp, order):
     """{(prog, 0x%08X): class}: campaign/refusecause.tsv cause (col 6) when listed, else the campaign/ledger.tsv
     blocker (col 7) jtbl-uncarved | plateau:* -> plateau; a pv in neither, or a cause not in order -> other."""
+    from ledger import stage  # lazy: ledger imports draw (T20: col 7 is `<stage>[~<cause>]`)
     cls = {}
     for t in tsv(inp["ledger"]):
         if len(t) >= 7:
-            b = t[6]
+            b = stage(t[6])
             cls[(t[0], t[1])] = "plateau" if b.startswith("plateau:") else b if b == "jtbl-uncarved" else "other"
     for t in tsv(inp["refusecause"]):
         if len(t) >= 6:

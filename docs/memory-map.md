@@ -14,8 +14,8 @@ This document gives the load addresses of the exe and the ROCK_X6.BIN members, e
 
 Proof per load: `loadmap.py` checks the BinSeek capture's dumps of [dest, dest+size): before != member, after == member
 ("before/after diff"). The size is the TOC word, equal to the member's manifest size at every load. Captures:
-`make redux-loads` run `intro_stage` (`.run/redux/loads/intro_stage.jsonl`). Reruns in T6.c2 (Redux logs
-`.run/redux/logs/loads-20261001-04*.log`) add BinSeek hits with the same a0/a1.
+`make redux-loads` run `intro_stage` (`.run/redux/loads/intro_stage.jsonl`). Reruns in T6.c2 (Redux logs of
+2026-10-01, not kept, rebuilt by `make redux-loads`) add BinSeek hits with the same a0/a1.
 - L3 base 0x801EA000: proven. Evidence: run intro_stage seq 5, frame 2773, member 0, caller 0x80013CDC (ra 0x80013CE4), before/after diff. T6.c2 rerun same load before/after diff. 4 more hits a0=0 a1=0x801EA000 in 3 T6.c2 runs (attract demo, frames 2793/4314/3493/2793). Static a1 at 0x80013CDC and 0x80013CF0.
 - L3 base 0x800E9860: proven. Evidence: run intro_stage seqs 1, 2, 4, 6, members 18, 18, 12, 2 = three distinct members, caller 0x80013E7C (ra 0x80013E84), before/after diff each. The word at 0x80010000 = 0x800E9860 at every load and static, the a1 source of 0x80013E7C.
 - L3 base 0x800FA000: proven. Evidence: run intro_stage seq 3, frame 2098, member 46, caller 0x80013E40 (ra 0x80013E48), before/after diff. T6.c2 rerun same load before/after diff. A third hit a0=46 a1=0x800FA000 at frame 2098 in another T6.c2 run. Static a1 at 0x80013E40, 0x80013D54, 0x80052E94.
@@ -380,7 +380,7 @@ Version SLUS-01395 v1.1 throughout. Status: proven runtime (observed live in our
   - The other 20 lie outside the exe text. Status (1.2): lead.
   - 2.2 T7.c1 (2026-10-26) checked them against `.run/oracle/functions.tsv` and our splits (exe image, bss to 0x800E9860). Of 67 code addresses, 66 are census starts (the 5 Ghidra misses above included). 0x80017248 lies inside func_8001717C (mismatch). Of 21 data addresses, 18 lie in data or bss splits, and 3 lie in scratchpad RAM (not-checkable). 0x8008ec10 is a variable in data split 6D5D4. The rows are in `docs/leads/ram.tsv`, with 89 Archipelago RAM addresses (49 consistent-with-bytes, 40 mismatch).
   - None checked at runtime.
-  - Scratch check: `.run/t7/l4check.py`.
+  - Scratch check: T7's l4check.py (not tracked).
 
 ## gp
 - gp = 0x8008EAA4 (splat `gp_value`, config/main.yaml): set at 0x80054B58 `lui gp,0x8009` (3c1c8009) + 0x80054B5C `addiu gp,gp,-0x155c` (279ceaa4). The exe header gp0 = 0. Status: consistent-with-bytes (T2, phase 1.3).

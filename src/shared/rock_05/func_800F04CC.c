@@ -6,7 +6,7 @@
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK clear_object_slot();
+s32 ZeroObjectState();
 extern struct X4_PlayerObj g_Player;
 
 #include "common.h"
@@ -17,7 +17,7 @@ extern struct X4_PlayerObj g_Player;
 #define SPAD (*(u8**)0x1F80004C)
 
 M2C_UNK start_pad_vibration(M2C_UNK);
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 
 extern struct X4_BackgroundObj background_objects[3];
 extern u16 D_800F4350[];

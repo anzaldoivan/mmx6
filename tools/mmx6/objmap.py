@@ -23,6 +23,7 @@ import argparse
 import json
 import re
 import struct
+import sys
 from collections import defaultdict
 from pathlib import Path
 from paths import EXTRACTED, CONFIG_V, MAIN_EXE  # noqa: E402  (the version axis, 3.3 T37)
@@ -163,6 +164,8 @@ def main():
     live_stages = set()
     cur = None
     cap = Path(a.captures)
+    if not cap.exists():  # never write the map without its runtime tiers
+        sys.exit(f"objmap: {cap} missing (rebuild, Mac: bash tools/mmx6/redux/run.sh tools/mmx6/redux/objects.lua)")
     if cap.exists():
         for line in cap.read_text().splitlines():
             r = json.loads(line)

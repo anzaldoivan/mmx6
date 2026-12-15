@@ -1,0 +1,28 @@
+# symport: config/eu/identity.rock_33.manual.txt -- manual rows for config/eu/identity.rock_33.txt, kept by tools/mmx6/symport.py port.
+# symport: One row per key: <key> TAB <US value> TAB <EU value or -> TAB # <why>.
+# symport: Fill an EU value only from evidence. Then run symport.py port again.
+D_800F7DCE	0x800F7DCE	0x800F7E16	# EU of D_800F7DCE in rock_03 (fill: owner)
+D_80100BF4	0x80100BF4	0x80100BF4	# EU from 6 reference sites (fill)
+D_80100BF6	0x80100BF6	0x80100BF6	# EU from 6 reference sites (fill)
+D_80100BF8	0x80100BF8	0x80100BF8	# EU from 2 reference sites (fill)
+D_80100BFE	0x80100BFE	0x80100BFE	# EU from 16 reference sites (fill)
+D_80100C00	0x80100C00	0x80100C00	# EU from 15 reference sites (fill)
+D_80100C02	0x80100C02	0x80100C02	# EU from 15 reference sites (fill)
+D_80100C04	0x80100C04	0x80100C04	# EU from 36 reference sites (fill)
+D_80100C14	0x80100C14	0x80100C14	# EU from 3 reference sites (fill)
+D_80100C18	0x80100C18	0x80100C18	# EU from 7 reference sites (fill)
+D_80100C1C	0x80100C1C	0x80100C1C	# EU from 8 reference sites (fill)
+D_80100C20	0x80100C20	0x80100C20	# EU from 21 reference sites (fill)
+D_80100C24	0x80100C24	0x80100C24	# EU from 21 reference sites (fill)
+D_80100C38	0x80100C38	0x80100C38	# EU from 6 reference sites (fill)
+D_80100C3C	0x80100C3C	0x80100C3C	# EU from 6 reference sites (fill)
+D_80100C40	0x80100C40	0x80100C40	# EU from 28 reference sites (fill)
+D_80100C42	0x80100C42	0x80100C42	# EU from 21 reference sites (fill)
+D_80100C44	0x80100C44	0x80100C44	# EU from 15 reference sites (fill)
+D_80100C54	0x80100C54	0x80100C54	# EU from 5 reference sites (fill)
+D_80100C64	0x80100C64	0x80100C64	# EU from 8 reference sites (fill)
+D_80100C74	0x80100C74	0x80100C74	# EU from 1 reference sites (fill)
+func_801EA454	0x801EA454	-	# rock_33 801EA454 in no run
+func_801EA560	0x801EA560	-	# rock_33 801EA560 in no run
+func_801EBF94	0x801EBF94	-	# rock_33 801EBF94 in no run
+func_801EC178	0x801EC178	-	# rock_33 801EC178 in no run

@@ -2,3 +2,5 @@
 # "Project Assumptions" and docs/formats.md "Medium" record the data-track hash as a Redump match (verified 2026-10-01).
 disc	serial	executable	track	source
 USA v1.1	SLUS-01395	SLUS_013.95	Mega Man X6 (USA) (v1.1).bin	redump
+Europe	SLES-03778	SLES_037.78	Mega Man X6 (Europe).bin	redump
+Japan	SLPM-86959	SLPM_869.59	Rockman X6 (Japan).bin	redump

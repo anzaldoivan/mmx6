@@ -10,15 +10,21 @@ TOOLS_HEALTH_RUNGS := th-corpus th-boundcheck th-optscan th-bound2 th-census th-
 TOOLS_HEALTH_FULL_RUNGS := $(filter-out th-harness th-propagate,$(TOOLS_HEALTH_RUNGS)) th-harness-full th-propagate-full \
 	th-selftests th-gate
 
-# `make tools-health-shard SHARD=k` (2.7 T4): tools-health-full split into CI-sized jobs. Shard 0 = every full rung
-# but th-propagate-full; shards 1..n = th-corpus th-census, then the propagate dry-run over thshard.py's slice k of
-# $(PROPAGATE_KEYS_CMD). thshard.py's cost model (its docstring), refit 3.0 T6 on the timed shard 1: SLUS 20 s per
-# (key, prog) unit, at most 101 SLUS units per shard, other programs 17 s (36 s with a refused row); shard 0 measured
-# 1474 s; container nproc 8; slices close at 7650 s, budget 9000 s per shard. Shard 0 runs in parallel as
-# tools-health (below). Run after a build, with no `mx.sh sync` between. Each shard ends `TOOLS-HEALTH SHARD <k> of
-# <n> OK`; a missing or out-of-range SHARD is rc 2. `make tools-health-shards-check`: the shards cover the key list
-# once, in order, each within budget.
+# `make tools-health-shard SHARD=k` (2.7 T4): tools-health-full split into CI-sized jobs, budget 3000 s each.
+# Shard 0 = every full rung but th-propagate-full, in parts (3.4 T21; W323's unsplit shard 0 ran 3008 s):
+# `SHARD=0 PART=p` runs the rungs config/thshard0.tsv lists for part p, in parallel as tools-health (below); the table
+# holds each rung's measured wall, and thshard.py check sizes the parts from it. Shards 1..n = the propagate dry-run
+# over thshard.py's slice k of $(PROPAGATE_KEYS_CMD) (cost model: thshard.py's docstring). th-corpus and th-census run
+# once per recheck, not in every key shard: a key shard refuses (rc 2, `THSHARD STALE ...`) when their outputs are
+# missing or older than the linked $(B)/*.elf. Recheck order, one volume, no `mx.sh sync` between, after a build:
+# `make tools-health-shards-check`; `make tools-health-shard SHARD=0 PART=p` for each part (th-harness-full and
+# th-gate rebuild the exes); `make th-corpus th-census`; `make tools-health-shard SHARD=k` for k = 1..n; th-equiv.
+# Each step ends `TOOLS-HEALTH SHARD 0 PART <p> of <m> OK` or `TOOLS-HEALTH SHARD <k> of <n> OK`; a missing or
+# out-of-range SHARD or PART is rc 2. `make tools-health-shards-check`: the key shards cover the key list once, in
+# order, the parts cover the shard 0 rungs, each within budget.
 TOOLS_HEALTH_SHARD0_RUNGS := $(filter-out th-propagate-full,$(TOOLS_HEALTH_FULL_RUNGS))
+TH_SHARD0_PARTS := config/thshard0.tsv
+th_part_rungs = $(shell awk -F'\t' -v p='$(1)' '$$1 ~ /^[0-9]+$$/ && $$1 == p { print $$2 }' $(TH_SHARD0_PARTS))
 
 .PHONY: tools-health tools-health-full $(TOOLS_HEALTH_RUNGS) th-harness-full th-propagate-full th-equiv th-selftests th-gate \
 	tools-health-shard tools-health-shards-check th-par th-propagate-since
@@ -36,11 +42,14 @@ TOOLS_HEALTH_SHARD0_RUNGS := $(filter-out th-propagate-full,$(TOOLS_HEALTH_FULL_
 #   th-selftests       (full) bank.py --self-test edits src/ and the registry, make -B
 #   th-gate            (full) plants and banks in /work, restores src/, registry, corpus and exes
 # and th-dumps, th-alloc, th-repro one after another (all three write $(B)/dumps; alloc re-dumps 120A0 as dumps
-# does: run beside it, a .greg read half-written was ALLOC TRUNCATED, T6.c1 fleet 1). th-harness (8 threads, the long pole) overlaps the light
+# does: run beside it, a .greg read half-written was ALLOC TRUNCATED, T6.c1 fleet 1), then th-map, which reads
+# $(B)/dumps/repro (beside th-repro it read a .greg mid-rewrite: L06 `no dump`, 3.3b T13, C0555). th-harness (8 threads, the long pole) overlaps the light
 # rungs: $(JOBS) jobs in all, never a nested -j8 beside them. JOBS: MX6_JOBS (mx.sh run with MX6_CPUS), else 8.
 # Rung walls: each rung's recipe starts with th_t0 (stamp $(B)/th-wall/<rung>) and ends with th_t1, which prints
 # `TH-WALL <rung> <s>s`, the rung's own start-to-end seconds (one stamp file per rung: race-free under -j). Both are
 # empty without th-par. The sub-make lines name $(MAKE) literally, so `make -n` descends into them.
+# th_t1 then prints `PROGRESS: rungs <k>/<n>` (pa_guard counts, 3.5b I101): k = <rung>.done stamps newer than the
+# th-par make's run stamp (written at parse), n = its rung goals and every th-* rung they pull in (TH_N).
 JOBS ?= $(or $(MX6_JOBS),8)
 TH_SERIAL := th-lift th-harness-full th-propagate th-propagate-full th-selftests th-gate
 TH_WALLS := $(B)/th-wall
@@ -51,8 +60,21 @@ th-par:
 
 ifneq ($(filter th-par,$(MAKECMDGOALS)),)
 th_t0 = mkdir -p $(TH_WALLS) && date +%s%N > $(TH_WALLS)/$@
-th_t1 = now=$$(date +%s%N); awk -v r=$@ -v d=$$((now - $$(cat $(TH_WALLS)/$@))) 'BEGIN { printf "TH-WALL %s %.1fs\n", r, d / 1e9 }'
+th_t1 = now=$$(date +%s%N); awk -v r=$@ -v d=$$((now - $$(cat $(TH_WALLS)/$@))) 'BEGIN { printf "TH-WALL %s %.1fs\n", r, d / 1e9 }'; \
+	touch $(TH_WALLS)/$@.done; \
+	echo "PROGRESS: rungs $$(find $(TH_WALLS) -name '*.done' -newer $(TH_WALLS)/run | grep -c .)/$(TH_N)"
 TH_GOALS := $(filter-out th-par,$(MAKECMDGOALS))
+# n: the goals' th-* prerequisite closure (plain and order-only), from make's own database (`-pq` runs no recipe);
+# TH_NCOUNT=1 keeps that child make from counting again or touching the run stamp.
+TH_CLOSURE_AWK := '/^th-[A-Za-z0-9_-]+:/ && !/=/ { t = $$1; sub(/:.*/, "", t); \
+	for (i = 2; i <= NF; i++) if ($$i ~ /^th-/) d[t] = d[t] " " $$i } \
+	END { n = split(g, q, " "); for (i = 1; i <= n; i++) if (!(q[i] in s)) { s[q[i]] = 1; c++; \
+	m = split(d[q[i]], p, " "); for (j = 1; j <= m; j++) q[++n] = p[j] } print c + 0 }'
+ifeq ($(TH_NCOUNT),)
+TH_RUN_STAMP := $(shell mkdir -p $(TH_WALLS) && touch $(TH_WALLS)/run)
+TH_N := $(shell $(MAKE) -pq --no-print-directory TH_NCOUNT=1 th-par 2>/dev/null | \
+	awk -v g='$(TH_GOALS) $(TH_SER)' $(TH_CLOSURE_AWK))
+endif
 # th-propagate joins the chain when th-propagate-full is a goal (not a goal itself in the full list): as a plain
 # prerequisite it would start as soon as th-corpus th-census end.
 TH_SER := $(filter $(TH_GOALS) $(if $(filter th-propagate-full,$(TH_GOALS)),th-propagate),$(TH_SERIAL))
@@ -61,6 +83,7 @@ th_chain = $(if $(2),$(eval $(firstword $(2)): | $(1))$(call th_chain,$(firstwor
 $(call th_chain,$(filter-out $(TH_SERIAL),$(TH_GOALS)),$(TH_SER))
 th-alloc: | th-dumps
 th-repro: | th-alloc
+th-map: | th-repro
 endif
 
 tools-health:
@@ -79,9 +102,15 @@ tools-health-shard:
 	case "$(SHARD)" in ''|*[!0-9]*) echo "tools-health-shard: SHARD=<0..$$n> required" >&2; exit 2;; esac; \
 	if [ "$(SHARD)" -gt "$$n" ]; then echo "tools-health-shard: SHARD=$(SHARD) out of range 0..$$n" >&2; exit 2; fi; \
 	if [ "$(SHARD)" -eq 0 ]; then \
-		$(MAKE) $(TH_PAR) $(TOOLS_HEALTH_SHARD0_RUNGS); \
+		m=$$(awk -F'\t' '$$1 ~ /^[0-9]+$$/ { print $$1 }' $(TH_SHARD0_PARTS) | sort -n | tail -1); \
+		if [ -z "$$m" ]; then echo "tools-health-shard: no shard 0 parts in $(TH_SHARD0_PARTS)" >&2; exit 2; fi; \
+		case "$(PART)" in ''|*[!0-9]*) echo "tools-health-shard: SHARD=0 needs PART=<1..$$m> ($(TH_SHARD0_PARTS))" >&2; exit 2;; esac; \
+		if [ "$(PART)" -lt 1 ] || [ "$(PART)" -gt "$$m" ]; then echo "tools-health-shard: PART=$(PART) out of range 1..$$m" >&2; exit 2; fi; \
+		$(MAKE) $(TH_PAR) $(call th_part_rungs,$(PART)); \
+		echo "TOOLS-HEALTH SHARD 0 PART $(PART) of $$m OK"; exit 0; \
 	else \
-		$(MAKE) --no-print-directory th-corpus th-census; \
+		$(PYTHON) tools/mmx6/thshard.py fresh $(B)/corpus/functions.jsonl $(B)/corpus/spans.jsonl \
+			$(B)/corpus/denominators.jsonl $(B)/census/classes.jsonl -- $(wildcard $(B)/*.elf) || exit 2; \
 		keys=$$($(PROPAGATE_KEYS_CMD) | $(PYTHON) tools/mmx6/thshard.py keys $(SHARD)); \
 		printf '%s\n' "$$keys" | $(PYTHON) tools/mmx6/propagate.py --dry-run --expect-registry --keys-from -; \
 		printf '%s\n' "$$keys" | $(PYTHON) tools/mmx6/propsince.py record --shard $(SHARD) --of $$n; \
@@ -90,7 +119,8 @@ tools-health-shard:
 
 tools-health-shards-check:
 	@set -e; $(PYTHON) tools/mmx6/thshard.py --self-test; \
-	$(PROPAGATE_KEYS_CMD) | $(PYTHON) tools/mmx6/thshard.py check
+	$(PROPAGATE_KEYS_CMD) | $(PYTHON) tools/mmx6/thshard.py check --parts $(TH_SHARD0_PARTS) \
+		--rungs "$(TOOLS_HEALTH_SHARD0_RUNGS)" --serial "$(TH_SERIAL)"
 
 # The function corpus and text denominator (tools/mmx6/corpus.py; needs the linked build).
 th-corpus:
@@ -211,7 +241,7 @@ th-propagate: th-corpus th-census
 # every config/us/carve.<prog>.txt row, its .mk and every yaml block (last line `CARVE CHECK OK <n> carves`).
 th-carve: th-corpus
 	@$(th_t0)
-	$(PYTHON) tools/mmx6/carve.py --self-test && $(PYTHON) tools/mmx6/carve.py --check
+	$(PYTHON) tools/mmx6/carve_selftest.py && $(PYTHON) tools/mmx6/carve.py --check
 	@$(th_t1)
 
 # Family remap (tools/mmx6/family_remap.py; needs the corpus and census): planted controls G (a jal-target-only
@@ -401,7 +431,7 @@ th-journal:
 # twin, a planted journal record on the next card, unresolved C/L ids refused with no pack dir); `CARDS CONTROL OK`.
 th-cards: th-sig th-journal
 	@$(th_t0)
-	$(PYTHON) tools/mmx6/cards.py --self-test
+	$(PYTHON) tools/mmx6/cards_selftest.py
 	@$(th_t1)
 
 # The verbatim check (tools/mmx6/verbatim.py, DK-29): planted bodies in .run/verbatim-selftest/ (inline asm,
@@ -445,5 +475,5 @@ th-ledger: th-corpus th-draw
 # programs concurrently, lock refused); /work restored byte-exact and both binaries rebuilt to their sha1 after.
 th-gate:
 	@$(th_t0)
-	$(PYTHON) tools/mmx6/gate.py --self-test
+	$(PYTHON) tools/mmx6/gate_selftest.py
 	@$(th_t1)

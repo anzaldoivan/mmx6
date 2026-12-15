@@ -1,9 +1,10 @@
 #include "common.h"
+#include "mmx6/version_values.h"
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, M2C_UNK);
+s32 play_sound();
 s32 func_8001C5EC(u8);
 M2C_UNK reset_level();
 void* alloc_sprite_slot();
@@ -70,7 +71,7 @@ void func_800EBB30(u8* arg0) {
     if ((u8)D_80097420.transition.selection != old) {
         play_sound(0, 0xC, 0);
     }
-    if (g_pad1_buttons[2] & 0x10) {
+    if (g_pad1_buttons[2] & BUTTON_CANCEL) {
         play_sound(0, 0x22, 0);
         ((void (*)())reset_level)();
         arg0[1] = 6;
@@ -78,7 +79,7 @@ void func_800EBB30(u8* arg0) {
         arg0[3] = 0;
         return;
     }
-    if (g_pad1_buttons[2] & 0x40) {
+    if (g_pad1_buttons[2] & BUTTON_CONFIRM) {
         play_sound(0, 0x22, 0);
         D_800E2F90.unk7 = D_80097420.transition.selection;
         obj = alloc_sprite_slot();
@@ -87,7 +88,7 @@ void func_800EBB30(u8* arg0) {
             obj[1] = 0x2D;
             ((s8*)obj)[2] = -0x41;
         }
-        *(u8**)(D_800F366C + 0x1290) = obj;
+        *(u8**)(D_800F366C + ROCK_20_800F366C_VARS + 0x10) = obj;
         D_800E2F90.x_pos.bytes[2] = 3;
         *(s16*)(arg0 + 0xA) = 1;
         arg0[3] = 9;
@@ -102,7 +103,7 @@ void func_800EBB30(u8* arg0) {
 #include "mmx6/globals.h"
 #include "mmx6/rock_20.h"
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, M2C_UNK);
+s32 play_sound();
 s32 func_8001C5EC(u8);
 void* alloc_sprite_slot();
 void func_800ED45C();
@@ -147,9 +148,9 @@ void func_800EBD9C(u8* arg0) {
         play_sound(0, 0xC, 0);
         g_playthrough_state.unkA ^= 1;
     }
-    if (g_pad1_buttons[2] & 0x40) {
+    if (g_pad1_buttons[2] & BUTTON_CONFIRM) {
         play_sound(0, 0x22, 0);
-        p = *(u8**)(D_800F366C + 0x1290);
+        p = *(u8**)(D_800F366C + ROCK_20_800F366C_VARS + 0x10);
         n = 0x5F;
         do {
             *p++ = 0;
@@ -163,7 +164,7 @@ void func_800EBD9C(u8* arg0) {
                     obj[1] = 0x2D;
                     ((s8*)obj)[2] = -0x41;
                 }
-                *(u8**)(D_800F366C + 0x1290) = obj;
+                *(u8**)(D_800F366C + ROCK_20_800F366C_VARS + 0x10) = obj;
                 D_800E2F90.x_pos.bytes[2] = 3;
                 *(s16*)(arg0 + 0xA) = 1;
                 arg0[1] = arg0[1] + 1;
@@ -188,7 +189,7 @@ void func_800EBD9C(u8* arg0) {
 #include "mmx6/globals.h"
 #include "mmx6/rock_20.h"
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, M2C_UNK);
+s32 play_sound();
 s32 func_8001C5EC(u8);
 void func_800ED45C();
 extern struct X4_EngineObj g_playthrough_state;
@@ -230,9 +231,9 @@ void func_800EBF8C(u8* arg0) {
         play_sound(0, 0xC, 0);
         g_playthrough_state.unkA ^= 1;
     }
-    if (g_pad1_buttons[2] & 0x40) {
+    if (g_pad1_buttons[2] & BUTTON_CONFIRM) {
         play_sound(0, 0x22, 0);
-        p = *(u8**)(D_800F366C + 0x1290);
+        p = *(u8**)(D_800F366C + ROCK_20_800F366C_VARS + 0x10);
         n = 0x5F;
         do {
             *p++ = 0;
@@ -305,10 +306,10 @@ void func_800EC104(u8* arg0) {
 #include "mmx6/globals.h"
 
 M2C_UNK func_800139F4(M2C_UNK);
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, M2C_UNK);
+s32 play_sound();
 M2C_UNK reset_level();
-void func_800F02A0(u8, s8, s32, s16);
-M2C_UNK func_800F0324(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, s32);
+void func_800F02A0(s32, s32, s32, s32);
+void func_800F0324(u8, s8, s16, s16, u8);
 
 void func_800EC1F4(u8* arg0) {
     s32 one;
@@ -334,7 +335,7 @@ void func_800EC1F4(u8* arg0) {
             D_80097420.transition.selection = t + 1;
         }
     }
-    if (g_pad1_buttons[2] & 0x40) {
+    if (g_pad1_buttons[2] & BUTTON_CONFIRM) {
         play_sound(0, 0x22, 0);
         ((void (*)())reset_level)();
         v = D_80097420.transition.selection;
@@ -346,10 +347,14 @@ void func_800EC1F4(u8* arg0) {
             arg0[3] = 0;
             break;
         case 1:
-            func_800F02A0(0x95, 1, 0x11C, 0x40);
+            func_800F02A0((u8)(0x95), (s8)(1), (s32)(ROCK_20_800EC1F4_TEXT_X),
+                          (s16)(0x40));
+#if VERSION < VER_US
+            func_800F02A0((u8)(0x96), (s8)(1), (s32)(0x1E4), (s16)(0x40));
+#endif
             func_800F0324(0xBC, 1, 0x16C, 0x80, 0);
             func_800F0324(0xC1, 1, 0x16C, 0xA0, v);
-            func_800F02A0(0xB9, 1, 0, 0);
+            func_800F02A0((u8)(0xB9), (s8)(1), (s32)(0), (s16)(0));
             D_80097420.transition.selection = v;
             r = 2;
             arg0[2] = r;
@@ -365,7 +370,7 @@ void func_800EC1F4(u8* arg0) {
 #include "mmx6/globals.h"
 
 M2C_UNK func_800139F4(M2C_UNK);
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, M2C_UNK);
+s32 play_sound();
 M2C_UNK reset_level();
 
 void func_800EC378(u8* arg0) {
@@ -390,7 +395,7 @@ void func_800EC378(u8* arg0) {
             D_80097420.transition.selection = t + 1;
         }
     }
-    if (g_pad1_buttons[2] & 0x40) {
+    if (g_pad1_buttons[2] & BUTTON_CONFIRM) {
         play_sound(0, 0x22, 0);
         ((void (*)())reset_level)();
         switch (D_80097420.transition.selection) {
@@ -420,11 +425,37 @@ void func_800EC378(u8* arg0) {
 #undef D_800F0B30
 
 // clang-format off
-INCLUDE_ASM("rock_20/nonmatchings/E9860", func_800ECB00);
+#define func_800EB7B8 func_800ECB00
+#define D_800F0B30 D_800F3BEC
+#define func_800ED69C func_800F0630
+#include "../shared/rock_18/func_800EB7B8.c"
+#undef func_800EB7B8
+#undef D_800F0B30
+#undef func_800ED69C
 
-INCLUDE_ASM("rock_20/nonmatchings/E9860", func_800ECF10);
+#define func_800EBBC8 func_800ECF10
+#define D_800F0B30 D_800F3BEC
+#include "../shared/rock_18/func_800EBBC8.c"
+#undef func_800EBBC8
+#undef D_800F0B30
 
-INCLUDE_ASM("rock_20/nonmatchings/E9860", func_800ED45C);
+#define func_800EC114 func_800ED45C
+#define D_800F0930 D_800F39EC
+#define D_800F0990 D_800F3A4C
+#define D_800F09F0 D_800F3AAC
+#define D_800F0A10 D_800F3ACC
+#define func_800EB15C func_800EC4A4
+#define func_800EB7B8 func_800ECB00
+#define func_800EBBC8 func_800ECF10
+#include "../shared/rock_18/func_800EC114.c"
+#undef func_800EC114
+#undef D_800F0930
+#undef D_800F0990
+#undef D_800F09F0
+#undef D_800F0A10
+#undef func_800EB15C
+#undef func_800EB7B8
+#undef func_800EBBC8
 // clang-format on
 
 #include "common.h"

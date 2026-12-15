@@ -1,0 +1,11 @@
+# symport: config/eu/identity.rock_53.manual.txt -- manual rows for config/eu/identity.rock_53.txt, kept by tools/mmx6/symport.py port.
+# symport: One row per key: <key> TAB <US value> TAB <EU value or -> TAB # <why>.
+# symport: Fill an EU value only from evidence. Then run symport.py port again.
+func_800E9F7C	0x800E9F7C	0x800E9FC4	# EU: rock_53 jal target (T4.c2) = config/eu symbols.rock_12, rock_17 port
+func_800E9FB4	0x800E9FB4	0x800E9FFC	# EU: rock_48, rock_53 jal target (T4.c2) = the EU port of func_800E9FB4 elsewhere
+func_800E9FDC	0x800E9FDC	0x800EA024	# EU of func_800E9FDC in rock_12 (fill: owner)
+func_800EA480	0x800EA480	0x800EA4C8	# EU: rock_49 jal target (T4.c2) = the EU port of func_800EA480 elsewhere
+func_801EA454	0x801EA454	-	# rock_53 801EA454 in no run
+func_801EA560	0x801EA560	-	# rock_53 801EA560 in no run
+func_801EBF94	0x801EBF94	-	# rock_53 801EBF94 in no run
+func_801EC178	0x801EC178	-	# rock_53 801EC178 in no run

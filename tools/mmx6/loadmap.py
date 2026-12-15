@@ -239,7 +239,7 @@ def build(captures):
             static.setdefault(m, {}).setdefault(base, set()).add(site)
     files = sorted(Path(captures).glob("*.jsonl"))
     if not files:
-        bad(f"no *.jsonl in {captures}")
+        bad(f"no *.jsonl in {captures} (rebuild: make redux-loads)")
     runtime, contra, proven, nrec = {}, [], {}, 0
     for f in files:
         for line in f.read_text().splitlines():
@@ -282,7 +282,7 @@ def build(captures):
     image_bodies = exeproof.load_bodies(img)
     dumps = sorted(SMOKE.glob("*.bin"))
     if not dumps:
-        bad(f"no *.bin in {SMOKE}")
+        bad(f"no *.bin in {SMOKE} (rebuild: make redux-smoke)")
     ctl = []
     for p in dumps:
         ram = p.read_bytes()
@@ -320,7 +320,7 @@ def main():
         return rc
     files = sorted(Path(a.captures).glob("*.jsonl"))
     if not files:
-        print(f"loadmap: no *.jsonl in {a.captures}", file=sys.stderr)
+        print(f"loadmap: no *.jsonl in {a.captures} (rebuild: make redux-loads)", file=sys.stderr)
         return 2
     recs = [json.loads(line) | {"run": f.stem} for f in files for line in f.read_text().splitlines() if line.strip()]
     by_dest = Counter(int(r["dest"], 16) for r in recs)

@@ -1,0 +1,4 @@
+# symport: config/jp/rock_22.manual.txt -- manual rows for config/jp/rock_22.yaml, kept by tools/mmx6/symport.py port.
+# symport: One row per key: <key> TAB <US value> TAB <JP value or -> TAB # <why>.
+# symport: Fill a JP value only from evidence. Then run symport.py port again.
+options.gp_value	0x8008EAA4	0x80090158	# JP gp: lui/addiu gp at JP 8005615C, the port of the US __start pair (fill)

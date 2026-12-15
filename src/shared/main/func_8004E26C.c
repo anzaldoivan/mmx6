@@ -8,7 +8,7 @@ extern struct X4_RideArmorObj D_800CD340;
 s32 func_8002DCF4(void*, void*);
 void func_8004DDD4(void*, u8);
 void func_8004E0A8(u8* arg0, u8 arg1, s32 arg2);
-s32 play_sound(s32 a0, s32 a1, void* arg2);
+s32 play_sound();
 
 #define F(T, o) (*(T*)((u8*)arg0 + (o)))
 #define B(T, b, o) (*(T*)((u8*)(b) + (o)))

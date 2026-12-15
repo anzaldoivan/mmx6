@@ -4,6 +4,7 @@
 // clang-format on
 
 #include "common.h"
+#include "mmx6/version.h"
 #include "mmx6/x4.h"
 
 #define M2C_UNK s32
@@ -69,12 +70,14 @@ void func_8003C1AC(void* arg0) {
     M2C_FIELD(e, s8*, 0x1C) = 0;
     set_pose_size(arg0);
     func_8003AD18(arg0);
+#if VERSION >= VER_US
     {
         // !FAKE: depin: dropping it breaks the match (126/135)
         register s32 k asm("$2") = 4;
         M2C_FIELD(arg0, u8*, 0x92) = k;
     }
     M2C_FIELD(arg0, u8*, 0x71) |= 8;
+#endif
     background_objects[0].unk44 = 1;
     background_objects[1].unk44 = 1;
     background_objects[2].unk44 = 1;

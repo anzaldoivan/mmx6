@@ -7,7 +7,7 @@
 #define B(p, o) M2C_FIELD(p, u8*, o)
 #define H(p, o) M2C_FIELD(p, s16*, o)
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 extern struct X4_BackgroundObj background_objects[3];
 
 void func_800F5A1C(void* arg0) {

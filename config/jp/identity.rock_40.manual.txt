@@ -1,0 +1,13 @@
+# symport: config/jp/identity.rock_40.manual.txt -- manual rows for config/jp/identity.rock_40.txt, kept by tools/mmx6/symport.py port.
+# symport: One row per key: <key> TAB <US value> TAB <JP value or -> TAB # <why>.
+# symport: Fill a JP value only from evidence. Then run symport.py port again.
+D_800FFE18	0x800FFE18	0x800FFE18	# JP from 4 reference sites (fill)
+D_800FFE1C	0x800FFE1C	0x800FFE1C	# JP from 5 reference sites (fill)
+D_800FFE20	0x800FFE20	0x800FFE20	# JP from 5 reference sites (fill)
+D_800FFE22	0x800FFE22	0x800FFE22	# JP from 5 reference sites (fill)
+D_800FFE24	0x800FFE24	0x800FFE24	# JP from 2 reference sites (fill)
+D_800FFE28	0x800FFE28	0x800FFE28	# JP from 3 reference sites (fill)
+func_801EA454	0x801EA454	-	# rock_40 801EA454 in no run
+func_801EA560	0x801EA560	-	# rock_40 801EA560 in no run
+func_801EBF94	0x801EBF94	-	# rock_40 801EBF94 in no run
+func_801EC178	0x801EC178	-	# rock_40 801EC178 in no run

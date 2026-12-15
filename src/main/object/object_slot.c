@@ -1,10 +1,10 @@
 #include "common.h"
 #include "mmx6/object.h"
 
-// 0x8002C9B0 clear_object_slot: zeroes the first eight bytes of an object slot.
-// basis: code src/shared/main/clear_object_slot.c:9 via=arg0
+// 0x8002C9B0 ZeroObjectState: zeroes the first eight bytes of an object slot.
+// basis: code src/shared/main/ZeroObjectState.c:9 via=arg0
 // callers: func_8002CA54, func_80033E00, func_80043018
-void clear_object_slot(void* arg0) {
+s32 ZeroObjectState(void* arg0) {
     struct ObjectHeader* o = arg0;
 
     o->active = 0;

@@ -1,0 +1,32 @@
+// rolefeed (3.1 T4): func_800F6058 of src/rock_02/E9860.c
+
+#include "common.h"
+extern u8 D_800FB810[];
+#define M2C_UNK s32
+
+void animate_object();
+void func_800F82C0();
+
+#define SPAD (*(u8**)0x1F80004C)
+
+void func_800F6058(u8* arg0) {
+    s32 t;
+    s32 c;
+    s32 v;
+
+    animate_object(arg0);
+    func_800F82C0(arg0);
+    t = *(u16*)(arg0 + 0x7C);
+    {
+        s32 n = t + 1;
+        *(u16*)(arg0 + 0x7C) = n;
+    }
+    if ((s16)t >= 0x28) {
+        *(u16*)(arg0 + 0x7C) = 0;
+        c = SPAD[0x85] + 1;
+        SPAD[0x85] = c;
+        v = D_800FB810[(c & 3) + SPAD[0x84] * 4];
+        arg0[6] = 0;
+        arg0[5] = v;
+    }
+}

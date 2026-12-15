@@ -1,9 +1,9 @@
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK animate_object();
-M2C_UNK clear_object_slot();
-s32 func_8002CB50();
+void animate_object();
+s32 ZeroObjectState();
+void func_8002CB50();
 void move_object();
 #include "mmx6/state.h"
 #include "mmx6/globals.h"
@@ -17,7 +17,7 @@ M2C_UNK func_800ECD28(u8* arg0) {
         *(s32*)(arg0 + 0x20) = 0;
         *(s32*)(arg0 + 0x24) = 0;
         arg0[0x54] = 0;
-        clear_object_slot(arg0);
+        ZeroObjectState(arg0);
         return;
     }
     temp_v1 = arg0[0x54];

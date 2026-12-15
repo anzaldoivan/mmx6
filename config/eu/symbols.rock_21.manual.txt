@@ -1,0 +1,20 @@
+# symport: config/eu/symbols.rock_21.manual.txt -- manual rows for config/eu/symbols.rock_21.txt, kept by tools/mmx6/symport.py port.
+# symport: One row per key: <key> TAB <US value> TAB <EU value or -> TAB # <why>.
+# symport: Fill an EU value only from evidence. Then run symport.py port again.
+func_800EBAB4	0x800EBAB4	0x800EBAFC	# EU from 1 reference sites (fill)
+func_800EBB44	0x800EBB44	0x800EBB8C	# EU from 1 reference sites (fill)
+func_800EBBB0	0x800EBBB0	0x800EBBF8	# EU from 1 reference sites (fill)
+func_800EBC4C	0x800EBC4C	0x800EBC94	# EU from 1 reference sites (fill)
+func_800EBCDC	0x800EBCDC	0x800EBD24	# EU from 1 reference sites (fill)
+func_800EBD48	0x800EBD48	0x800EBD90	# EU from 1 reference sites (fill)
+func_800EBDE4	0x800EBDE4	0x800EBE2C	# EU from 1 reference sites (fill)
+func_800EBE74	0x800EBE74	0x800EBEBC	# EU from 1 reference sites (fill)
+func_800EBEE0	0x800EBEE0	0x800EBF28	# EU from 1 reference sites (fill)
+func_800EBF7C	0x800EBF7C	0x800EBFC4	# EU from 1 reference sites (fill)
+func_800EC00C	0x800EC00C	0x800EC054	# EU from 1 reference sites (fill)
+func_800EC078	0x800EC078	0x800EC0C0	# EU from 1 reference sites (fill)
+func_800EC114	0x800EC114	0x800EC15C	# EU from 1 reference sites (fill)
+func_800EC240	0x800EC240	0x800EC288	# EU from 1 reference sites (fill)
+func_800EC2DC	0x800EC2DC	0x800EC324	# EU from 1 reference sites (fill)
+func_800EC724	0x800EC724	0x800EC76C	# EU from 1 reference sites (fill)
+func_800EC7C4	0x800EC7C4	0x800EC80C	# EU from 1 reference sites (fill)

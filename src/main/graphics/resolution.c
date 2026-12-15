@@ -3,6 +3,7 @@
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
+#include "mmx6/version_values.h"
 
 void func_800122A4();
 
@@ -57,11 +58,23 @@ void set_resolution(s32 arg0) {
         a[0x2D] = 0;
         a[0x2E] = 0;
         a[0x2F] = 0;
+#if VERSION > VER_US
+        ((X4_DISPENV*)a)->screen.x = 0;
+        ((X4_DISPENV*)a)->screen.y = 0x1C;
+        ((X4_DISPENV*)a)->screen.h = 0xF0;
+        ((X4_DISPENV*)a)->screen.w = 0;
+#endif
         ClearOTagR((s32)(p + 0x14C), 0x20);
         b[0x2A] = 0;
         b[0x2C] = 1;
         b[0x2D] = 0;
         b[0x2E] = 0;
         b[0x2F] = 0;
+#if VERSION > VER_US
+        ((X4_DISPENV*)b)->screen.x = 0;
+        ((X4_DISPENV*)b)->screen.y = 0x1C;
+        ((X4_DISPENV*)b)->screen.h = 0xF0;
+        ((X4_DISPENV*)b)->screen.w = 0;
+#endif
     }
 }

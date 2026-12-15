@@ -1,9 +1,10 @@
 #include "common.h"
+#include "mmx6/version_values.h"
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 extern void (*D_800761A8[])();
 extern struct X4_PlayerObj g_Player;
 
@@ -42,7 +43,7 @@ void func_800456D4(struct X4_WeaponObj* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK clear_object_slot();
+s32 ZeroObjectState();
 s32 get_weapon_energy_cost(void* arg0, s32 arg1);
 void use_weapon_energy(void*, s32);
 extern struct X4_PlayerObj g_Player;
@@ -84,7 +85,7 @@ void func_80045810(u8* arg0) {
             }
         }
     }
-    clear_object_slot(arg0);
+    ZeroObjectState(arg0);
 }
 
 #include "common.h"
@@ -92,9 +93,9 @@ void func_80045810(u8* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-s32 play_sound(s32 a0, s32 a1, void* arg2);
+s32 play_sound();
 #define play_sound ((void (*)(s32, s32, void*))play_sound)
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 #define set_animation ((void (*)(void*, s32))set_animation)
 void load_buffered_palette(s32, s32, s32);
 void* func_8003D480(s8 arg0, s8 arg1, s8 arg2, s32 arg3);
@@ -190,7 +191,7 @@ void func_80045928(struct X4_WeaponObj* arg0) {
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK animate_object(); /* extern */
+void animate_object(); /* extern */
 extern s16 D_800761FC[];
 extern u8 D_8007620C[];
 
@@ -313,7 +314,7 @@ void func_80045ED4(struct X4_WeaponObj* arg0, struct X4_PlayerObj* arg1) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-s32 play_sound(s32 a0, s32 a1, void* arg2);
+s32 play_sound();
 s32 get_weapon_energy_cost(void* arg0, s32 arg1);
 extern struct X4_PlayerObj g_Player;
 
@@ -350,7 +351,7 @@ void func_80045F78(void* arg0) {
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK animate_object();
+void animate_object();
 extern s32 D_8007618C;
 extern s32 D_80076190;
 
@@ -375,8 +376,8 @@ void func_8004605C(u8* arg0) {
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK set_animation(void*, M2C_UNK);
-M2C_UNK animate_object();
+s32 set_animation();
+void animate_object();
 
 void func_800460C8(void* arg0) {
     ((void (*)())animate_object)();
@@ -395,7 +396,7 @@ void func_800460C8(void* arg0) {
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK animate_object();
+void animate_object();
 s32 is_off_screen(struct X4_AnimatedObj* arg0, s32 arg1, s32 arg2);
 void move_object();
 M2C_UNK func_8002EE10(struct X4_PlayerObj* arg0);
@@ -432,7 +433,7 @@ block_5:
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
 
-M2C_UNK animate_object();
+void animate_object();
 extern struct X4_PlayerObj g_Player;
 
 #define F_S8(p, o) (*(s8*)((u8*)(p) + (o)))
@@ -542,7 +543,7 @@ void func_80046440(u8* arg0) {
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK animate_object();
+void animate_object();
 extern s32 D_800761A4;
 
 void func_80046478(u8* arg0) {
@@ -558,8 +559,8 @@ void func_80046478(u8* arg0) {
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK animate_object(); /* extern */
-s32 func_8002CB50();      /* extern */
+void animate_object(); /* extern */
+void func_8002CB50();  /* extern */
 #define func_8002CB50 func_8002CB50
 s32 is_off_screen(struct X4_AnimatedObj* arg0, s32 arg1, s32 arg2); /* extern */
 void move_object();                                                 /* extern */
@@ -586,7 +587,7 @@ void func_800464C4(struct ObjectHeader* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK clear_object_slot();
+s32 ZeroObjectState();
 extern struct X4_PlayerObj g_Player;
 
 void func_80046550(s8* arg0) {
@@ -613,7 +614,7 @@ void func_80046550(s8* arg0) {
             p[7] = (s32)var_a1 - 1;
         }
     }
-    ((void (*)())clear_object_slot)(arg0, var_a1);
+    ((void (*)())ZeroObjectState)(arg0, var_a1);
 }
 
 #define func_80041AB8 func_800465F4
@@ -687,25 +688,23 @@ void func_800466C4(void* arg0) {
 
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_8004670C(void) {
-    clear_object_slot();
+    ZeroObjectState();
 }
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/weapons/weapon_61_ride_armor_punch.c:ride_armor_punch_main, AGPL-3.0; proven shared with X6 by exact signature e7d22a6ee35c (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/weapons/weapon_61_ride_armor_punch.c:ride_armor_punch_main, AGPL-3.0; proven shared with X6 by exact signature e7d22a6ee35c (see THIRD_PARTY.md). */
 #include "common.h"
 #define M2C_UNK s32
 #include "mmx6/x4.h"
-extern u8 D_80076254[][4];
+extern u8 D_80076258[][4];
 extern u8 D_80076270[8];
 extern u8 D_80076278[8];
-M2C_UNK clear_object_slot();
+s32 ZeroObjectState();
 
 void func_8004672C(struct X4_WeaponObj* self) {
-    s8 index;
     s8 event;
-    u16 timer;
     struct X4_PlayerObj* owner;
 
     owner = self->owner;
@@ -714,24 +713,22 @@ void func_8004672C(struct X4_WeaponObj* self) {
     self->animation_step.fields.event =
         (owner->animation_step.fields.event >> 4) & 0xF;
     if (self->unk2 != 0) {
-        timer = --self->unk88.half;
-        if ((timer << 16) == 0) {
+        if ((--self->unk88.half << 16) == 0) {
+            self->unk64++;
             self->unk88.half = 6;
-            self->unk64 = (u8)self->unk64 + 1;
         }
     }
-    index = self->unk2;
-    if ((D_80076270[index] == owner->unk17) &&
-        (D_80076278[index] == owner->action) && (owner->state == 1)) {
+    if ((D_80076270[self->unk2] == owner->unk17) &&
+        (D_80076278[self->unk2] == owner->action) && (owner->state == 1)) {
         event = self->animation_step.fields.event;
         if (event == 0) {
             self->unk50 = NULL;
             return;
         }
-        self->unk50 = &D_80076254[event];
+        self->unk50 = &D_80076258[event - 1];
         return;
     }
-    clear_object_slot(OBJECT_HEADER(self));
+    ((void (*)())ZeroObjectState)(OBJECT_HEADER(self));
 }
 
 #define func_80041AB8 func_80046830
@@ -740,7 +737,7 @@ void func_8004672C(struct X4_WeaponObj* self) {
 #undef func_80041AB8
 #undef D_80075FD8
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/weapons/weapon_61_ride_armor_punch.c:ride_armor_punch_init, AGPL-3.0; proven shared with X6 by exact signature ef5dce611697 (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/weapons/weapon_61_ride_armor_punch.c:ride_armor_punch_init, AGPL-3.0; proven shared with X6 by exact signature ef5dce611697 (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 void func_8004672C(struct X4_WeaponObj*);
@@ -763,16 +760,16 @@ void func_8004686C(struct X4_WeaponObj* arg0) {
 
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_800468BC(void) {
-    clear_object_slot();
+    ZeroObjectState();
 }
 
 #include "common.h"
 #define M2C_UNK s32
 
-s32 func_8002CB50(); /* extern */
+void func_8002CB50(); /* extern */
 #include "mmx6/state.h"
 
 #define F8(p, o) (*(s8*)((u8*)(p) + (o)))
@@ -836,7 +833,7 @@ void func_800468DC(void* arg0) {
         } else {
             F16(arg0, 0x42) = 0x7C10;
             if (v < 7) {
-                F16(arg0, 0xA) = 0x20;
+                F16(arg0, 0xA) = MAIN_800468DC_LOW_A;
                 F8(arg0, 4) = 3;
             } else if (v < 0x10) {
                 F16(arg0, 0xA) = 0x110;
@@ -855,7 +852,7 @@ void func_800468DC(void* arg0) {
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-s32 func_8002CB50();
+void func_8002CB50();
 
 void func_80046A60(void* self, s32 arg1, u8* p) {
     if (M2C_FIELD(self, s8*, 0x2) == -1) {
@@ -881,14 +878,21 @@ void func_80046AD0(void* arg0) {
         var_v0 = 0x7C12;
     }
     M2C_FIELD(arg0, s16*, 0x42) = var_v0;
+#if VERSION < VER_US
+    do {
+        func_8002CB50(
+            arg0); // !FAKE: haifa-sched barrier keeps the arg move in the delay slot (C0136)
+    } while (0);
+#else
     M2C_FIELD(arg0, s8*, 3) = 1;
+#endif
 }
 
 #include "common.h"
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
 
-s32 func_8002CB50();
+void func_8002CB50();
 extern u8 D_80076298[];
 
 void func_80046B00(struct X4_BaseObj* arg0) {
@@ -933,7 +937,7 @@ void func_80046B00(struct X4_BaseObj* arg0) {
 #include "mmx6/globals.h"
 
 extern u8 option_values[];
-s32 func_8002CB50();
+void func_8002CB50();
 
 #define F8(p, o) (*(s8*)((u8*)(p) + (o)))
 
@@ -951,7 +955,7 @@ void func_80046C0C(struct X4_MainObj* arg0) {
 #include "common.h"
 #define M2C_UNK s32
 
-s32 func_8002CB50(); /* extern */
+void func_8002CB50(); /* extern */
 
 #define F8(p, o) (*(s8*)((u8*)(p) + (o)))
 #define U8F(p, o) (*(u8*)((u8*)(p) + (o)))
@@ -997,7 +1001,7 @@ void func_80046CA4(void* arg0) {
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-s32 func_8002CB50(); /* extern */
+void func_8002CB50(); /* extern */
 
 void func_80046D78(void* arg0) {
     s16 var_v0;

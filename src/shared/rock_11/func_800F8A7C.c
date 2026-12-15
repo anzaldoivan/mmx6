@@ -16,8 +16,8 @@ M2C_UNK set_text_box_seen(M2C_UNK);
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 play_sound();
+s32 set_animation();
 void func_800FA4C8(struct X4_MainObj* self);
 extern struct X4_BackgroundObj background_objects[3];
 

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "mmx6/version_values.h"
 #include "mmx6/globals.h"
 
 void set_resolution(s32 arg0);
@@ -20,7 +21,7 @@ void init_loading_screen(void) {
     SCR1466C_PTR(0x100) = D_800A51B8 + buf * 0xA000;
     SCR1466C_PTR(0x104) = D_800C4858 + buf * 0x2000;
     func_80017E6C();
-    for (i = 0; i < 10; i++) {
+    for (i = 0; i < MAIN_8001466C_PART_COUNT; i++) {
         func_800144DC(i);
     }
 }

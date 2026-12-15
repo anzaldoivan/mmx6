@@ -6,7 +6,7 @@
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 s32 random_byte();
 void func_800F0434(s8* self, u32 arg1);
 extern u8 D_800E98C4[];

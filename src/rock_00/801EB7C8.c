@@ -2,7 +2,7 @@
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 extern void (*D_801F36F8[])(void*);
 
 void update_hover(s8* arg0) {
@@ -20,7 +20,7 @@ void update_hover(s8* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 M2C_UNK end_dash(s32);
 M2C_UNK player_load_weapon_palette();
 extern void (*D_801F3724[])(void*);

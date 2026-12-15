@@ -8,11 +8,14 @@
          differs from the definition is rewritten to the definition's signature (cast removed) when width-compatible
          (same return width, same param count, each param width equal; pointers/s32/u32/int = 4), else refused.
          An unprototyped prototype `<ret> <func>();` or cast `((<ret> (*)())<func>)` (C0124) is left as written
-         (return width compared; a `void` return accepted); a `void`-returning cast of a non-void definition is
+         (return width compared; a `void` return accepted; an unprototyped cast with a 4-byte return of a `void`
+         definition accepted, C0489, 3.4 T5.c12); a `void`-returning cast of a non-void definition is
          left as written (params compared). M2C_UNK counts as width 4.
          One line per change `DECLSYNC synced|uncast|refused <path>:<line> <func> [<why>]`; last line
          `DECLSYNC <funcs> synced <s> uncast <c> refused <r> files <k>`; rc 0 iff r = 0. Nothing is written when any
-         declaration is refused, or under --dry-run.
+         declaration is refused, or under --dry-run. A file reached by `#include` is read through its includer's
+         object-like `#define <token> <name>` lines in force there (C0541): a token defined away is not the function,
+         a token defined to it is synced under its own spelling.
   Library: sync_text(..., force=True) (gate.py's `tusync`) refuses nothing and also rewrites a top-level
       `extern <type> <func>;` object declaration to the definition's prototype; unit_files(prog, start) follows the
       #include closure of the given files only (one TU); header_decls(files, func) lists func's column-0 prototypes in
@@ -25,7 +28,8 @@
          force: the `s16` prototype and an extern object synced; an unprototyped cast of other arity left as
          written, not refused (plain and force); an M2C_UNK definition vs `()` prototypes and void casts left as
          written, an s32 prototype synced, s16/s8 width conflicts refused; role-tree pass: a thin unit over a role
-         file (src/P/sys/r.c), the role file's prototype synced, the unit untouched.
+         file (src/P/sys/r.c), the role file's prototype synced, the unit untouched; includer-define plant (C0541):
+         a shared file's prototype of a token the includer defines away is not refused, one defined onto it is synced.
          Ends `DECLSYNC CONTROL OK` (rc 0), else rc 1.
 """
 import argparse
@@ -175,7 +179,10 @@ def sync_text(path, text, defs, force=False):
             nonlocal refused
             got = sig(m.group(1), m.group(2))
             if not m.group(2).strip():  # unprototyped `(*)()` (C0124): params not compared, never uncast
-                why = "" if force else ret_ok(want[0], got[0])
+                # a 4-byte return cast of a void definition (C0489, 3.4 T5.c12): the call's code follows the cast alone
+                # and the caller reads v0 as retail did; left as written, the definition changes no byte of it
+                vcast = norm(want[0]) == "void" and width(got[0]) == 4
+                why = "" if force or vcast else ret_ok(want[0], got[0])
                 if why:
                     refused += 1
                     lines.append(f"DECLSYNC refused {path}:{at(m)} {name} cast {why}")
@@ -310,8 +317,36 @@ def unify_text(path, text, name, decl, old=None):
     return text, lines, olds
 
 
+DEFINE_RE = re.compile(r"^#\s*(define|undef)\s+([A-Za-z_]\w*)\b(?:[ \t]+([A-Za-z_]\w*)[ \t]*$)?", re.M)
+
+
+def include_contexts(texts):
+    """{included path: [{token: name}]}: per `#include "<rel>"` of a file in texts (relative to it), the includer's
+    object-like `#define <token> <name>` lines in force at that line (C0541: a shared body's token means name there)."""
+    out = {}
+    for p, text in texts.items():
+        active = {}
+        for line in text.split("\n"):
+            m = DEFINE_RE.match(line)
+            if m and m.group(1) == "undef":
+                active.pop(m.group(2), None)
+            elif m and m.group(3):
+                active[m.group(2)] = m.group(3)
+            i = INCL_RE.match(line)
+            if i:
+                q = os.path.relpath(os.path.normpath(os.path.join(os.path.dirname(p), i.group(1))))
+                out.setdefault(q, []).append(dict(active))
+    return out
+
+
+def tokens(ctxs, name):
+    """Sorted tokens of a file that cpp makes name under its include contexts ctxs ([{}]: the file compiled as itself)."""
+    return sorted({t for c in ctxs for t in ([name] if name not in c else []) + [k for k, v in c.items() if v == name]})
+
+
 def sync(prog, def_path, files=None, texts=None):
-    """({path: new text} of changed files, [lines], refused, defs); texts {path: text} overrides the disk."""
+    """({path: new text} of changed files, [lines], refused, defs); texts {path: text} overrides the disk. A file
+    included under the includer's `#define`s is compared through them (include_contexts, tokens; C0541)."""
     texts = dict(texts or {})
     if def_path not in texts:
         with open(def_path, errors="replace") as f:
@@ -320,11 +355,15 @@ def sync(prog, def_path, files=None, texts=None):
     if not defs:
         sys.exit(f"declsync: no C definition in {def_path}")
     edits, out, refused = {}, [], 0
-    for p in (files if files is not None else unit_files(prog)):
+    files = files if files is not None else unit_files(prog)
+    for p in files:
         if p not in texts:
             with open(p, errors="replace") as f:
                 texts[p] = f.read()
-        new, lines, r = sync_text(p, texts[p], defs)
+    ctxs = include_contexts({p: texts[p] for p in files})
+    for p in files:
+        fdefs = [(t, ret, ps) for name, ret, ps in defs for t in tokens(ctxs.get(p, [{}]), name)]
+        new, lines, r = sync_text(p, texts[p], fdefs)
         out += lines
         refused += r
         if new != texts[p]:
@@ -378,11 +417,27 @@ def self_test():
                      ("((s8 (*)())func_V)();\n", "return s8 vs M2C_UNK")):
         t, lines, refused = sync_text("src/P/d.c", bad, dv)
         ok(t == bad and refused == 1 and why in lines[0], f"real width conflict refused: {why}")
+    # T5.c12 plant (C0489): a 4-byte unprototyped return cast of a void definition kept, a narrower one refused
+    dz = definitions("void func_Z(s32 arg0) {\n}\n")
+    u = "void h(void) {\n    ((s32 (*)())func_Z)(3);\n}\n"
+    t, lines, refused = sync_text("src/P/e.c", u, dz)
+    ok(t == u and refused == 0 and not lines, "void def: `((s32 (*)())f)(x)` left as written, not refused")
+    t, lines, refused = sync_text("src/P/e.c", "((s8 (*)())func_Z)(3);\n", dz)
+    ok(refused == 1 and "cast return s8 vs void" in lines[0], "void def: s8 return cast refused")
     # role-tree pass (T5, in memory): a thin unit `#include "sys/r.c"` over a role file holding the prototype
     rt = {body: texts[body], "src/P/u.c": '#include "sys/r.c"\n', "src/P/sys/r.c": "void func_T(s32, u32);\n"}
     edits, lines, refused, _ = sync("P", body, files=["src/P/u.c", "src/P/sys/r.c"], texts=rt)
     ok(edits == {"src/P/sys/r.c": "void func_T(s8* arg0, s32 arg1);\n"} and refused == 0,
        "role-tree pass: the role file's prototype synced, the thin unit untouched")
+    # C0541 plant: an includer #defines func_T away from a shared file's incompatible prototype, and func_W onto func_T
+    sh = "src/shared/_t/sh.c"
+    dt = {body: texts[body], sh: "void func_T(s8*, s16);\nvoid func_W(s32, u32);\n",
+          "src/P/inc.c": ('#define func_T func_X\n#define func_W func_T\n#include "../shared/_t/sh.c"\n'
+                          "#undef func_T\n#undef func_W\nvoid func_T(s32, u32);\n")}
+    edits, lines, refused, _ = sync("P", body, files=["src/P/inc.c", sh], texts=dt)
+    ok(refused == 0 and edits.get(sh) == "void func_T(s8*, s16);\nvoid func_W(s8* arg0, s32 arg1);\n"
+       and "void func_T(s8* arg0, s32 arg1);" in edits.get("src/P/inc.c", ""),
+       "includer #define: redefined token skipped, token defined to func_T synced, includer's own synced")
     if fails:
         print(f"DECLSYNC SELF-TEST FAIL {len(fails)}")
         return 1

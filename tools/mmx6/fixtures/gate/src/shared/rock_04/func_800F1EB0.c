@@ -1,0 +1,49 @@
+#include "common.h"
+#include "psyq/libgte.h"
+#define M2C_UNK s32
+
+#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
+
+s32 play_sound();
+s32 random_byte();
+
+void func_800F1EB0(void* arg0) {
+    s32 r;
+    // !FAKE: depin: dropping it breaks the match (74/76)
+    register s32 v asm("$2");
+    s32 ang;
+    s32 m;
+
+    if (M2C_FIELD(arg0, s8*, 0x45) != 0) {
+        play_sound(2, 0x11, arg0);
+        r = (u32)random_byte() % 3 & 0xFF;
+        switch (r) {
+        case 0:
+            play_sound(2, 0x22, arg0);
+            break;
+        case 1:
+            play_sound(2, 0x23, arg0);
+            break;
+        case 2:
+            play_sound(2, 0x24, arg0);
+            break;
+        }
+        if (M2C_FIELD(arg0, u8*, 0x15) == 0) {
+            v = rcos(0x71D);
+            ang = 0x71D;
+        } else {
+            v = rcos(0xE3);
+            ang = 0xE3;
+        }
+        m = v * 0x10;
+        v = m * 2 + m;
+        M2C_FIELD(arg0, s32*, 0x20) = v * 2;
+        v = rsin(ang);
+        m = v * 0x10;
+        v = m * 2 + m;
+        v = v * 2;
+        M2C_FIELD(arg0, s32*, 0x24) = v;
+        v = M2C_FIELD(arg0, u8*, 0x6);
+        M2C_FIELD(arg0, u8*, 0x6) = v + 1;
+    }
+}

@@ -6,7 +6,7 @@
 
 #include "common.h"
 
-extern void* D_800F70E0;
+extern s8* D_800F70E0;
 extern void* D_800F70E4;
 
 #endif /* MMX6_ROCK_15_H */

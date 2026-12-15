@@ -4,8 +4,8 @@
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
 extern s32 D_80077D54;
-s32 play_sound(s32 a0, s32 a1, void* arg2);
-s32 func_8002CB50();
+s32 play_sound();
+void func_8002CB50();
 #define SCRATCH_1C (*(u8**)0x1F80001C)
 s32 set_animation();
 

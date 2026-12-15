@@ -524,7 +524,7 @@ def widen(ad):
             sys.exit(f"{lo}: {p} missing ({ad.WIDEN_HINT})")
     head = clone_head(ad.CLONE)
     if head != ref:
-        sys.exit(f"{lo}: {ad.CLONE} at {short(head) or 'absent'}, pinned {short(ref)}")
+        sys.exit(f"{lo}: {ad.CLONE} at {short(head) or 'absent'}, pinned {short(ref)} ({ad.WIDEN_HINT})")
     by_key, defs = partner_map(ad.OBJROOT)
     banked = ad.banked()
     corpus = ad.corpus()

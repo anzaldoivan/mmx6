@@ -2,7 +2,7 @@
 #include "mmx6/x4.h"
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot();
+s32 ZeroObjectState();
 s32 func_80030ECC();
 extern void (*D_800F4458[])(struct X4_MainObj*);
 
@@ -15,6 +15,6 @@ void func_800F2E84(struct X4_MainObj* self) {
     D_800F4458[self->action](self);
     if (s0[4] == 2) {
         self->on_screen = 0;
-        clear_object_slot(self);
+        ZeroObjectState(self);
     }
 }

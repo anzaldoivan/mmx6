@@ -1,8 +1,9 @@
 #include "common.h"
+#include "mmx6/version_values.h"
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
 
-s32 play_sound(s32, s32, void*);
+s32 play_sound();
 s32 func_800139F4(s32);
 extern u8 option_values[];
 #include "mmx6/state.h"
@@ -19,7 +20,8 @@ void func_8002A76C(void) {
 
     if (MODE == 0) {
         if ((g_pad1_buttons[2] & 0x800) ||
-            ((g_pad1_buttons[2] & 0x40) && CUR == 0xB)) {
+            ((g_pad1_buttons[2] & BUTTON_CONFIRM) &&
+             CUR == OPTIONS_EXIT_ITEM)) {
             play_sound(0, 0x22, 0);
             ((void (*)(s32))func_800139F4)(0x20);
             D_800E4188++;
@@ -28,14 +30,14 @@ void func_8002A76C(void) {
         if (g_pad1_buttons[2] & 0x1000) {
             play_sound(0, 0xC, 0);
             if (CUR == 0) {
-                D_80097420.transition.selection = 0xB;
+                D_80097420.transition.selection = OPTIONS_EXIT_ITEM;
             } else {
                 D_80097420.transition.selection--;
             }
         }
         if (g_pad1_buttons[2] & 0x4000) {
             play_sound(0, 0xC, 0);
-            if (CUR == 0xB) {
+            if (CUR == OPTIONS_EXIT_ITEM) {
                 D_80097420.transition.selection = 0;
             } else {
                 D_80097420.transition.selection++;
@@ -65,7 +67,8 @@ void func_8002A76C(void) {
                     }
                 }
             }
-        } else if (CUR < 0xB && (g_pad1_buttons[2] & 0x40)) {
+        } else if (CUR < OPTIONS_EXIT_ITEM &&
+                   (g_pad1_buttons[2] & BUTTON_CONFIRM)) {
             play_sound(0, 0x22, 0);
             g_temp_options ^= option_values[CUR - 7];
         }

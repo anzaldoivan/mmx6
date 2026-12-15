@@ -1,7 +1,7 @@
 // splat symbol_addrs for rock_45. splat parses `key:value` tokens in a trailing comment as attributes, so each
 // symbol's `basis: <src>` sits on the comment line above it (G62). Starts from retail bytes (phase 1.5 T1).
 // basis: data overlay header, 5 non-code words before the ptr table
-D_800FA000 = 0x800FA000; // type:s32 size:0x14
+D_800FA000 = 0x800FA000;
 // basis: data ptr table, 5 words each a vram in [0x800fa000, 0x800fce64), not all function starts
 D_800FA014 = 0x800FA014; // type:s32 size:0x14
 // basis: first code word after header + ptr table (+0x28)

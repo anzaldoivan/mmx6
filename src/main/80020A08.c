@@ -1,4 +1,4 @@
-/* Adapted from sozud/mmx4 @4e16dfc src/main/object_update.c:func_80021C14, AGPL-3.0; proven shared with X6 by exact signature cac1f7cae392 (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/object_update.c:func_80021C14, AGPL-3.0; proven shared with X6 by exact signature cac1f7cae392 (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
@@ -26,8 +26,8 @@ void func_80020A08(void) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK set_animation(void*, M2C_UNK);
-M2C_UNK animate_object();
+s32 set_animation();
+void animate_object();
 extern struct X4_PlayerObj g_Player;
 
 void func_80020AA8(struct X4_AnimatedObj* arg0) {
@@ -104,7 +104,7 @@ void func_800206C0(void);          /* extern */
 void func_800207D4(void);          /* extern */
 void update_layer_objects(void);   /* extern */
 void func_80020A08(void);          /* extern */
-void run_text_box(void);           /* extern */
+void update_dialogue(void);        /* extern */
 M2C_UNK func_80020D74();           /* extern */
 void func_80020DC8(void);          /* extern */
 void func_8002927C(void);          /* extern */
@@ -113,7 +113,7 @@ void func_800293CC();              /* extern */
 void func_80029D18(void);          /* extern */
 void func_8002ACA8();        /* extern; was M2C_UNK (W14 regate of 2ACA8) */
 void func_8002E84C(void);    /* extern */
-s32 func_8002F288();         /* extern */
+void func_8002F288();        /* extern */
 void func_80034DCC(void);    /* extern */
 M2C_UNK read_player_input(); /* extern */
 extern struct X4_PlayerObj g_Player;
@@ -133,7 +133,7 @@ void func_80020C40(void) {
     func_800207D4();
     func_80029D18();
     func_8002048C();
-    run_text_box();
+    update_dialogue();
     func_8002F288(&g_Player);
     func_8002927C();
     func_8002935C();

@@ -6,8 +6,8 @@
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK apply_object_motion(void*); /* extern */
-s32 func_8002F288();                /* extern */
+M2C_UNK apply_object_motion(); /* extern */
+void func_8002F288();                /* extern */
 M2C_UNK collide_solid_object();     /* extern */
 s32 func_800ECAB8(struct X4_PlayerObj*, s16, s16);
 extern struct X4_PlayerObj g_Player;

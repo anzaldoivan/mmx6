@@ -7,7 +7,7 @@
 #include "mmx6/x4.h"
 
 M2C_UNK start_pad_vibration(M2C_UNK);
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 M2C_UNK func_80029478(M2C_UNK, M2C_UNK, M2C_UNK);
 extern struct X4_BackgroundObj background_objects[3];
 
@@ -19,13 +19,13 @@ extern struct X4_BackgroundObj background_objects[3];
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK animate_object();
+void animate_object();
 s32 func_80030ECC();
 s32 check_enemy_hits(void*);
 void func_800F66FC(void*);
 extern M2C_UNK D_8007433C;
 extern void (*D_800F95E0[])(void*);
-extern s32 D_800F9874;
+extern u32 D_800F9874;
 
 void func_800F213C(void* arg0) {
     s32 r;

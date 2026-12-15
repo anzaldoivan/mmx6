@@ -2,8 +2,8 @@
 
 #define M2C_UNK s32
 
-M2C_UNK func_8002CA14(); /* extern */
+s32 despawn_object(); /* extern */
 
 void func_800EA5F0(void) {
-    func_8002CA14();
+    despawn_object();
 }

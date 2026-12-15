@@ -6,7 +6,7 @@
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK clear_object_slot();
+s32 ZeroObjectState();
 extern struct X4_PlayerObj g_Player;
 
 #include "common.h"
@@ -15,8 +15,8 @@ extern struct X4_PlayerObj g_Player;
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK set_animation(void*, M2C_UNK); /* extern */
-s32 random_byte();                     /* extern */
+s32 set_animation(); /* extern */
+s32 random_byte();   /* extern */
 extern s16 D_800F4480;
 
 /* one arm per coin flip; the result-ignoring calls go through a void fn-ptr cast (C0103) */

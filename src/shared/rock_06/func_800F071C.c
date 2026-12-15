@@ -4,10 +4,10 @@
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*); /* extern */
-M2C_UNK animate_object();                    /* extern */
-s32 func_8002A47C(s32);                      /* extern */
-void* func_8002C32C();                       /* extern */
+s32 play_sound();       /* extern */
+void animate_object();  /* extern */
+s32 func_8002A47C(s32); /* extern */
+void* func_8002C32C();  /* extern */
 
 void func_800F071C(void* arg0) {
     s32 f;

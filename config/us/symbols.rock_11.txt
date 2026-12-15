@@ -688,3 +688,43 @@ func_800FB178 = 0x800FB178; // type:func size:0x3C
 func_800FB1B4 = 0x800FB1B4; // type:func size:0xB8
 // basis: data trailing words after the last function's jr ra; no jr ra in [0x800fb26c, 0x800fda88), 2567 words, 809 pointer-valued
 D_800FB26C = 0x800FB26C; // type:s32 size:0x281C
+// basis: rodata const table (64 bytes) read only by func_800F1264 (C, src/rock_11/800F0F30.c memcpy), carve data row of TU F0F30; no asm reference names it, so splat needs the row
+D_800E99B4 = 0x800E99B4; // size:0x40
+// basis: rodata const table read only by func_800F166C (C, src/rock_11/800F0F30.c memcpy), carve data row of TU F0F30; no asm reference names it, so splat needs the row
+D_800E99F4 = 0x800E99F4; // size:0x28
+// basis: rodata const s16[4] read only by func_800F1DC4 (C, src/rock_11/800F0F30.c memcpy), carve data row of TU F0F30; no asm reference names it, so splat needs the row
+D_800E9A1C = 0x800E9A1C; // size:0x8
+// symport identity (3.5b T3): address-spelled names the C units use, each at the US address it spells, so a version's port gives C and splat one name. Written by tools/mmx6/symport.py identity.
+func_800EAA58 = 0x800EAA58; // type:func
+func_800EAB04 = 0x800EAB04; // type:func
+func_800EC728 = 0x800EC728; // type:func
+func_800EC7A0 = 0x800EC7A0; // type:func
+func_800EC800 = 0x800EC800; // type:func
+func_800F1A90 = 0x800F1A90; // type:func
+func_800F1BE8 = 0x800F1BE8; // type:func
+func_800F1DC4 = 0x800F1DC4; // type:func
+func_800F3D24 = 0x800F3D24; // type:func
+func_800F3E10 = 0x800F3E10; // type:func
+func_800F3EC4 = 0x800F3EC4; // type:func
+func_800F402C = 0x800F402C; // type:func
+func_800F40F4 = 0x800F40F4; // type:func
+func_800F41D0 = 0x800F41D0; // type:func
+func_800F4254 = 0x800F4254; // type:func
+func_800F4328 = 0x800F4328; // type:func
+func_800F440C = 0x800F440C; // type:func
+func_800F4534 = 0x800F4534; // type:func
+func_800F4588 = 0x800F4588; // type:func
+func_800F9DD0 = 0x800F9DD0; // type:func
+func_800F9E00 = 0x800F9E00; // type:func
+func_800F9EB4 = 0x800F9EB4; // type:func
+func_800F9F7C = 0x800F9F7C; // type:func
+func_800FA06C = 0x800FA06C; // type:func
+func_800FA150 = 0x800FA150; // type:func
+func_800FA234 = 0x800FA234; // type:func
+func_800FA31C = 0x800FA31C; // type:func
+func_800FA418 = 0x800FA418; // type:func
+func_800FA4C8 = 0x800FA4C8; // type:func
+func_800FA4F8 = 0x800FA4F8; // type:func
+func_800FA584 = 0x800FA584; // type:func
+func_800FA630 = 0x800FA630; // type:func
+func_800FA664 = 0x800FA664; // type:func

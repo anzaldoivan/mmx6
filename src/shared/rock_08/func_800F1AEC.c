@@ -5,7 +5,7 @@
 #define FX(p, type, off) (*(type*)((u8*)(p) + (off)))
 
 void* func_8002C458();
-void func_8002CCB0(struct X4_BaseObj*, s32, s32);
+s32 func_8002CCB0();
 extern void (*D_800F62D0[])(void*);
 
 void func_800F1AEC(void* arg0) {

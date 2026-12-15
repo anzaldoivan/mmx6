@@ -7,10 +7,10 @@
 #include "mmx6/weapon.h"
 #define M2C_UNK s32
 
-// 0x8003A514 try_leave_ladder: while climbing: steps off at the floor, tops out on tile 0x21, or falls when off the ladder tiles or on a button.
+// 0x8003A514 player_check_ladder_end: while climbing: steps off at the floor, tops out on tile 0x21, or falls when off the ladder tiles or on a button.
 // basis: xref derived.tsv:19; xref:caller=player_enter_ladder_step_off_bottom
 // callers: update_ladder_climb_up, update_ladder_climb_down
-s32 try_leave_ladder(struct X4_PlayerObj* arg0) {
+s32 player_check_ladder_end(struct X4_PlayerObj* arg0) {
     s32 v;
     s32 t;
 

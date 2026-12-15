@@ -1,0 +1,5 @@
+# config/us/carve.rock_20.txt -- carves of rock_20, written only by tools/mmx6/carve.py (config/segmentation.md).
+# jtbl <table_lo> <tu> | rodata <lo> <hi> <tu> | data <lo> <hi> <tu> | block <hi> | opt <tu> <vram> <newtu> [cflags...]
+block 0x800E98E0
+rodata 0x800E98A4 0x800E98CC E9860
+rodata 0x800E98CC 0x800E98E0 E9860

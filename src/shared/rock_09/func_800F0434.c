@@ -5,7 +5,7 @@
 #define SPAD20 (*(s32**)0x1F800020)
 #define SPAD9C (*(s32**)0x1F80009C)
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 s32 func_8002A47C(s32);
 extern u16 D_800CCEDC;
 #define D_800CCEDC (*(s8*)&D_800CCEDC)

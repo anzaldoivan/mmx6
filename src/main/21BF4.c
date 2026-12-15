@@ -5,6 +5,8 @@
 #include "text/speaker_palette.c"
 #include "text/mugshot.c"
 #include "80022928.c"
+/* JP: from func_800239CC on, these are unit 21BF4_jp_tail.c */
+#if !(VERSION < VER_US)
 #include "stage/boss_level.c"
 #include "80026028.c"
 #include "stage/checkpoint.c"
@@ -41,3 +43,4 @@
 #include "attack/attack_hit.c"
 #include "8002DCF4.c"
 #include "collision/box_collision.c"
+#endif

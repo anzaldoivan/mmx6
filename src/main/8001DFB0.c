@@ -10,7 +10,7 @@ void func_8001DFB0(void* arg0) {
     }
 }
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/E47C.c:func_8001E6BC, AGPL-3.0; proven shared with X6 by exact signature 3affa1eca32f (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/E47C.c:func_8001E6BC, AGPL-3.0; proven shared with X6 by exact signature 3affa1eca32f (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 /* siblings in the same TU declare it as s32; view it as the upstream state block */
@@ -20,8 +20,8 @@ void func_8001DFDC(struct X4_GameInfo* arg0) {
     if (D_80097420.transition.active == 0) {
         arg0->unkD = 1;
         func_8001D218();
-        arg0->mode = 0;
         arg0->unk0++;
+        arg0->mode = 0;
     }
 }
 
@@ -37,11 +37,4 @@ void func_80025FB0();
 void func_8002ACA8();
 extern void (*D_80071118[])(struct X4_EngineObj*);
 
-void func_8001E024(struct X4_EngineObj* arg0) {
-    D_80071118[arg0->unk1](arg0);
-    func_8002048C();
-    func_800206C0();
-    func_800207D4();
-    func_8002ACA8();
-    func_80025FB0();
-}
+#include "../shared/main/func_8001E024.c"

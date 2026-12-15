@@ -30,12 +30,12 @@ M2C_UNK refresh_weapon_state(void* arg0) {
 #include "common.h"
 #include "mmx6/x4.h"
 
-void silence_sound(u8, u8);
-void clear_flash_palette(void* arg0);
+void stop_sound(u8, u8);
+void player_clear_flash(void* arg0);
 
 void player_reset_charge(struct X4_PlayerObj* self) {
-    silence_sound(1, 7);
-    clear_flash_palette(self);
+    stop_sound(1, 7);
+    player_clear_flash(self);
     self->charge_state[0] = 0;
     self->charge_state[1] = 0;
     self->charge_timer = 0;

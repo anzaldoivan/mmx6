@@ -1,6 +1,6 @@
 # .github/workflows/build.yml — the byte check of every change to the PUBLIC repository, and its decomp.dev report
 # (TEMPLATE; /psxdecomp:upgrade fills what it knows and writes the file only when absent). Placeholders: anzaldoivan/mmx6 (the
-# public OWNER/NAME, `[public].repo`), "SLUS_013.95" (the boot executables, quoted, comma-separated: one required check
+# public OWNER/NAME, `[public].repo`), "SLUS_013.95", "SLES_037.78", "SLPM_869.59" (us, eu, jp: the boot executables, quoted, comma-separated: one required check
 # `build <EXE>` each), mkdir -p .toolchain/2.95.2-psx && curl -fsSL --retry 3 --retry-all-errors --retry-max-time 120 --connect-timeout 15 --max-time 90 -o /tmp/cc.tgz https://github.com/decompals/old-gcc/releases/download/0.17/gcc-2.95.2-psx.tar.gz && echo "932ed3669710a82b12570c29c46ff42989b6505b2af10db84d4551d55dfc0b1c  /tmp/cc.tgz" | sha256sum -c - && tar -xzf /tmp/cc.tgz -C .toolchain/2.95.2-psx cc1 (fetches the compiler by pinned sha256, as the game's recipe does; runs with
 # network and without game files), ln -sfn /work/.toolchain /opt/cc && make -j4 split build (e.g. `make split build`), python3 tools/gen_objdiff.py && objdiff-cli report generate -p /work -o /tmp/r.json && python3 tools/psxd_publish.py categorize /tmp/r.json --categories config/categories.tsv -o report.json (the game's report
 # generator, Phase 9; writes report.json for $EXE).
@@ -28,7 +28,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        exe: ["SLUS_013.95"]
+        # us, eu, jp (3.5b T8; mmx5 build.yml:23-30): one `build <EXE>` check each; "The version" step maps EXE
+        exe: ["SLUS_013.95", "SLES_037.78", "SLPM_869.59"]
     env:
       EXE: ${{ matrix.exe }}
       FORK: ${{ github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.full_name != github.repository }}
@@ -57,6 +58,14 @@ jobs:
             sleep 6
           done
           echo "::error::no merge commit for $HEAD_SHA after 2 minutes (a conflict? update the branch)"; exit 1
+      # The version this job builds, from its boot executable (config/discs.tsv, config/versions.tsv); unknown refused
+      - name: The version
+        run: |
+          case "$EXE" in
+            SLUS_013.95) v=us ;; SLES_037.78) v=eu ;; SLPM_869.59) v=jp ;;
+            *) echo "::error::no version for $EXE"; exit 1 ;;
+          esac
+          echo "VERSION=$v" >> "$GITHUB_ENV"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ env.TEST_SHA }}
@@ -98,12 +107,11 @@ jobs:
         run: mv .psxd-private "$RUNNER_TEMP/private"
 
       # PR code from here on runs only in containers on $RUNNER_TEMP/work (no .git, no game files yet, network on)
+      # 2.95.2-psx: the pin; 2.7.2-psx: JP's one unit (Makefile UNIT_TRIPLE), the sha256 of tools/docker/Dockerfile
       - name: Fetch the toolchain (pinned sha256)
-        run: docker run --rm -v "$RUNNER_TEMP/work:/work" -w /work "$IMAGE" sh -c 'mkdir -p .toolchain/2.95.2-psx && curl -fsSL --retry 3 --retry-all-errors --retry-max-time 120 --connect-timeout 15 --max-time 90 -o /tmp/cc.tgz https://github.com/decompals/old-gcc/releases/download/0.17/gcc-2.95.2-psx.tar.gz && echo "932ed3669710a82b12570c29c46ff42989b6505b2af10db84d4551d55dfc0b1c  /tmp/cc.tgz" | sha256sum -c - && tar -xzf /tmp/cc.tgz -C .toolchain/2.95.2-psx cc1'
+        run: docker run --rm -v "$RUNNER_TEMP/work:/work" -w /work "$IMAGE" sh -c 'mkdir -p .toolchain/2.95.2-psx && curl -fsSL --retry 3 --retry-all-errors --retry-max-time 120 --connect-timeout 15 --max-time 90 -o /tmp/cc.tgz https://github.com/decompals/old-gcc/releases/download/0.17/gcc-2.95.2-psx.tar.gz && echo "932ed3669710a82b12570c29c46ff42989b6505b2af10db84d4551d55dfc0b1c  /tmp/cc.tgz" | sha256sum -c - && tar -xzf /tmp/cc.tgz -C .toolchain/2.95.2-psx cc1 && mkdir -p .toolchain/2.7.2-psx && curl -fsSL --retry 3 --retry-all-errors --retry-max-time 120 --connect-timeout 15 --max-time 90 -o /tmp/cc272.tgz https://github.com/decompals/old-gcc/releases/download/0.17/gcc-2.7.2-psx.tar.gz && echo "500a459b3485e885a8d302cac23c2a4632f3900e03a09153f6190699fd723571  /tmp/cc272.tgz" | sha256sum -c - && tar -xzf /tmp/cc272.tgz -C .toolchain/2.7.2-psx cc1'
 
       - name: Stage the build's inputs
-        env:
-          VERSION: us
         run: |
           python3 -I - "$RUNNER_TEMP/private/inputs" "$RUNNER_TEMP/work" "$VERSION" <<'EOF'
           import os, pathlib, shutil, sys
@@ -126,17 +134,18 @@ jobs:
         run: |
           set -euo pipefail
           tr '\0' '\n' < "$RUNNER_TEMP/tracked.z" > "$RUNNER_TEMP/work/.psxd-tracked"
-          id=$(docker run -d --network none -e EXE -v "$RUNNER_TEMP/work:/work" -w /work "$IMAGE" sh -c \
-            '{ xargs python3 tools/audit_public.py --paths < .psxd-tracked && ln -sfn /work/.toolchain /opt/cc && make -j4 split build; } > build.log 2>&1')
+          id=$(docker run -d --network none -e EXE -e VERSION -v "$RUNNER_TEMP/work:/work" -w /work "$IMAGE" sh -c \
+            '{ xargs python3 tools/audit_public.py --paths < .psxd-tracked && ln -sfn /work/.toolchain /opt/cc && make -j4 split build VERSION="$VERSION"; } > build.log 2>&1')
           rc=$(docker wait "$id"); docker rm "$id" > /dev/null
           python3 -I "$RUNNER_TEMP/psxd_publish.py" ci-log "$RUNNER_TEMP/work/build.log"
           exit "$rc"
 
-      # Against the private repository's list, never the PR's copy
+      # Against the private repository's list for this exe (check/<EXE>.sha1, `build/` paths), never the PR's copy
       - name: Byte check
         working-directory: ${{ runner.temp }}/work
         run: |
-          sed -E 's#^([0-9a-fA-F]{40}  \*?)build/(us/)?#\1build/us/#' "$RUNNER_TEMP/private/check/$EXE.sha1" | sha1sum --strict --quiet -c -
+          set -euo pipefail
+          sed -E "s#^([0-9a-fA-F]{40}  \*?)build/((us|eu|jp)/)?#\1build/$VERSION/#" "$RUNNER_TEMP/private/check/$EXE.sha1" | sha1sum --strict --quiet -c -
 
       # Phase 9 decides the generator. The report steps start with config/categories.tsv; before it the job is the byte
       # check alone. The report is validated by the base's tools (no game bytes, the arithmetic, the artifact name).
@@ -144,7 +153,7 @@ jobs:
         id: report
         run: |
           set -euo pipefail
-          if [ ! -f "$RUNNER_TEMP/work/config/categories.tsv" ]; then echo "make=no" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ ! -f "$RUNNER_TEMP/work/config/categories.tsv" ] || [ "$VERSION" != us ]; then echo "make=no" >> "$GITHUB_OUTPUT"; exit 0; fi    # the report: US only
           id=$(docker run -d --network none -e EXE -v "$RUNNER_TEMP/work:/work" -w /work "$IMAGE" sh -c \
             '{ python3 tools/gen_objdiff.py && objdiff-cli report generate -p /work -o /tmp/r.json && python3 tools/psxd_publish.py categorize /tmp/r.json --categories config/categories.tsv -o report.json; } > report.log 2>&1')
           rc=$(docker wait "$id"); docker rm "$id" > /dev/null

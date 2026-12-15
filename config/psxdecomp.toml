@@ -22,7 +22,7 @@ repo = "anzaldoivan/mmx6"
 dev_branch = "main"
 checks = ["build SLUS_013.95", "public-clean audit (no game bytes)"]
 private_repo = "anzaldoivan/mmx6-private"
-private_rev = "9c38ee67ea19e579a071cbdc1890a8c20c02e3fa"   # the -private commit CI reads
+private_rev = "d9764d63f0999d20352c3b0ff6e8e1f9e083a552"   # the -private commit CI reads
 image = "ghcr.io/anzaldoivan/mmx6-toolchain@sha256:b7a668ec23e399f54824019f503476225b294f9a106c8839b4e4fe2fc2caf811"
 land_check = ["bash", "tools/docker/land_check.sh", "{tree}"]
 
@@ -33,9 +33,9 @@ toolchain = "make toolchain-check"
 campaign = "docs/ops/campaign.md"
 
 # [floor]: the preprocess command of the build (the host's `cc -E` with the flags of the makefile), so the debt
-# count reads the text that the compiler gets.
+# count reads the text that the compiler gets (US: -DVERSION=VER_US, include/mmx6/version.h; 3.5b T4).
 [floor]
-cpp = "cc -E -nostdinc -undef -D__GNUC__=2 -DPSX -Iinclude {file}"
+cpp = "cc -E -nostdinc -undef -D__GNUC__=2 -DPSX -DVERSION=VER_US -Iinclude {file}"
 
 # [kit]: psxdecomp's kit pin of 2026-09-30 (compat.toml). The kit's install record here names no commit.
 [kit]

@@ -4,9 +4,9 @@
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK silence_sound(M2C_UNK, M2C_UNK);
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 play_sound();
+M2C_UNK stop_sound(M2C_UNK, M2C_UNK);
+s32 set_animation();
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
 s32 func_80030ECC();
 s32 check_enemy_hits(void*);
@@ -53,7 +53,13 @@ void func_800F2584(void* arg0) {
             } else {
                 SPAD[0x84] = 6;
             }
-        } else if (M2C_FIELD(arg0, s8*, 0x5C) >= (s8)((s8)e[0x8C] / 3)) {
+        } else if (M2C_FIELD(arg0, s8*, 0x5C) < (s8)((s8)e[0x8C] / 3)) {
+            M2C_FIELD(arg0, void**, 0x58) = &D_8007433C;
+            SPAD[0x8B] = 0x3C;
+            M2C_FIELD(arg0, u8*, 5) = 0xC;
+            M2C_FIELD(arg0, u8*, 6) = 0;
+            return;
+        } else {
             if (r < 5) {
                 SPAD[0x84] = 4;
             } else if (r < 0xB) {
@@ -61,14 +67,10 @@ void func_800F2584(void* arg0) {
             } else {
                 SPAD[0x84] = 6;
             }
-        } else {
-            // !FAKE: goto shares the dead block; copied block+return moved
-            goto dead;
         }
         {
             u8* e2 = (u8*)&g_playthrough_state;
             if (M2C_FIELD(arg0, s8*, 0x5C) < (s8)((s8)e2[0x8C] / 3)) {
-            dead:
                 M2C_FIELD(arg0, void**, 0x58) = &D_8007433C;
                 SPAD[0x8B] = 0x3C;
                 M2C_FIELD(arg0, u8*, 5) = 0xC;

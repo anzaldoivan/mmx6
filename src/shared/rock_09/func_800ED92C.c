@@ -6,12 +6,12 @@
 #define SPAD20 (*(s32**)0x1F800020)
 
 s32 func_8002A47C(s32);
-M2C_UNK func_8002CA14();
+s32 despawn_object();
 extern u32* D_80095098;
 
 void func_800ED92C(s8* self) {
     if (D_800CCEED >= 4) {
-        ((M2C_UNK(*)())func_8002CA14)();
+        ((M2C_UNK(*)())despawn_object)();
         return;
     }
     M2C_FIELD(self, u8*, 0) = 0x41;

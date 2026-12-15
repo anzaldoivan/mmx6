@@ -48,7 +48,7 @@ M2C_UNK player_enter_ladder_climb_down(void* arg0) {
 #include "mmx6/x4.h"
 
 M2C_UNK play_bgm_xa_track(M2C_UNK, M2C_UNK);
-void func_8003B954(struct X4_PlayerObj* self);
+void player_enter_beam_out(struct X4_PlayerObj* self);
 M2C_UNK player_set_animation(void*, M2C_UNK);
 void func_8003CDF0();
 M2C_UNK set_stand_animation_by_hp(void*);
@@ -84,16 +84,16 @@ void func_8003B870(struct X4_PlayerObj* self) {
     if (self->character != 0) {
         self->weapon = 0;
     }
-    func_8003B954(self);
+    player_enter_beam_out(self);
 }
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/player_enter.c:player_enter_beam_out, AGPL-3.0; proven shared with X6 by exact signature f6ae817e5d19 (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/player_enter.c:player_enter_beam_out, AGPL-3.0; proven shared with X6 by exact signature f6ae817e5d19 (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
-s32 play_sound(s32, s32, void*);
+s32 play_sound();
 
-void func_8003B954(struct X4_PlayerObj* self) {
-    ((s32(*)())play_sound)(1, 0xB, self);
+void player_enter_beam_out(struct X4_PlayerObj* self) {
+    play_sound(1, 0xB, self);
     self->x_vel.val = 0;
     self->x_accel = 0;
     self->y_vel.val = FIXED(8);
@@ -131,7 +131,7 @@ M2C_UNK func_8003B9AC(void* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 extern u8 D_801EF620[];
 extern u8 D_801F49F4[];
 

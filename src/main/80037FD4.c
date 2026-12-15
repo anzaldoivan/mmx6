@@ -79,7 +79,7 @@ void func_8003809C(void* arg0) {
 #include "mmx6/sound.h"
 #include "mmx6/weapon.h"
 
-// 0x80038144 func_80038144: action 25 handler: waits for D_800CD40C to clear, plays animation 0x27 with sound 0x21, then animation 0x28 and func_8003B954.
+// 0x80038144 func_80038144: action 25 handler: waits for D_800CD40C to clear, plays animation 0x27 with sound 0x21, then animation 0x28 and player_enter_beam_out.
 // basis: none
 // callers: update_player
 // dispatch: player_action_handlers[action 25] in update_player
@@ -99,7 +99,7 @@ void func_80038144(void* arg0) {
         }
         if (self->animation_step.fields.relative_step == 0) {
             player_set_animation(arg0, 0x28);
-            func_8003B954(arg0);
+            player_enter_beam_out(arg0);
         }
     }
 }

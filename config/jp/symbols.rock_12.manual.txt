@@ -1,0 +1,4 @@
+# symport: config/jp/symbols.rock_12.manual.txt -- manual rows for config/jp/symbols.rock_12.txt, kept by tools/mmx6/symport.py port.
+# symport: One row per key: <key> TAB <US value> TAB <JP value or -> TAB # <why>.
+# symport: Fill a JP value only from evidence. Then run symport.py port again.
+func_800EA394	0x800EA394	0x800EB9B0	# JP from 1 reference sites (fill)

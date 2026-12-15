@@ -1,4 +1,5 @@
 #include "common.h"
+#include "mmx6/version_values.h"
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
@@ -26,14 +27,14 @@ void init_options_menu(void) {
         p[1] = 0;
         p[2] = 0x20;
         p[0x47] = 0;
-        *(s16*)(p + 0xE) = 0x20;
+        *(s16*)(p + 0xE) = MAIN_8002A588_HEADER_E;
     }
     p = func_8002C590();
     if (p != 0) {
         p[0] = 1;
         p[1] = 0;
         p[2] = -1;
-        *(s16*)(p + 0xA) = 0x10;
+        *(s16*)(p + 0xA) = MAIN_8002A588_CURSOR_A;
         *(u8**)(p + 0x50) = option_cursors;
     }
     t = option_labels;
@@ -62,7 +63,7 @@ void init_options_menu(void) {
         }
         v = t[1];
         t += 2;
-        if (v == 0xA) {
+        if (v == OPTIONS_EXIT_ITEM - 1) {
             break;
         }
     }

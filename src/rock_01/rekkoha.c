@@ -2,6 +2,7 @@
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
+#include "mmx6/version_values.h"
 
 M2C_UNK player_set_animation(void*, M2C_UNK);
 void player_load_weapon_palette(struct X4_PlayerObj* self);
@@ -32,7 +33,7 @@ s32 start_rekkoha(u8* arg0) {
             arg0[0x8C] = 0;
             player_clear_dash(arg0);
             player_set_animation(arg0, 0x68);
-            play_sound_unless_low_health(arg0, 7);
+            play_sound_unless_low_health(arg0, ROCK_01_REKKOHA_VOICE);
             arg0[0x61] = 0;
             arg0[0xA4] = 0;
             player_load_weapon_palette((struct X4_PlayerObj*)arg0);

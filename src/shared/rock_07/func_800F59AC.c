@@ -6,8 +6,8 @@
 #define B(p, o) M2C_FIELD(p, u8*, o)
 #define H(p, o) M2C_FIELD(p, s16*, o)
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 play_sound();
+s32 set_animation();
 
 void func_800F59AC(void* arg0) {
     ((void (*)(M2C_UNK, M2C_UNK, void*))play_sound)(2, 0x5B, arg0);

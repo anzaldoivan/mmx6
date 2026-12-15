@@ -280,7 +280,7 @@ The check is `python3 tools/mmx6/gamestr.py check`.
 | sets current boss level from rank | - | - | - | set_boss_level | docs/leads/tweaks-index.tsv:173 |
 | Nightmare Pressure sub-boss start | - | - | - | init_nightmare_pressure | docs/leads/tweaks-index.tsv:182 |
 | Illumina sub-boss start | - | - | - | init_illumina | docs/leads/tweaks-index.tsv:183 |
-| dust animation start | - | - | - | spawn_dust | docs/leads/tweaks-index.tsv:186 |
+| dust animation start | - | player_spawn_wall_slide_dust | - | player_spawn_wall_slide_dust | docs/leads/tweaks-index.tsv:186 |
 | sliding-down state routine | - | - | - | handle_slide_down | docs/leads/tweaks-index.tsv:188 |
 | dust animation control, stops on wall let-go/kick | - | - | - | update_dust | docs/leads/tweaks-index.tsv:190 |
 | ceiling jump input (Shadow legs, Zero Hyoroga) | - | - | - | check_ceiling_jump | docs/leads/tweaks-index.tsv:192 |
@@ -366,14 +366,14 @@ The check is `python3 tools/mmx6/gamestr.py check`.
 | High Max (Hidden Areas) update | - | - | - | update_high_max_hidden_area | refs/leads/tweaks/BossHealth.tsv:2761 |
 | create a task | - | - | - | create_task | docs/leads/ram.tsv:28 |
 | task yield for frames | - | - | - | task_yield | docs/leads/ram.tsv:30 |
-| end a task, second form | - | - | - | end_task_slot | docs/leads/ram.tsv:32 |
+| end a task, second form | - | close_game_thread | - | close_game_thread | docs/leads/ram.tsv:32 |
 | gather and load files | - | - | - | pump_file_loads | docs/leads/ram.tsv:18 |
-| silence sound | - | - | - | silence_sound | docs/leads/ram.tsv:21 |
+| silence sound | - | stop_sound | - | stop_sound | docs/leads/ram.tsv:21 |
 | set an animation frame | - | - | - | set_animation_frame | docs/leads/ram.tsv:89 |
 | pick music for the current stage | - | - | - | play_stage_bgm | docs/leads/ram.tsv:168 |
 | stop music | - | - | - | stop_cd_audio | docs/leads/ram.tsv:15 |
 | spawn setup | - | - | - | init_checkpoint_positions | docs/leads/ram.tsv:81 |
-| object removal call target | - | - | - | clear_object_slot | docs/leads/ram.tsv:148 |
+| object removal call target | - | ZeroObjectState | - | ZeroObjectState | docs/leads/ram.tsv:148 |
 | random number | - | - | - | random_byte | docs/leads/ram.tsv:86 |
 | write a rescue-unit status | - | - | - | set_reploid_status | docs/leads/ram.tsv:77 |
 | read a rescue-unit status | - | - | - | get_reploid_status | docs/leads/ram.tsv:75 |
@@ -395,13 +395,13 @@ The check is `python3 tools/mmx6/gamestr.py check`.
 | start the voices of a sound effect | - | - | - | key_on_sfx_voices | docs/leads/derived.tsv:7 |
 | play a sound sequence | - | - | - | play_sfx_sequence | docs/leads/derived.tsv:8 |
 | load the player's sounds | - | - | - | load_player_sound_seqs | docs/leads/derived.tsv:9 |
-| run the text box each frame | - | - | - | run_text_box | docs/leads/derived.tsv:11 |
+| run the text box each frame | - | update_dialogue | - | update_dialogue | docs/leads/derived.tsv:11 |
 | load the speaker's colours | - | - | - | load_speaker_palette | docs/leads/derived.tsv:12 |
 | solid object collision | - | - | - | collide_solid_object | docs/leads/derived.tsv:14 |
 | player update each frame | - | - | - | update_player | docs/leads/derived.tsv:15 |
 | try to cling to a wall | - | - | - | try_enter_wall_cling | docs/leads/derived.tsv:17 |
 | try to grab a ladder | - | - | - | try_enter_ladder | docs/leads/derived.tsv:18 |
-| try to leave a ladder | - | - | - | try_leave_ladder | docs/leads/derived.tsv:19 |
+| try to leave a ladder | - | player_check_ladder_end | - | player_check_ladder_end | docs/leads/derived.tsv:19 |
 | weapon switch update | - | - | - | update_weapon_switch | docs/leads/derived.tsv:22 |
 | try to start an air dash | - | - | - | try_start_air_dash | docs/leads/derived.tsv:23 |
 | start a player attack | - | - | - | start_player_attack | docs/leads/derived.tsv:24 |

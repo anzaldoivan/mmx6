@@ -1,5 +1,6 @@
 #include "common.h"
 #include "mmx6/globals.h"
+#include "mmx6/version_values.h"
 
 extern s32 D_8006D634[];
 #include "mmx6/state.h"
@@ -40,7 +41,7 @@ void init_new_game(u8* arg0) {
     } while (i < 0x10);
     D_80097420.character_mode = 0;
     {
-        s32 c = 0x8CA0;
+        s32 c = 600 * FRAMES_PER_SECOND; // 10:00.00 in frames
         p = (s32*)(arg0 + 0x440);
         i = 7;
         do {

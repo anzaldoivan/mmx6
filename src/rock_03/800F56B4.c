@@ -6,9 +6,9 @@
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK animate_object();
+void animate_object();
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
-M2C_UNK apply_object_motion(void*);
+M2C_UNK apply_object_motion();
 s32 func_80030ECC();
 s32 check_enemy_hits(void*);
 M2C_UNK func_80049E50(void*);
@@ -19,17 +19,17 @@ M2C_UNK func_80049E50(void*);
 
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_800F57BC(void) {
-    ((M2C_UNK(*)())clear_object_slot)();
+    ((M2C_UNK(*)())ZeroObjectState)();
 }
 
 #include "common.h"
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 extern M2C_UNK D_800F7D6C;
 void func_800F7D70(void);
 
@@ -39,10 +39,10 @@ void func_800F7D70(void);
 
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_800F58C8(void) {
-    ((M2C_UNK(*)())clear_object_slot)();
+    ((M2C_UNK(*)())ZeroObjectState)();
 }
 
 #include "../shared/commander_yammark/func_800F58E8.c"
@@ -55,45 +55,16 @@ M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
 s32 func_80030ECC();
 M2C_UNK func_80049E50(void*);
 
-void func_800F59A8(u8* arg0) {
-    if (D_800F7DE4 != 0) {
-        // !FAKE: goto shares the set2 and call blocks across the switch; merged tests with copied stores moved bytes
-        goto set2;
-    }
-    if (D_800F7DE8 != 0 || D_800F7E30 != 0) {
-        // !FAKE: goto shares the set2 and call blocks across the switch; merged tests with copied stores moved bytes
-        goto set2;
-    }
-    switch (*(s8*)(arg0 + 5)) {
-    case 0:
-        if ((--arg0[7] << 24) == 0) {
-            func_80049E50(arg0);
-            arg0[5]++;
-        }
-        break;
-    case 1:
-        if ((s8)++arg0[7] != 0x1E) {
-            // !FAKE: goto shares the set2 and call blocks across the switch; merged tests with copied stores moved bytes
-            goto call;
-        }
-    set2:
-        arg0[4] = 2;
-        break;
-    call:
-        func_80030ECC(arg0);
-        func_8002CCB0(arg0, 0x10, 0x10);
-        break;
-    }
-}
+#include "../shared/rock_03/func_800F59A8.c"
 
 #include "common.h"
 
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_800F5A98(void) {
-    ((M2C_UNK(*)())clear_object_slot)();
+    ((M2C_UNK(*)())ZeroObjectState)();
 }
 
 #include "../shared/commander_yammark/func_800F5AB8.c"
@@ -102,10 +73,10 @@ void func_800F5A98(void) {
 
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_800F5B70(void) {
-    ((M2C_UNK(*)())clear_object_slot)();
+    ((M2C_UNK(*)())ZeroObjectState)();
 }
 
 #include "../shared/commander_yammark/func_800F5B90.c"
@@ -114,37 +85,21 @@ void func_800F5B70(void) {
 #include "mmx6/rock_03.h"
 #define M2C_UNK s32
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK animate_object();
+s32 play_sound();
+void animate_object();
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
-M2C_UNK apply_object_motion(void*);
+M2C_UNK apply_object_motion();
 
-void func_800F5C78(u8* arg0) {
-    if (*(s8*)(arg0 + 0x46) == 0) {
-        // !FAKE: goto keeps the 0x46 test as its own branch to set2; one merged || test moved bytes
-        goto set2;
-    }
-    if (D_800F7DE4 != 0 || D_800F7DE8 != 0 || D_800F7E30 != 0) {
-    set2:
-        arg0[4] = 2;
-        return;
-    }
-    if ((s8)++arg0[6] == 0x16) {
-        play_sound(2, 0x31, arg0);
-    }
-    animate_object(arg0);
-    apply_object_motion(arg0);
-    func_8002CCB0(arg0, 0x60, 0x60);
-}
+#include "../shared/rock_03/func_800F5C78.c"
 
 #include "common.h"
 
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_800F5D38(void) {
-    ((M2C_UNK(*)())clear_object_slot)();
+    ((M2C_UNK(*)())ZeroObjectState)();
 }
 
 #include "../shared/commander_yammark/func_800F5D58.c"
@@ -155,12 +110,12 @@ void func_800F5D38(void) {
 
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_800F5EA4(void) {
-    ((M2C_UNK(*)())clear_object_slot)();
+    ((M2C_UNK(*)())ZeroObjectState)();
 }
 
 // clang-format off
-INCLUDE_ASM("rock_03/nonmatchings/E9860", D_800F5EC4);
+INCLUDE_ASM("rock_03/nonmatchings/F3AD8", D_800F5EC4);
 // clang-format on

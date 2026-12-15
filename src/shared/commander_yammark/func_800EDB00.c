@@ -1,6 +1,6 @@
 #include "common.h"
 
-s32 animate_object();
+void animate_object();
 void* func_8002C458();
 
 void func_800EDB00(u8* arg0) {

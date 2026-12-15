@@ -8,10 +8,10 @@
 
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_800EE260(void) {
-    clear_object_slot();
+    ZeroObjectState();
 }
 
 #include "common.h"
@@ -22,9 +22,9 @@ void func_800EE260(void) {
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 #define SPAD20_EE280 (*(s32*)0x1F800020)
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 s32 func_8002A47C(s32);
-M2C_UNK clear_object_slot();
+s32 ZeroObjectState();
 s32 random_byte();
 extern u32* D_80095098;
 extern struct X4_PlayerObj g_Player;
@@ -46,7 +46,7 @@ void func_800EE280(void* self) {
     s32 b;
 
     if (D_800CD30A != 7) {
-        clear_object_slot(self);
+        ZeroObjectState(self);
         return;
     }
     M2C_FIELD(self, u8*, 0) = 0x41;
@@ -168,10 +168,10 @@ void func_800EE280(void* self) {
 
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_800EEA38(void) {
-    clear_object_slot();
+    ZeroObjectState();
 }
 
 #include "common.h"
@@ -240,10 +240,10 @@ void func_800EEB00(void* arg0) {
 
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_800EEF78(void) {
-    clear_object_slot();
+    ZeroObjectState();
 }
 
 // clang-format off

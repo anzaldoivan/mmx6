@@ -1,4 +1,4 @@
-/* Adapted from sozud/mmx4 @4e16dfc src/main/player.c:player_ladder_climb_on_top, AGPL-3.0; proven shared with X6 by exact signature 78487e2d128b (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/player.c:player_ladder_climb_on_top, AGPL-3.0; proven shared with X6 by exact signature 78487e2d128b (see THIRD_PARTY.md). */
 // prog main | system ladder | range 0x80037548-0x800375CC
 #include "common.h"
 #include "mmx6/x4.h"
@@ -12,15 +12,15 @@
 // callers: none known
 // dispatch: D_80073C1C[2] in func_8003744C (action 14)
 void player_ladder_climb_on_top(struct X4_PlayerObj* self) {
-    ((void (*)())animate_object)(ANIMATED_OBJECT(self));
+    animate_object(ANIMATED_OBJECT(self));
     if (self->animation_step.fields.event & 0x80) {
         self->animation_step.fields.event = 0;
-        self->y_pos.i.hi = (self->y_pos.u.hi & 0xFFF0) + 0x20;
+        self->y_pos.i.hi = (self->y_pos.i.hi & 0xFFF0) + 0x20;
     }
     if (self->animation_step.fields.relative_step < 0) {
-        self->y_pos.i.hi = self->y_pos.u.hi + 0x10;
-        ((void (*)())set_pose_size)(self);
-        ((void (*)())player_set_animation_frame)(self, 0x20, 3);
+        self->y_pos.i.hi = self->y_pos.i.hi + 0x10;
+        set_pose_size(self);
+        player_set_animation_frame(self, PLAYER_ANIM(0x20), 3);
         player_enter_ladder_climb_down(self);
     }
 }

@@ -1,8 +1,11 @@
 // prog main | system player | range 0x8003D014-0x8003D078
 #include "common.h"
+#include "mmx6/version.h"
 #include "mmx6/x4.h"
 
 #include "mmx6/pilot_globals.h"
+
+s32 play_sound();
 
 // 0x8003D014 check_low_health: low health voice site.
 // basis: community tweaks-index.tsv:328
@@ -21,6 +24,9 @@ void check_low_health(void* arg0) {
             b -= -i;
         }
         if (p->hp < (s8)(b[0x5B] / 3)) {
+#if VERSION < VER_US
+            play_sound(3, 0xF, 0); // JP: the low health voice
+#endif
             p->low_health_timer = 0x78;
         }
     }

@@ -1,0 +1,4 @@
+// basis: planted
+alpha_helper = 0x80001000; // type:func size:0x8
+// basis: planted
+beta_table = 0x80002000; // type:data

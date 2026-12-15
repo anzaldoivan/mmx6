@@ -48,7 +48,7 @@ void func_800FA190(struct X4_BackgroundObj* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 extern struct X4_BackgroundObj background_objects[3];
 #include "mmx6/state.h"
 
@@ -106,7 +106,7 @@ void func_800FA2D0(struct X4_BackgroundObj* arg0) {
 #define M2C_UNK s32
 #define SPAD28 (*(s32*)0x1F800028)
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 M2C_UNK load_palette(M2C_UNK, M2C_UNK*, M2C_UNK);
 M2C_UNK func_8002B54C(M2C_UNK*, M2C_UNK*, M2C_UNK, u16);
 s32 func_800EA480(s8* arg0);
@@ -152,7 +152,7 @@ void func_800FA474(u8* arg0) {
 }
 
 // clang-format off
-INCLUDE_ASM("rock_46/nonmatchings/FA000", func_800FA518);
+#include "../shared/rock_46/func_800FA518.c"
 // clang-format on
 
 #include "common.h"
@@ -214,7 +214,7 @@ void func_800FA6CC(u8* arg0) {
 #define M2C_UNK s32
 #define SPAD28 (*(u8**)0x1F800028)
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 M2C_UNK load_palette(M2C_UNK, M2C_UNK*, M2C_UNK);
 M2C_UNK func_8002B54C(M2C_UNK*, M2C_UNK*, M2C_UNK, u16);
 s32 func_800EA480(s8* arg0);
@@ -326,7 +326,7 @@ void func_800FAA70(u8* arg0) {
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 void func_800E9F7C(void);
 extern s16 D_80090D5C;
 extern s16 D_80097430;

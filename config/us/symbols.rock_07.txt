@@ -590,3 +590,22 @@ func_800F793C = 0x800F793C; // type:func size:0x34
 func_800F7970 = 0x800F7970; // type:func size:0x60
 // basis: data trailing words after the last function's jr ra; no jr ra in [0x800f79d0, 0x800f987c), 1963 words, 706 pointer-valued
 D_800F79D0 = 0x800F79D0; // type:s32 size:0x1EAC
+// symport identity (3.5b T3): address-spelled names the C units use, each at the US address it spells, so a version's port gives C and splat one name. Written by tools/mmx6/symport.py identity.
+func_800EA860 = 0x800EA860; // type:func
+func_800ECC44 = 0x800ECC44; // type:func
+func_800ECCD8 = 0x800ECCD8; // type:func
+func_800ED4D0 = 0x800ED4D0; // type:func
+func_800ED764 = 0x800ED764; // type:func
+func_800F10C8 = 0x800F10C8; // type:func
+func_800F1204 = 0x800F1204; // type:func
+func_800F66FC = 0x800F66FC; // type:func
+func_800F67D0 = 0x800F67D0; // type:func
+func_800F6880 = 0x800F6880; // type:func
+func_800F6948 = 0x800F6948; // type:func
+func_800F6A1C = 0x800F6A1C; // type:func
+func_800F6AD0 = 0x800F6AD0; // type:func
+func_800F6B94 = 0x800F6B94; // type:func
+func_800F6C70 = 0x800F6C70; // type:func
+func_800F6D4C = 0x800F6D4C; // type:func
+func_800F6E48 = 0x800F6E48; // type:func
+func_800F6E78 = 0x800F6E78; // type:func

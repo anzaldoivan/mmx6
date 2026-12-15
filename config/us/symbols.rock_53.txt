@@ -4,3 +4,11 @@
 D_800FA000 = 0x800FA000; // type:s32
 // basis: first code word after header (+0x4)
 func_800FA004 = 0x800FA004; // type:func size:0xD4
+// symport identity (3.5b T3): address-spelled names the C units use, each at the US address it spells, so a version's port gives C and splat one name. Written by tools/mmx6/symport.py identity.
+func_800FA0D8 = 0x800FA0D8; // type:func
+func_800FA1AC = 0x800FA1AC; // type:func
+func_800FA214 = 0x800FA214; // type:func
+func_800FA274 = 0x800FA274; // type:func
+func_800FA2D4 = 0x800FA2D4; // type:func
+func_800FA318 = 0x800FA318; // type:func
+func_800FA394 = 0x800FA394; // type:func

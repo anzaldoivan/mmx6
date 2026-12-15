@@ -385,7 +385,8 @@ def cmd_build(a):
               if p.base is not None]
     rcen = ia.census()
     if rcen is None:
-        sys.exit(f"protodiff: {ia.FUNCTIONS} missing (imgadapter.py functions)")
+        sys.exit(f"protodiff: {ia.FUNCTIONS} missing (rebuild: python3 tools/mmx6/imgadapter.py functions "
+                 f"--functions build/us/corpus/functions.jsonl)")
     srows = kit.read_tsv(ROOT / ia.STRINGS)
     libs = lib_names()
     ids = a.id or sorted(p.name[len("oracle."):-len(".functions.tsv")]

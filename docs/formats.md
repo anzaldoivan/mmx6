@@ -10,6 +10,12 @@ compression document for `ROCK_X6.BIN` exists, and tool licences).
 ## Medium
 - The medium is one BIN/CUE image, one MODE2/2352 data track. The bin sha1 is `d4f7e083…` (Redump match).
   It is pinned in `config/medium.sha1`. `tools/mmx6/extract.py` refuses any other medium (G28).
+- EU (SLES-03778): one MODE2/2352 track, 599,985,792 bytes, bin sha1 `bb7fcd2e…` (Redump match), pinned in `config/eu/medium.sha1`.
+  Source: libretro-database `metadat/redump/Sony - PlayStation.dat` at c6f7d24c, 2026-11-14 (R3.5b-011).
+  Exe `SLES_037.78`: entry 0x80054B24, load 0x80010000.
+- JP (SLPM-86959): one MODE2/2352 track, 600,305,664 bytes, bin sha1 `45d93e75…` (Redump match, same DAT).
+  It is pinned in `config/jp/medium.sha1`. The PlayStation the Best reissue SLPM-87183 is the same image.
+  Exe `SLPM_869.59`: entry 0x800560DC, load 0x80010000.
 - 9 files: `SYSTEM.CNF` (boots `SLUS_013.95`), `SLUS_013.95`, `ROCK_X6.BIN`, `ROCK_X6.DAT`, `ZNULL.DAT`,
   `STR/CAPLOGO.STR`, `STR/X6OP.STR`, `XA/BGM.XA`, `XA/DEMO.XA`. There are 254,921 sectors across them.
 - The exe has entry 0x80054AD8, load 0x80010000, text size 0x7F000.

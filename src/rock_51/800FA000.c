@@ -7,7 +7,7 @@ INCLUDE_ASM("rock_51/nonmatchings/FA000", D_800FA000);
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 void func_800E9F7C(void);
 extern s8 D_8008EAB0;
 extern struct X4_BackgroundObj background_objects[3];
@@ -77,7 +77,13 @@ void func_800FA0F4(void* arg0) {
 }
 
 // clang-format off
-INCLUDE_ASM("rock_51/nonmatchings/FA000", func_800FA2A0);
+#define func_800FA004 func_800FA2A0
+#define D_800FA470 D_800FA9D8
+#define STATE 0xB
+#include "../shared/rock_49/func_800FA004.c"
+#undef func_800FA004
+#undef D_800FA470
+#undef STATE
 // clang-format on
 
 #include "common.h"

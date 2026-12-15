@@ -2,7 +2,7 @@
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK set_animation(void*, M2C_UNK); /* extern */
+s32 set_animation(); /* extern */
 extern struct X4_MainObj* D_800F7DEC;
 
 void func_800F5B90(struct X4_MainObj* arg0) {

@@ -9,9 +9,9 @@
 
 #define CA54_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-void clear_object_slot(void* arg0);
+s32 ZeroObjectState();
 
-M2C_UNK func_8002CA54(void* arg0) {
+s32 func_8002CA54(void* arg0) {
     u8* p;
     u8* q;
     u8 v;
@@ -25,7 +25,7 @@ M2C_UNK func_8002CA54(void* arg0) {
             q[3] = v & 0xF;
         }
     }
-    clear_object_slot(arg0);
+    ZeroObjectState(arg0);
 }
 
 #undef CA54_FIELD
@@ -65,7 +65,7 @@ s32 func_8002CAB4(struct X4_BaseObj* arg0) {
 
 extern struct X4_BackgroundObj background_objects[3];
 
-s32 func_8002CB50(struct X4_BaseObj* arg0) {
+void func_8002CB50(struct X4_BaseObj* arg0) {
     s16 dx;
     s16 dy;
     s8 idx;

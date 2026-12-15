@@ -1,10 +1,10 @@
-/* Adapted from sozud/mmx4 @4e16dfc src/main/visuals/visual_00_wall_slide_dust.c:wall_slide_dust_init, AGPL-3.0; proven shared with X6 by exact signature 4a86628af3e4 (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/visuals/visual_00_wall_slide_dust.c:wall_slide_dust_init, AGPL-3.0; proven shared with X6 by exact signature 4a86628af3e4 (see THIRD_PARTY.md). */
 #include "common.h"
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
 void func_8002CCB0(struct X4_BaseObj* arg0, s32 arg1, s32 arg2);
-M2C_UNK set_animation(void* arg0, M2C_UNK arg1);
+s32 set_animation();
 
 void func_800494DC(struct X4_VisualObj* arg0, struct X4_PlayerObj* arg1) {
     arg0->on_screen = 1;

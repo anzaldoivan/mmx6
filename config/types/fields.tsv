@@ -55,11 +55,11 @@ AnimatedObj	0x40	2	u	unk40	none	-	proven-at-gate	-
 AnimatedObj	0x42	2	u	unk42	none	-	proven-at-gate	-
 AnimatedObj	0x44	4	-	animation_step	x4	x4.h@807a01b; docs/x4-compare.md agree	proven-at-gate	-
 AnimatedObj	0x48	1	u	previous_animation_index	x4	x4.h@807a01b; docs/x4-compare.md agree	lead	-
-MainObj	0x00	1	s	active	x4	x4.h@807a01b; docs/x4-compare.md agree	proven-at-gate	held: 0x41 when live (flags) (oracle 2.5 T5.c1, .run/redux/logs/fields-20261101-174647.log, C0316); second-width readers: 1u by func_800E9CF8 (+2); 1s by drop_item
+MainObj	0x00	1	s	active	x4	x4.h@807a01b; docs/x4-compare.md agree	proven-at-gate	held: 0x41 when live (flags) (oracle 2.5 T5.c1, fields.lua run 2026-11-01 per docs/ops/oracles.md, C0316); second-width readers: 1u by func_800E9CF8 (+2); 1s by drop_item
 MainObj	0x01	1	s	id	x4	x4.h@807a01b; docs/x4-compare.md agree	proven-at-gate	-
 MainObj	0x02	1	s	unk2	none	-	proven-at-gate	second-width readers: 1u by func_800EC17C (+1); 1s by clamp_player_to_ceiling
 MainObj	0x03	1	s	on_screen	x4	x4.h@807a01b; docs/x4-compare.md agree	proven-at-gate	second-width readers: 1u by func_800EB554 (+3); 1s by update_move_off_screen
-MainObj	0x04	1	s	state	x4	x4.h@807a01b; docs/x4-compare.md agree	proven-at-gate	held: state 0..4 (oracle 2.5 T5.c1, .run/redux/logs/fields-20261101-174647.log, C0316); second-width readers: 1u by func_800F5B90 (+1); 1s by clamp_player_to_ceiling
+MainObj	0x04	1	s	state	x4	x4.h@807a01b; docs/x4-compare.md agree	proven-at-gate	held: state 0..4 (oracle 2.5 T5.c1, fields.lua run 2026-11-01 per docs/ops/oracles.md, C0316); second-width readers: 1u by func_800F5B90 (+1); 1s by clamp_player_to_ceiling
 MainObj	0x05	1	s	action	code	code:src/rock_22/800E9BD8.c:168 via=D_800FB714	proven-at-gate	-
 MainObj	0x06	1	s	action_phase	code	code:src/rock_02/800E9B90.c:148 via=action_phase	proven-at-gate	-
 MainObj	0x07	1	s	unk7	none	-	proven-at-gate	-
@@ -70,7 +70,7 @@ MainObj	0x14	1	s	bg_offset	x4	x4.h@807a01b; docs/x4-compare.md agree	proven-at-g
 MainObj	0x15	1	u	unk15	none	-	proven-at-gate	-
 MainObj	0x16	1	u	unk16	none	-	proven-at-gate	-
 MainObj	0x17	1	u	unk17	none	-	proven-at-gate	-
-MainObj	0x18	4	-	unk18	none	-	proven-at-gate	held: lagged copy of x_pos (oracle 2.5 T5.c1, .run/redux/logs/fields-20261101-174647.log, C0316)
+MainObj	0x18	4	-	unk18	none	-	proven-at-gate	held: lagged copy of x_pos (oracle 2.5 T5.c1, fields.lua run 2026-11-01 per docs/ops/oracles.md, C0316)
 MainObj	0x1C	4	-	unk1C	none	-	proven-at-gate	-
 MainObj	0x20	4	s	x_speed	x4	x4.h@807a01b; docs/x4-compare.md agree	proven-at-gate	-
 MainObj	0x24	4	s	y_speed	x4	x4.h@807a01b; docs/x4-compare.md agree	proven-at-gate	-
@@ -91,11 +91,11 @@ MainObj	0x4C	4	-	pad4C	none	-	lead	-
 MainObj	0x50	4	-	attack_box	x4	x4.h@807a01b; docs/x4-compare.md agree	proven-at-gate	-
 MainObj	0x54	4	-	hurt_box	x4	x4.h@807a01b; docs/x4-compare.md agree	proven-at-gate	-
 MainObj	0x58	4	-	collision_data	x4	x4.h@807a01b; docs/x4-compare.md agree	proven-at-gate	-
-MainObj	0x5C	1	s	hp	x4	x4.h@807a01b; docs/x4-compare.md agree	proven-at-gate	held: hp 12 at spawn, -1 per hit (oracle 2.5 T5.c1, .run/redux/logs/fields-20261101-174647.log, C0316)
+MainObj	0x5C	1	s	hp	x4	x4.h@807a01b; docs/x4-compare.md agree	proven-at-gate	held: hp 12 at spawn, -1 per hit (oracle 2.5 T5.c1, fields.lua run 2026-11-01 per docs/ops/oracles.md, C0316)
 MainObj	0x5D	1	s	unk5D	none	-	lead	-
 MainObj	0x5E	1	s	unk5E	none	-	lead	-
 MainObj	0x5F	1	s	drain_hold_timer	x4	x4.h@807a01b; docs/x4-compare.md agree	lead	-
-MainObj	0x60	1	s	contact_damage	x4	x4.h@807a01b; docs/x4-compare.md agree	proven-at-gate	held: contact damage 4/3 fixed per id (oracle 2.5 T5.c1, .run/redux/logs/fields-20261101-174647.log, C0316)
+MainObj	0x60	1	s	contact_damage	x4	x4.h@807a01b; docs/x4-compare.md agree	proven-at-gate	held: contact damage 4/3 fixed per id (oracle 2.5 T5.c1, fields.lua run 2026-11-01 per docs/ops/oracles.md, C0316)
 MainObj	0x61	1	s	invincibility_timer	x4	x4.h@807a01b; docs/x4-compare.md agree	proven-at-gate	-
 MainObj	0x62	1	s	unk62	none	-	proven-at-gate	-
 MainObj	0x63	1	s	unk63	none	-	proven-at-gate	-
@@ -118,9 +118,9 @@ MainObj	0x78	1	s	unk78	none	-	lead	-
 MainObj	0x79	1	s	unk79	none	-	lead	-
 MainObj	0x7A	1	s	unk7A	none	-	lead	-
 MainObj	0x7B	1	u	unk7B	none	-	lead	-
-MainObj	0x7C	2	s	unk7C	none	-	proven-at-gate	held: timer 120 counting down 1 per frame (804 decrements; X5 Obj.timer s16 +0x7C, docs/leads/x5.tsv) (oracle 2.5 T5.c1, .run/redux/logs/fields-20261101-174647.log, C0316); second-width readers: 2u by func_800F5FD4; 2s by func_80041C9C
+MainObj	0x7C	2	s	unk7C	none	-	proven-at-gate	held: timer 120 counting down 1 per frame (804 decrements; X5 Obj.timer s16 +0x7C, docs/leads/x5.tsv) (oracle 2.5 T5.c1, fields.lua run 2026-11-01 per docs/ops/oracles.md, C0316); second-width readers: 2u by func_800F5FD4; 2s by func_80041C9C
 MainObj	0x7E	2	s	unk7E	none	-	proven-at-gate	-
-MainObj	0x80	28	-	ext	x4	x4.h@807a01b; docs/x4-compare.md agree	proven-at-gate	held: +0x84 0 (ext) (oracle 2.5 T5.c1, .run/redux/logs/fields-20261101-174647.log, C0316); sub-offset readers: 2s by func_800EF85C, 4- by func_800F78AC; 28- by drop_item
+MainObj	0x80	28	-	ext	x4	x4.h@807a01b; docs/x4-compare.md agree	proven-at-gate	held: +0x84 0 (ext) (oracle 2.5 T5.c1, fields.lua run 2026-11-01 per docs/ops/oracles.md, C0316); sub-offset readers: 2s by func_800EF85C, 4- by func_800F78AC; 28- by drop_item
 PlayerObj	0x00	1	s	active	x4	x4.h@807a01b; docs/x4-compare.md agree	proven-at-gate	-
 PlayerObj	0x01	1	s	id	x4	x4.h@807a01b; docs/x4-compare.md agree	proven-at-gate	-
 PlayerObj	0x02	1	s	character	code	code:src/main/player/armor.c:17 via=character; code:src/main/weapon/giga_attack.c:20 via=character; code:src/main/weapon/weapon_switch.c:16 via=character	proven-at-gate	Tweaks IngameTable current character, X or Zero (docs/leads/tweaks-index.tsv:104); load_armor_and_parts loads equipped_parts from a per-value s32 slot of the save (g_playthrough_state +0x74 + it * 4); 0 alone may giga-attack (check_giga_attack) and cycles weapons (update_weapon_switch), nonzero takes switch_weapon; was held: current character, X or Zero (Tweaks IngameTable, docs/leads/tweaks-index.tsv:104)

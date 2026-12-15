@@ -4,7 +4,8 @@
 
 Refuses a bin whose sha1 is not the --medium hash (G28) and an --out outside extracted/; recreates --out; writes
 every ISO file to <out>/iso/<ISO path> and every ROCK_X6.BIN member to <out>/rock/<NN>.bin; checks
-the SLUS header; prints denominators and the manifest sha1.
+the main exe's header against EXE_HEADER (pc0, t_addr per VERSION; an unknown VERSION is refused); prints
+denominators and the manifest sha1.
 rc 0 only when every cross-check passes.
 """
 
@@ -22,11 +23,15 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 
 from mmx6 import iso9660, manifest, rock  # noqa: E402
-from mmx6.paths import MAIN_EXE  # noqa: E402  (the disc file name of the main program, 3.3 T38)
+from mmx6.paths import MAIN_EXE, VERSION  # noqa: E402  (the disc file name of the main program, 3.3 T38)
 
 EXE = MAIN_EXE
-EXE_PC0 = 0x80054AD8
-EXE_TADDR = 0x80010000
+# The main exe's PS-X EXE header (pc0, t_addr) per version; eu/jp read once from their headers (3.5b T1.c1).
+EXE_HEADER = {
+    "us": (0x80054AD8, 0x80010000),
+    "eu": (0x80054B24, 0x80010000),
+    "jp": (0x800560DC, 0x80010000),
+}
 ROCK = "ROCK_X6.BIN"
 
 
@@ -66,6 +71,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--manifest", required=True, type=Path)
     ap.add_argument("--medium", type=Path, default=ROOT / "config" / "medium.sha1")
     a = ap.parse_args(argv)
+    if VERSION not in EXE_HEADER:
+        return fail(f"VERSION {VERSION!r} has no EXE_HEADER row: unknown version refused")
+    exe_pc0, exe_taddr = EXE_HEADER[VERSION]
 
     out = a.out.resolve()
     if not out.is_relative_to(ROOT / "extracted") or out == ROOT / "extracted":
@@ -98,7 +106,7 @@ def main(argv: list[str] | None = None) -> int:
             if e.path == EXE:
                 magic = data[:8]
                 pc0, taddr = struct.unpack_from("<I", data, 0x10)[0], struct.unpack_from("<I", data, 0x18)[0]
-                if magic != b"PS-X EXE" or pc0 != EXE_PC0 or taddr != EXE_TADDR:
+                if magic != b"PS-X EXE" or pc0 != exe_pc0 or taddr != exe_taddr:
                     return fail(f"{EXE} header: magic {magic!r} pc0 {pc0:#x} t_addr {taddr:#x}")
                 print(f"{EXE}: PS-X EXE pc0 {pc0:#x} t_addr {taddr:#x} OK")
             if e.path == ROCK:

@@ -3,7 +3,7 @@
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
 
-s32 play_sound(s32 a0, s32 a1, void* arg2);
+s32 play_sound();
 s32 random_byte();
 s32 func_8002DCF4(void*, void*);
 void func_8004ED4C(u8* arg0, u8 arg1, u8 a2);

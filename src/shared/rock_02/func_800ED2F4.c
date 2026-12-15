@@ -1,7 +1,7 @@
-/* Adapted from sozud/mmx4 @4e16dfc src/main/mains/main_48_sentry_drone.c:sentry_drone_dash_start, AGPL-3.0; proven shared with X6 by exact signature 327f58c0753a (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/mains/main_48_sentry_drone.c:sentry_drone_dash_start, AGPL-3.0; proven shared with X6 by exact signature 327f58c0753a (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
-s32 set_animation(void*, s32);
+s32 set_animation();
 
 void func_800ED2F4(struct X4_MainObj* self) {
     s32 velocity;

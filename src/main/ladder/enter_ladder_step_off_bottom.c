@@ -7,7 +7,7 @@
 
 // 0x8003B774 player_enter_ladder_step_off_bottom: starts stepping off the ladder bottom: animation 0x1E, action 14 phase 3.
 // basis: x4 625cccce011c
-// callers: try_leave_ladder
+// callers: player_check_ladder_end
 void player_enter_ladder_step_off_bottom(void* arg0) {
     struct X4_PlayerObj* self = arg0;
 

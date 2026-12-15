@@ -12,7 +12,7 @@ extern s32 D_8006D9D4;
 #define SCRATCH38 (*(M2C_UNK**)0x1F800038)
 
 void func_800146F4(void);
-void func_8001494C(void);
+void wait_rock_bin_read(void);
 M2C_UNK func_80014F70(M2C_UNK, M2C_UNK, M2C_UNK);
 void wait_for_file_load(s32, s32);
 void read_rock_bin_member(s32, s32);
@@ -54,7 +54,7 @@ M2C_UNK load_player_files(void) {
             read_rock_bin_member(1, 0x801EA000);
         }
     }
-    func_8001494C();
+    wait_rock_bin_read();
 }
 #undef ENG
 #undef SCRATCH38

@@ -4,11 +4,11 @@
 #include "psyq/libapi.h"
 #include "mmx6/task.h"
 
-// 0x800133F4 end_task_slot: closes the thread of task slot arg0 and clears its state.
+// 0x800133F4 close_game_thread: closes the thread of task slot arg0 and clears its state.
 // basis: code code:src/main/task/task_slot.c:18 via=CloseTh
 // callers: none known
 // unnamed callers: func_80012EB4, func_8001D0E4
-M2C_UNK end_task_slot(M2C_UNK arg0) {
+M2C_UNK close_game_thread(M2C_UNK arg0) {
     struct TaskSlot* p;
 
     p = &g_task_slots[arg0];

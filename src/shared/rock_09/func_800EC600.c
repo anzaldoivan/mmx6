@@ -13,7 +13,7 @@ void func_800E9A60(struct X4_VisualObj* arg0, struct X4_PlayerObj* arg1);
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 
 extern u8 D_800F4BF0[];
 

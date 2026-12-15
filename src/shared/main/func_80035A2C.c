@@ -3,17 +3,17 @@
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*); /* extern */
-M2C_UNK apply_player_motion(void*);          /* extern */
-s32 try_enter_ladder();                      /* extern */
-void func_8003AD18(void*);                   /* extern */
-s32 try_start_attack(void*);                 /* extern */
-M2C_UNK func_8003F508(void*, M2C_UNK);       /* extern */
-s32 func_801EA560(void*);                    /* extern */
-s32 func_801EBE04(void*);                    /* extern */
-s32 func_801EBE54(void*);                    /* extern */
-s32 func_801EBEDC(void*);                    /* extern */
-s32 func_801EC86C(void*);                    /* extern */
+s32 play_sound();                      /* extern */
+M2C_UNK apply_player_motion(void*);    /* extern */
+s32 try_enter_ladder();                /* extern */
+void func_8003AD18(void*);             /* extern */
+s32 try_start_attack(void*);           /* extern */
+M2C_UNK func_8003F508(void*, M2C_UNK); /* extern */
+s32 func_801EA560(void*);              /* extern */
+s32 func_801EBE04(void*);              /* extern */
+s32 func_801EBE54(void*);              /* extern */
+s32 func_801EBEDC(void*);              /* extern */
+s32 func_801EC86C(void*);              /* extern */
 
 s32 player_check_dash_jump_walk(struct X4_PlayerObj* self);
 void func_80035A2C(void* arg0) {

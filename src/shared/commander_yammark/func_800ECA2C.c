@@ -2,7 +2,7 @@
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK animate_object();
+void animate_object();
 #include "mmx6/projectile.h"
 extern struct X4_PlayerObj g_Player;
 

@@ -12,7 +12,7 @@ extern struct X4_BackgroundObj background_objects[3];
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-s32 func_8002F288();
+void func_8002F288();
 void func_800EBF68(void* arg0);
 extern void (*D_800FAD04[])(void*);
 

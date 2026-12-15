@@ -5,7 +5,7 @@
 
 #include "mmx6/x4.h"
 
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 M2C_UNK player_set_animation(void*, M2C_UNK);
 M2C_UNK set_stand_animation_by_hp(void*);
 M2C_UNK func_801EBF28();

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "mmx6/version_values.h"
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
@@ -78,5 +79,5 @@ void func_8001E1BC(u8* arg0) {
         arg0[0] = a;
         D_8008EC0C = b;
     }
-    D_8009741A = 0x3C;
+    D_8009741A = FRAMES_PER_SECOND;
 }

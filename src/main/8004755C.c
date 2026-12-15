@@ -1,9 +1,10 @@
 #include "common.h"
+#include "mmx6/version_values.h"
 #include "mmx6/globals.h"
 #define M2C_UNK s32
 
 void start_pad_vibration(s32);
-s32 play_sound(s32 a0, s32 a1, void* arg2);
+s32 play_sound();
 M2C_UNK func_80029478(M2C_UNK, M2C_UNK, M2C_UNK);
 
 #define UNK20(p) (*(s32*)((u8*)(p) + 0x20))
@@ -127,7 +128,7 @@ void func_800476E0(u8* self) {
 #include "common.h"
 #include "mmx6/globals.h"
 
-s32 play_sound(s32 a0, s32 a1, void* arg2);
+s32 play_sound();
 
 // 0x80047760 func_80047760: state 5 of the D_800762C8 object: waits a countdown, plays a sound, then sets state 3.
 // basis: none
@@ -294,8 +295,8 @@ void func_80047AF4(struct ObjectHeader* arg0) {
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK set_animation(void*, M2C_UNK);
-s32 func_8002CB50();
+s32 set_animation();
+void func_8002CB50();
 s32 random_byte();
 extern s32 D_80077AE0[];
 extern s32 D_80077B00[];
@@ -384,7 +385,7 @@ void func_80047C98(u8 count, u8* src, void* parent, s32 kind, s32 arg4) {
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 void func_8002CCB0(struct X4_BaseObj* arg0, s32 arg1, s32 arg2);
 void move_object();
 void set_velocity_from_angle(void*, s32);
@@ -466,7 +467,7 @@ void func_80047F78(struct ObjectHeader* arg0) {
 #include "mmx6/globals.h"
 #define M2C_UNK s32
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 #define set_animation ((void (*)(void*, s32))set_animation)
 extern s32 D_80077B34[];
 extern u8 D_80077B5C[];
@@ -554,10 +555,10 @@ void func_80048030(u8* arg0) {
 
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_80048248(void) {
-    clear_object_slot();
+    ZeroObjectState();
 }
 
 #include "common.h"
@@ -565,7 +566,7 @@ void func_80048248(void) {
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-s32 play_sound(s32 a0, s32 a1, void* arg2);
+s32 play_sound();
 void func_80048584(void*, s32);
 extern u8 D_80077B44[];
 
@@ -691,7 +692,7 @@ void func_80048498(void* arg0) {
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-s32 func_8002CB50(); /* extern */
+void func_8002CB50(); /* extern */
 #include "mmx6/state.h"
 
 void func_80048524(struct ObjectHeader* arg0) {
@@ -706,7 +707,7 @@ void func_80048524(struct ObjectHeader* arg0) {
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-s32 func_8002CB50(); /* extern */
+void func_8002CB50(); /* extern */
 
 void func_80048560(struct ObjectHeader* arg0) {
     arg0->on_screen = 1;
@@ -758,7 +759,7 @@ void func_800485BC(u8* arg0) {
 #include "common.h"
 #define M2C_UNK s32
 
-s32 func_8002CB50(); /* extern */
+void func_8002CB50(); /* extern */
 
 #define F8(p, o) (*(s8*)((u8*)(p) + (o)))
 #define F16(p, o) (*(s16*)((u8*)(p) + (o)))
@@ -783,7 +784,7 @@ void func_800489C0(void* arg0) {
     F8(arg0, 0x16) = 0;
     F8(arg0, 4) = F8(arg0, 4) + 1;
     F8(arg0, 0x47) = F8(arg0, 2);
-    func_8002CB50(arg0);
+    ((s32(*)())func_8002CB50)(arg0);
 }
 
 #include "common.h"
@@ -800,24 +801,28 @@ void func_80048A50(void* arg0) {
         }
         M2C_FIELD(arg0, s16*, 0x42) = var_v0;
     }
+#if VERSION < VER_US
+    ((s32(*)())func_8002CB50)(arg0);
+#else
     M2C_FIELD(arg0, s8*, 3) = 1;
+#endif
 }
 
 #include "common.h"
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-s32 func_8002CB50();
+void func_8002CB50();
 extern u16 D_800C4570;
 extern M2C_UNK D_800CD3F8;
 
 void func_80048A8C(void* arg0, s32 arg1, void* arg2) {
     if (M2C_FIELD(arg0, u8*, 0x55) == 0) {
-        if (M2C_FIELD(arg0, s8*, 2) == -1 || (D_800C4570 & 0x10) ||
+        if (M2C_FIELD(arg0, s8*, 2) == -1 || (D_800C4570 & BUTTON_CANCEL) ||
             ((D_800C4570 & 0x800) && M2C_FIELD(&D_800CD3F8, s8*, 0) == 0xA)) {
             M2C_FIELD(arg0, s8*, 2) = -1;
         }
-        if (M2C_FIELD(arg0, s8*, 2) == -1 || (D_800C4570 & 0x10) ||
+        if (M2C_FIELD(arg0, s8*, 2) == -1 || (D_800C4570 & BUTTON_CANCEL) ||
             ((D_800C4570 & 0x800) && M2C_FIELD(&D_800CD3F8, s8*, 0) == 8)) {
             M2C_FIELD(arg0, s8*, 2) = -1;
         }
@@ -849,7 +854,7 @@ void func_80048A8C(void* arg0, s32 arg1, void* arg2) {
 #define S32F(p, o) (*(s32*)((u8*)(p) + (o)))
 #define SCRATCH_3C (*(s32**)0x1F80003C)
 
-s32 func_8002CB50(); /* extern */
+void func_8002CB50(); /* extern */
 
 void func_80048BD8(void* arg0) {
     s32* t;
@@ -934,17 +939,17 @@ void func_80048C68(u8* arg0) {
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK clear_object_slot(); /* extern */
-s32 func_8002CB50();         /* extern */
+s32 ZeroObjectState(); /* extern */
+void func_8002CB50();  /* extern */
 
 void func_80048E14(void* arg0) {
     ((s32(*)())func_8002CB50)();
     if (M2C_FIELD(arg0, s8*, 0x54) != D_800CCED1) {
-        clear_object_slot(arg0);
+        ZeroObjectState(arg0);
         return;
     }
     if (M2C_FIELD(arg0, s8*, 0x55) != D_80097420.transition.selection) {
-        clear_object_slot(arg0);
+        ZeroObjectState(arg0);
     }
 }
 
@@ -1007,7 +1012,7 @@ void func_80048EC8(u8* arg0) {
 #include "common.h"
 #define M2C_UNK s32
 
-s32 func_8002CB50();
+void func_8002CB50();
 extern void (*D_80077BDC[])();
 
 void func_80048FD4(s8* arg0) {
@@ -1021,10 +1026,10 @@ void func_80048FD4(s8* arg0) {
 
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_80049030(void) {
-    clear_object_slot();
+    ZeroObjectState();
 }
 
 #include "common.h"
@@ -1073,10 +1078,10 @@ void func_800490DC(void* arg0) {
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
 
-M2C_UNK set_animation(void*, M2C_UNK);
-M2C_UNK animate_object();
-M2C_UNK clear_object_slot();
-s32 func_8002CB50();
+s32 set_animation();
+void animate_object();
+s32 ZeroObjectState();
+void func_8002CB50();
 void func_80049748(struct X4_BaseObj* arg0, struct X4_BaseObj* arg1);
 extern struct X4_PlayerObj g_Player;
 
@@ -1088,7 +1093,7 @@ void func_80049100(struct X4_VisualObj* arg0) {
     s32 off;
 
     if (g_Player.action == 0x14) {
-        ((void (*)())clear_object_slot)();
+        ((void (*)())ZeroObjectState)();
         return;
     }
     if (arg0->state == 0) {
@@ -1121,7 +1126,7 @@ void func_80049100(struct X4_VisualObj* arg0) {
             var_v1 = 1;
         }
         if (var_v1 != 0) {
-            ((void (*)())clear_object_slot)(arg0);
+            ((void (*)())ZeroObjectState)(arg0);
             return;
         }
     }

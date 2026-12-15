@@ -1,6 +1,7 @@
 // prog rock_20 | system memcard | range 0x800EE4C0-0x800EE6F0
 // Shared file: included by src/rock_20/E9860.c, between func_800EE19C and build_mission_report_list.
 #include "common.h"
+#include "mmx6/version_values.h"
 #include "psyq/libapi.h"
 #include "psyq/libetc.h"
 
@@ -25,8 +26,15 @@ s32 memcard_write_save_file(u8* arg0, s32 arg1, u32 arg2) {
     __builtin_memcpy(name, D_800E9860 + 0x1C, 18);
     memset(name + 18, 0, 2);
     arg0[3] = (arg2 >> 13) + ((arg2 % 0x2000) != 0);
-    __builtin_memcpy(arg0 + 4, rock_20_RODATA_START + 0x30, 19);
+#if VERSION < VER_US
     name[2] += arg1;
+    __builtin_memcpy(arg0 + 4, rock_20_RODATA_START + 0x30,
+                     ROCK_20_800EE4C0_TITLE_SIZE);
+#else
+    __builtin_memcpy(arg0 + 4, rock_20_RODATA_START + 0x30,
+                     ROCK_20_800EE4C0_TITLE_SIZE);
+    name[2] += arg1;
+#endif
     close(open(name, (arg0[3] << 16) | 0x200));
     tries = 0;
     do {

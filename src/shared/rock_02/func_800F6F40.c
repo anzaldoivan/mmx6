@@ -6,8 +6,8 @@
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK animate_object();
-M2C_UNK func_800F82C0();
+void animate_object();
+void func_800F82C0();
 extern struct X4_BackgroundObj background_objects[3];
 
 void func_800F6F40(void* arg0) {

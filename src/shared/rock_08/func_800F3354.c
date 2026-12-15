@@ -3,7 +3,7 @@
 
 #define OUB(p, o) (*(u8*)((u8*)(p) + (o)))
 
-M2C_UNK animate_object();
+void animate_object();
 void move_object();
 M2C_UNK func_8002EE10(void*);
 s32 func_80030ECC();

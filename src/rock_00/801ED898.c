@@ -7,9 +7,9 @@ extern struct X4_PlayerObj g_Player;
 #define g_Player (*(struct X4_PlayerObj*)&g_Player)
 #include "mmx6/state.h"
 extern s32 D_801F3838;
-M2C_UNK set_animation(void*, M2C_UNK);
-void animate_object(struct X4_AnimatedObj*);
-M2C_UNK clear_object_slot();
+s32 set_animation();
+void animate_object();
+s32 ZeroObjectState();
 #define set_animation ((void (*)(void*, s32))set_animation)
 #define SCRATCH_14 (*(u8**)0x1F800014)
 #define SCRATCH_1C (*(u8**)0x1F80001C)
@@ -35,7 +35,7 @@ void func_801ED898(struct X4_WeaponObj* arg0) {
         kill = 1;
     }
     if (kill != 0) {
-        clear_object_slot(arg0);
+        ZeroObjectState(arg0);
         return;
     }
     if (arg0->state == 0) {
@@ -67,7 +67,7 @@ void func_801ED898(struct X4_WeaponObj* arg0) {
     } else {
         animate_object((struct X4_AnimatedObj*)arg0);
         if (M2C_FIELD(arg0, s8*, 0x46) == 0) {
-            clear_object_slot(arg0);
+            ZeroObjectState(arg0);
             return;
         }
     }
@@ -93,9 +93,9 @@ void func_801ED898(struct X4_WeaponObj* arg0) {
 extern struct X4_PlayerObj g_Player;
 #define g_Player (*(struct X4_PlayerObj*)&g_Player)
 extern s32 D_801F3848;
-M2C_UNK set_animation(void*, M2C_UNK);
-void animate_object(struct X4_AnimatedObj*);
-M2C_UNK clear_object_slot();
+s32 set_animation();
+void animate_object();
+s32 ZeroObjectState();
 #define set_animation ((void (*)(void*, s32))set_animation)
 #define SCRATCH_14 (*(u8**)0x1F800014)
 #define SCRATCH_1C (*(u8**)0x1F80001C)
@@ -110,7 +110,7 @@ void func_801EDA64(struct X4_WeaponObj* arg0) {
 
     player = &g_Player;
     if (player->action != 0x25) {
-        clear_object_slot(arg0);
+        ZeroObjectState(arg0);
         return;
     }
     if (arg0->state == 0) {
@@ -143,7 +143,7 @@ void func_801EDA64(struct X4_WeaponObj* arg0) {
     } else {
         animate_object((struct X4_AnimatedObj*)arg0);
         if (M2C_FIELD(arg0, s8*, 0x46) == 0) {
-            clear_object_slot(arg0);
+            ZeroObjectState(arg0);
             return;
         }
     }

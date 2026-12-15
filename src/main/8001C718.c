@@ -1,4 +1,5 @@
 #include "common.h"
+#include "mmx6/version_values.h"
 #include "psyq/libcard.h"
 #define M2C_UNK s32
 
@@ -44,7 +45,7 @@ s32 func_8001C718(s32 arg0) {
     return ret;
 }
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/memcard.c:func_8001CEDC, AGPL-3.0; proven shared with X6 by exact signature a1a1bb6682a3 (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/memcard.c:func_8001CEDC, AGPL-3.0; proven shared with X6 by exact signature a1a1bb6682a3 (see THIRD_PARTY.md). */
 #include "common.h"
 #define M2C_UNK s32
 #include "psyq/libapi.h"
@@ -280,7 +281,7 @@ void func_8001CC1C(void* arg0) {
             obj[0x16] = 0;
             M2C_FIELD(obj, s32*, 0x3C) = t;
         }
-        M2C_FIELD(arg0, s16*, 4) = 0x258;
+        M2C_FIELD(arg0, s16*, 4) = MAIN_8001CC1C_TIMER;
         func_800139A0_2p(8, obj);
         M2C_FIELD(arg0, u8*, 1) += 1;
         D_80071088 = one;
@@ -292,7 +293,7 @@ void func_8001CC1C(void* arg0) {
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
 
-s32 play_sound(s32 a0, s32 a1, void* arg2);
+s32 play_sound();
 
 void func_8001CD5C(struct X4_EngineObj* arg0) {
     switch (D_800E3130[0]) {
@@ -328,7 +329,7 @@ void func_8001CD5C(struct X4_EngineObj* arg0) {
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
 
-s32 play_sound(s32 a0, s32 a1, void* arg2);
+s32 play_sound();
 
 void func_8001CE68(struct X4_EngineObj* arg0) {
     switch (D_800E3130[1]) {
@@ -364,7 +365,7 @@ void func_8001CE68(struct X4_EngineObj* arg0) {
 #include "mmx6/x4.h"
 
 s32 func_800139F4(s32);
-s32 play_sound(s32 a0, s32 a1, void* arg2);
+s32 play_sound();
 void stop_cd_audio(void);
 void func_8001CD5C(struct X4_EngineObj*);
 void func_8001CE68(struct X4_EngineObj*);
@@ -391,7 +392,7 @@ void func_8001CF78(struct X4_EngineObj* arg0) {
         }
         func_8001CD5C(arg0);
         func_8001CE68(arg0);
-        if (g_pad1_buttons[2] & 0x840) {
+        if (g_pad1_buttons[2] & (0x800 | BUTTON_CONFIRM)) {
             play_sound(0, 0x22, 0);
             ((void (*)(s32))func_800139F4)(8);
             stop_cd_audio();
@@ -402,7 +403,7 @@ void func_8001CF78(struct X4_EngineObj* arg0) {
             }
         }
         if (g_pad1_buttons[2] == 0) {
-            if (++arg0->unk4 > 0x4650) {
+            if (++arg0->unk4 > MAIN_8001CF78_IDLE_LIMIT) {
                 stop_cd_audio();
                 ((void (*)(s32))func_800139F4)(8);
                 arg0->unk4 = 0;
@@ -423,9 +424,9 @@ void func_8001CF78(struct X4_EngineObj* arg0) {
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
 void task_yield(s32);
-M2C_UNK end_task_slot(M2C_UNK);
-s32 play_sound(s32 a0, s32 a1, void* arg2);
-void silence_sound(u8, u8);
+M2C_UNK close_game_thread(M2C_UNK);
+s32 play_sound();
+void stop_sound(u8, u8);
 void stop_cd_audio(void);
 void func_80025F84(void);
 void reset_level(void);
@@ -444,7 +445,7 @@ void func_8001D0E4(void) {
     }
     func_80025F84();
     stop_cd_audio();
-    silence_sound(0xFF, 0);
+    stop_sound(0xFF, 0);
     reset_level();
     func_8002C2B8();
     while (1) {
@@ -464,7 +465,7 @@ void func_8001D0E4(void) {
                 M2C_FIELD(&D_800CD3F8, s8*, 0xD) = 1;
                 M2C_FIELD(&D_800CD3F8, u8*, 0xE) =
                     M2C_FIELD(&D_800CD3F8, u8*, 0);
-                end_task_slot(1);
+                close_game_thread(1);
                 g = (s8*)&D_80097420;
                 if (g[4] == 0) {
                     ((M2C_UNK(*)())func_800139F4)(8);
@@ -479,11 +480,11 @@ void func_8001D0E4(void) {
     }
 }
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/game_info.c:func_8001D134, AGPL-3.0; proven shared with X6 by exact signature 6643b2ef34c8 (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/game_info.c:func_8001D134, AGPL-3.0; proven shared with X6 by exact signature 6643b2ef34c8 (see THIRD_PARTY.md). */
 #include "common.h"
 #define M2C_UNK s32
 void reset_level(void);
-void silence_sound(u8, u8);
+void stop_sound(u8, u8);
 void stop_cd_audio();
 void func_80025F84();
 void func_8002C2B8();
@@ -491,7 +492,7 @@ void func_8002C2B8();
 void func_8001D218(void) {
     func_80025F84();
     stop_cd_audio();
-    silence_sound(0xFF, 0);
+    stop_sound(0xFF, 0);
     reset_level();
     func_8002C2B8();
 }
@@ -526,7 +527,7 @@ void func_8001D2A0(void* arg0) {
 
 #include "common.h"
 
-void silence_sound(u8, u8);
+void stop_sound(u8, u8);
 void stop_cd_audio();
 void func_80025F84();
 void reset_level(void);
@@ -537,7 +538,7 @@ void func_8001D2CC(u8* arg0) {
         arg0[0xD] = 1;
         func_80025F84();
         stop_cd_audio();
-        silence_sound(0xFF, 0);
+        stop_sound(0xFF, 0);
         reset_level();
         func_8002C2B8();
         arg0[1] = 0;
@@ -608,7 +609,7 @@ M2C_UNK load_player_files(void);
 M2C_UNK func_80013DE8();
 void pump_file_loads(void);
 void read_dat_file(s32 arg0, s32* arg1, u8* arg2);
-void silence_sound(u8 arg0, u8 arg1);
+void stop_sound(u8 arg0, u8 arg1);
 void stop_cd_audio(void);
 void func_80021400(void);
 void func_80025F84(void);
@@ -623,7 +624,7 @@ void func_8001D460(void* arg0) {
     D_80097420.transition.suspended = 1;
     func_80025F84();
     stop_cd_audio();
-    silence_sound(0xFF, 0);
+    stop_sound(0xFF, 0);
     reset_level();
     func_8002C2B8();
     func_8002C1DC();
@@ -732,7 +733,7 @@ void func_8001D60C(struct X4_EngineObj* arg0) {
 #include "common.h"
 #define M2C_UNK s32
 #include "mmx6/x4.h"
-void silence_sound(u8, u8);
+void stop_sound(u8, u8);
 void stop_cd_audio();
 void func_80025F84(void);
 void func_80025FB0();
@@ -746,7 +747,7 @@ void func_8001D6D8(struct X4_GameInfo* arg0) {
         D_80097420.transition.suspended = 0;
         func_80025F84();
         stop_cd_audio();
-        silence_sound(0xFF, 0);
+        stop_sound(0xFF, 0);
         reset_level();
         func_8002C2B8();
         func_8002C1DC();
@@ -757,7 +758,7 @@ void func_8001D6D8(struct X4_GameInfo* arg0) {
     func_80025FB0();
 }
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/game_info.c:func_8001D57C, AGPL-3.0; proven shared with X6 by exact signature 57aab085cb3c (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/game_info.c:func_8001D57C, AGPL-3.0; proven shared with X6 by exact signature 57aab085cb3c (see THIRD_PARTY.md). */
 #include "common.h"
 #define M2C_UNK s32
 #include "mmx6/x4.h"
@@ -777,7 +778,7 @@ void func_8001D760(struct X4_GameInfo* arg0) {
 void set_resolution(s32 arg0);
 M2C_UNK func_800139A0(s8);
 void func_800144AC(void);
-void silence_sound(u8, u8);
+void stop_sound(u8, u8);
 void func_80017E6C(void);
 void stop_cd_audio(void);
 void func_80025F84(void);
@@ -792,7 +793,7 @@ void func_8001D7AC(void* arg0) {
     M2C_FIELD(arg0, u8*, 0xD) = 1;
     func_80025F84();
     stop_cd_audio();
-    silence_sound(0xFF, 0);
+    stop_sound(0xFF, 0);
     reset_level();
     func_8002C2B8();
     func_800144AC();
@@ -820,7 +821,7 @@ void func_8001D7AC(void* arg0) {
     M2C_FIELD(arg0, u8*, 1) += 1;
 }
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/game_info.c:func_8001D64C, AGPL-3.0; proven shared with X6 by exact signature 370ee8910a36 (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/game_info.c:func_8001D64C, AGPL-3.0; proven shared with X6 by exact signature 370ee8910a36 (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 s32 func_800139F4(s32);
@@ -832,7 +833,7 @@ void func_8001D8A0(struct X4_GameInfo* arg0) {
     }
 }
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/game_info.c:func_8001D698, AGPL-3.0; proven shared with X6 by exact signature 08f62733c4aa (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/game_info.c:func_8001D698, AGPL-3.0; proven shared with X6 by exact signature 08f62733c4aa (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 
@@ -848,7 +849,7 @@ void func_8001D8EC(struct X4_GameInfo* arg0) {
     }
 }
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/game_info.c:func_8001D6DC, AGPL-3.0; proven shared with X6 by exact signature 07619b425e9d (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/game_info.c:func_8001D6DC, AGPL-3.0; proven shared with X6 by exact signature 07619b425e9d (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 /* siblings in the same TU declare it as s32; view it as the upstream state block */
@@ -914,7 +915,7 @@ void func_8001DA20(void* arg0) {
             obj[2] = D_800710E0[i];
         }
         i++;
-    } while (i < 6);
+    } while (i < MAIN_8001DA20_OBJ_COUNT);
     ((void (*)(s8))func_800139A0)(8);
     M2C_FIELD(arg0, s16*, 4) = 0;
     M2C_FIELD(arg0, u8*, 1) += 1;
@@ -982,17 +983,17 @@ void func_8001DBAC(void* arg0) {
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-void silence_sound(u8, u8); /* extern */
-void stop_cd_audio();       /* extern */
-void func_80025F84();       /* extern */
-void reset_level(void);     /* extern */
-void func_8002C2B8();       /* extern */
+void stop_sound(u8, u8); /* extern */
+void stop_cd_audio();    /* extern */
+void func_80025F84();    /* extern */
+void reset_level(void);  /* extern */
+void func_8002C2B8();    /* extern */
 
 void func_8001DC04(void* arg0) {
     if (D_80097420.transition.active == 0) {
         func_80025F84();
         stop_cd_audio();
-        silence_sound(0xFF, 0);
+        stop_sound(0xFF, 0);
         reset_level();
         func_8002C2B8();
         M2C_FIELD(arg0, s16*, 4) = 0;
@@ -1010,7 +1011,7 @@ M2C_UNK func_80014F70(M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
 void pump_file_loads(void);                       /* extern */
 void reset_level(void);                           /* extern */
 
-void silence_sound(u8, u8);
+void stop_sound(u8, u8);
 void func_80017E6C(void);
 void stop_cd_audio(void);
 void func_80025F84();
@@ -1019,7 +1020,7 @@ void func_8001DC6C(void* arg0) {
     M2C_FIELD(arg0, s8*, 0xD) = 1;
     ((M2C_UNK(*)())func_80025F84)();
     ((M2C_UNK(*)())stop_cd_audio)();
-    silence_sound(0xFF, 0);
+    stop_sound(0xFF, 0);
     reset_level();
     ((M2C_UNK(*)())func_8002C2B8)();
     func_80014F70(0xA2, 0, 0);
@@ -1042,7 +1043,7 @@ void func_8001DCF8(u8* arg0) {
 
     t = --*(s16*)(arg0 + 4);
     flag = 0;
-    if (t < 0x12D) {
+    if (t < MAIN_8001DCF8_TIMER_LIMIT) {
         flag = (D_800C4570 & 0x8F0) != 0;
     }
     if (t <= 0) {

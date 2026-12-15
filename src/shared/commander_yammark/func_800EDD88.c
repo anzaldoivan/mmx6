@@ -6,7 +6,7 @@
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK animate_object();
+void animate_object();
 extern struct X4_PlayerObj g_Player;
 
 void func_800EDD88(void* arg0) {

@@ -8,8 +8,8 @@
 #define H(p, o) M2C_FIELD(p, s16*, o)
 #define W(p, o) M2C_FIELD(p, s32*, o)
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 play_sound();
+s32 set_animation();
 void move_object();
 
 void func_800F2C38(void* arg0) {

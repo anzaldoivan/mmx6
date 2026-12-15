@@ -10,7 +10,7 @@ extern struct X4_BackgroundObj background_objects[3];
 #include "mmx6/globals.h"
 #define M2C_UNK s32
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 void* alloc_sprite_slot();
 extern s32 D_8007447C;
 extern s32 D_800FAB7C;

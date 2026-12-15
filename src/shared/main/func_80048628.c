@@ -6,10 +6,10 @@
 extern struct X4_AbcObj D_8008EAF0;
 extern u16 D_800C4570;
 #define D_800C4570 (*(u8*)&D_800C4570)
-M2C_UNK set_animation(void*, M2C_UNK);
-M2C_UNK animate_object();
-M2C_UNK clear_object_slot();
-s32 func_8002CB50();
+s32 set_animation();
+void animate_object();
+s32 ZeroObjectState();
+void func_8002CB50();
 
 #define ABC_UNK12 M2C_FIELD(&D_8008EAF0, s16*, 0x12)
 
@@ -22,7 +22,7 @@ void func_80048628(void* arg0) {
         break;
     case 1:
         if (D_800C4570 != 0) {
-            // !FAKE: shared clear_object_slot tail; retail emits one call
+            // !FAKE: shared ZeroObjectState tail; retail emits one call
             goto call_c9b0;
         }
         if (--M2C_FIELD(arg0, u16*, 0x56) == 0) {
@@ -37,12 +37,12 @@ void func_80048628(void* arg0) {
     case 2:
         if (D_8008EAF0.unkC == 0) {
         call_c9b0:
-            clear_object_slot(arg0);
+            ZeroObjectState(arg0);
             return;
         }
         v = D_8008EAF0.unkD;
         if (v == 0 || v == 4) {
-            animate_object(arg0);
+            ((s32(*)())animate_object)(arg0);
         }
         break;
     case 3:
@@ -52,13 +52,13 @@ void func_80048628(void* arg0) {
                 set_animation(arg0, 1);
                 M2C_FIELD(arg0, s8*, 0x55) = 1;
             } else {
-                animate_object(arg0);
+                ((s32(*)())animate_object)(arg0);
                 if (M2C_FIELD(arg0, s8*, 0x45) != 0) {
                     M2C_FIELD(arg0, s8*, 0x55) = 0;
                 }
             }
         } else if (M2C_FIELD(arg0, s8*, 0x55) != 0) {
-            animate_object(arg0);
+            ((s32(*)())animate_object)(arg0);
             if (M2C_FIELD(arg0, s8*, 0x45) != 0) {
                 M2C_FIELD(arg0, s8*, 0x55) = 0;
                 set_animation(arg0, 0);
@@ -93,8 +93,8 @@ void func_80048628(void* arg0) {
             set_animation(arg0, 1);
             M2C_FIELD(arg0, s8*, 0x55) = 1;
         }
-        animate_object(arg0);
-        func_8002CB50(arg0);
+        ((s32(*)())animate_object)(arg0);
+        ((s32(*)())func_8002CB50)(arg0);
         if (M2C_FIELD(arg0, s8*, 3) != 0) {
             M2C_FIELD(arg0, s8*, 3) = 2;
         }
@@ -104,7 +104,7 @@ void func_80048628(void* arg0) {
             // !FAKE: shared done tail after the switch
             goto done;
         }
-        animate_object(arg0);
+        ((s32(*)())animate_object)(arg0);
         if (--M2C_FIELD(arg0, s8*, 0x56) == 0) {
             M2C_FIELD(arg0, s8*, 5) = 1;
         }
@@ -118,10 +118,10 @@ void func_80048628(void* arg0) {
     default:
         return;
     }
-    func_8002CB50(arg0);
+    ((s32(*)())func_8002CB50)(arg0);
     return;
 done:
     M2C_FIELD(arg0, s8*, 3) = 0;
-    clear_object_slot(arg0);
+    ZeroObjectState(arg0);
 }
 #undef D_800C4570

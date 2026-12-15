@@ -2,8 +2,8 @@
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK animate_object();
-M2C_UNK clear_object_slot();
+void animate_object();
+s32 ZeroObjectState();
 void func_8002CCB0(struct X4_BaseObj* arg0, s32 arg1, s32 arg2);
 void func_80051FE8(void* arg0, void* arg1);
 extern s8 D_80097182;
@@ -14,13 +14,13 @@ void func_800516E0(s8* arg0) {
 
     temp_a1 = *(s8**)(arg0 + 0x50);
     if (*temp_a1 == 0) {
-        clear_object_slot(arg0, temp_a1);
+        ZeroObjectState(arg0, temp_a1);
         return;
     }
     if (arg0[4] == 0) {
         func_80051FE8(arg0, temp_a1);
     } else if (D_80097182 == 1) {
-        clear_object_slot(arg0, temp_a1);
+        ZeroObjectState(arg0, temp_a1);
         return;
     } else {
         ((M2C_UNK(*)())animate_object)(arg0, temp_a1);
@@ -33,9 +33,9 @@ void func_800516E0(s8* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-s32 play_sound(s32 a0, s32 a1, void* arg2);
-M2C_UNK animate_object();
-M2C_UNK clear_object_slot();
+s32 play_sound();
+void animate_object();
+s32 ZeroObjectState();
 void func_8002CCB0(struct X4_BaseObj* arg0, s32 arg1, s32 arg2);
 void func_80051FE8(void* arg0, void* arg1);
 extern s8 D_80097182;
@@ -50,7 +50,7 @@ void func_80051780(s8* arg0) {
         play_sound(0, 0x24, 0);
     } else if (*(s16*)(arg0 + 0x54) == 0) {
         D_80097182 = 2;
-        clear_object_slot(arg0, temp_a1);
+        ZeroObjectState(arg0, temp_a1);
         return;
     } else {
         ((void (*)())animate_object)(arg0, temp_a1);
@@ -82,7 +82,7 @@ void func_80051828(struct X4_PlayerObj* arg0, s8 arg1, s8 arg2) {
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
 
-M2C_UNK animate_object();
+void animate_object();
 void func_80031F4C(struct X4_PlayerObj*);
 M2C_UNK func_8003208C();
 s32 func_80032B34(struct X4_PlayerObj*);
@@ -110,7 +110,7 @@ M2C_UNK func_80051890(struct X4_PlayerObj* self) {
 
 extern struct X4_PlayerObj g_Player;
 extern struct X4_EngineObj g_playthrough_state;
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 M2C_UNK func_8003D308(M2C_UNK, M2C_UNK);
 
 void func_80051924(struct X4_PlayerObj* arg0) {
@@ -159,13 +159,13 @@ void func_80051924(struct X4_PlayerObj* arg0) {
 #define M2C_UNK s32
 
 M2C_UNK play_bgm_xa_track(M2C_UNK, M2C_UNK);
-M2C_UNK func_80018774(M2C_UNK);
+void func_80018774(s32);
 extern u8 D_800CD40C;
 
 void func_80051A44(s8* arg0) {
     if (arg0[6] == 0) {
         if (arg0[0x45] != 0) {
-            ((void (*)(M2C_UNK))func_80018774)(3);
+            func_80018774(3);
             {
                 // !FAKE: pin the increment temp to the second return register
                 register s32 u asm("$3") = (u8)arg0[6] + 1;
@@ -202,7 +202,7 @@ void func_80051AC8(s8* arg0) {
 #include "mmx6/globals.h"
 #define M2C_UNK s32
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 
 void func_80051B28(u8* arg0) {
     if (D_8008EAFC == 1) {
@@ -216,15 +216,15 @@ void func_80051B28(u8* arg0) {
 #include "mmx6/globals.h"
 #define M2C_UNK s32
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 void play_stage_bgm(void);
-M2C_UNK func_80018774(M2C_UNK);
+void func_80018774(s32);
 extern u8 D_800CD40C;
 
 void func_80051B74(s8* arg0) {
     if (arg0[6] == 0) {
         if (D_8008EAFC == 0) {
-            func_80018774(3);
+            ((s32(*)())func_80018774)(3);
             arg0[6]++;
         }
     } else if (D_800CD40C == 0) {
@@ -257,7 +257,7 @@ void func_80051C08(s8* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 struct X4_VisualObj* find_free_visual_obj(void);
 M2C_UNK func_8003D308(M2C_UNK, M2C_UNK);
 extern struct X4_PlayerObj g_Player;
@@ -352,7 +352,7 @@ void func_80051D28(struct X4_PlayerObj* arg0) {
 #include "mmx6/x4.h"
 
 extern struct X4_PlayerObj g_Player;
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 
 void func_80051E40(struct X4_PlayerObj* arg0) {
     struct X4_PlayerObj* p = &g_Player;

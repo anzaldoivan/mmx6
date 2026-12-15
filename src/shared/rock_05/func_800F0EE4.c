@@ -6,7 +6,7 @@
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK clear_object_slot();
+s32 ZeroObjectState();
 extern struct X4_PlayerObj g_Player;
 
 // clang-format on
@@ -18,12 +18,12 @@ extern struct X4_PlayerObj g_Player;
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
 M2C_UNK start_pad_vibration(M2C_UNK);
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK animate_object();
+s32 play_sound();
+void animate_object();
 void* func_8002C458();
 s32 is_off_screen(void*, M2C_UNK, M2C_UNK);
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
-M2C_UNK apply_object_motion(void*);
+M2C_UNK apply_object_motion();
 s32 random_byte();
 s32 check_enemy_hits(void*);
 M2C_UNK func_80049E50(void*);

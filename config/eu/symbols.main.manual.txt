@@ -1,0 +1,28 @@
+# symport: config/eu/symbols.main.manual.txt -- manual rows for config/eu/symbols.main.txt, kept by tools/mmx6/symport.py port.
+# symport: One row per key: <key> TAB <US value> TAB <EU value or -> TAB # <why>.
+# symport: Fill an EU value only from evidence. Then run symport.py port again.
+init_system	0x80012658	0x80012658	# EU from 1 reference sites (fill)
+g_tilemap_layer_stride	0x8008EC10	0x8008EC58	# EU from 9 reference sites (fill)
+g_enemies	0x8008EF48	0x8008EF90	# EU from 167 reference sites (fill)
+g_wide_mode	0x80090D6A	0x80090DB2	# EU from 38 reference sites (fill)
+g_projectiles	0x80093C98	0x80093CE0	# EU from 165 reference sites (fill)
+g_Player	0x800970A0	0x800970E8	# EU from 1490 reference sites (fill)
+background_objects	0x800971F8	0x80097240	# EU from 1541 reference sites (fill)
+g_screen_width	0x8009B79C	0x8009B7E4	# EU from 10 reference sites (fill)
+g_cur_draw_info	0x8009B7A0	0x8009B7E8	# EU from 17 reference sites (fill)
+g_class3_slots	0x8009B7B0	0x8009B7F8	# EU from 8 reference sites (fill)
+g_class6_slots	0x8009C9B0	0x8009C9F8	# EU from 45 reference sites (fill)
+g_bg_sprite_prims	0x800B91C0	0x800B9208	# EU from 5 reference sites (fill)
+g_class4_slots	0x800C1220	0x800C1268	# EU from 91 reference sites (fill)
+g_pad1_buttons	0x800C456C	0x800C45B4	# EU from 90 reference sites (fill)
+g_draw_info_buffers	0x800C4578	0x800C45C0	# EU from 3 reference sites (fill)
+g_pad2_buttons	0x800C4758	0x800C47A0	# EU from 2 reference sites (fill)
+g_class7_slots	0x800C4778	0x800C47C0	# EU from 41 reference sites (fill)
+g_playthrough_state	0x800CCED0	0x800CCF18	# EU from 1199 reference sites (fill)
+g_tilemap_width	0x800CD338	0x800CD380	# EU from 13 reference sites (fill)
+g_tilemap_height	0x800CD339	0x800CD381	# EU from 62 reference sites (fill)
+g_displayed_sprites	0x800CD410	0x800CD458	# EU from 8 reference sites (fill)
+rock_dat_file_table	0x800E0398	0x800E03E0	# EU from 5 reference sites (fill)
+rock_bin_file_table	0x800E0B58	0x800E0BA0	# EU from 3 reference sites (fill)
+g_task_slots	0x801F8100	0x801F8100	# EU from 7 reference sites (fill)
+g_cur_task_slot	0x801F8300	-	# main 801F8300 in no run

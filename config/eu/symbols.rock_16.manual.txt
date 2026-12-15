@@ -1,0 +1,4 @@
+# symport: config/eu/symbols.rock_16.manual.txt -- manual rows for config/eu/symbols.rock_16.txt, kept by tools/mmx6/symport.py port.
+# symport: One row per key: <key> TAB <US value> TAB <EU value or -> TAB # <why>.
+# symport: Fill an EU value only from evidence. Then run symport.py port again.
+menu_armor_slots	0x800F1CB0	0x800F1CF8	# EU from 4 reference sites (fill)

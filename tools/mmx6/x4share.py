@@ -23,7 +23,7 @@
          line `X4SHARE partners <rows> rows; x6 <p> functions, open <o>, open keys <k>` (open = state asm|include_asm,
          k = their distinct exact keys). Names, addresses, keys and mmx4 paths only (G12).
   x4share.py --self-test
-      -> build/us/src/main/120A0.c.o as a fake X4 object through the same object -> sig -> match path: X6
+      -> build/us/src/main/<its unit>.c.o (the corpus `tu`) as a fake X4 object through the same object -> sig -> match path: X6
          main func_8001E78C must be exact; control: one unmasked bit of its words flipped -> not exact.
          Also: x4core.MASKS equals probe.MASKS, and every function of that object carries the same words and mask
          under x4core.functions as under census (elf_load + elf_masks). Ends `X4SHARE CONTROL OK`, rc 1 on any miss.
@@ -66,8 +66,19 @@ CPP = x4core.CPP
 CPP_TAIL = x4core.CPP_TAIL
 AS = x4core.AS
 OVERRIDE = x4core.OVERRIDE
-SELF_OBJ = f"{BUILD}/src/main/120A0.c.o"
 SELF_PROG, SELF_VRAM = "main", "0x8001E78C"  # the self-test's function: its name looked up (probe.sym_name)
+
+
+def self_obj():
+    """The built object of the unit holding SELF_VRAM, through the corpus `tu` (3.4 T14.c4: was a fixed 120A0.c.o;
+    W324's `opt 120A0 0x80018774 18774` moved it); None when the corpus lacks the row."""
+    if os.path.isfile(CORPUS):
+        with open(CORPUS) as f:
+            for line in f:
+                r = json.loads(line)
+                if (r["prog"], r["vram"]) == (SELF_PROG, SELF_VRAM):
+                    return f"{BUILD}/src/{SELF_PROG}/{r['tu']}.c.o"
+    return None
 PARTNERS = "campaign/x4/partners.tsv"
 OPEN = ("asm", "include_asm")
 
@@ -144,8 +155,9 @@ def self_test():
     SELF_FUNC = probe.sym_name(SELF_PROG, int(SELF_VRAM, 16))
     if not probe.plant_lookup("x4share", SELF_PROG, int(SELF_VRAM, 16)):
         fails.append("planted-name")
-    if tgt is None or not os.path.isfile(SELF_OBJ):
-        die(f"self-test inputs missing ({SELF_PROG} {SELF_VRAM} in {sig.SIGS}, {SELF_OBJ})")
+    SELF_OBJ = self_obj()
+    if tgt is None or SELF_OBJ is None or not os.path.isfile(SELF_OBJ):
+        die(f"self-test inputs missing ({SELF_PROG} {SELF_VRAM} in {sig.SIGS} and {CORPUS}, {SELF_OBJ})")
     fs = {n: (w, m) for n, w, m in functions(SELF_OBJ)}
     x4 = sign([SELF_OBJ])
     ex, _ = match(x6, x4)

@@ -15,7 +15,7 @@ void func_800E9A60(struct X4_VisualObj* arg0, struct X4_PlayerObj* arg1);
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-s32 func_8002F288();
+void func_8002F288();
 void func_800EB914(void*);
 void func_800EBA90(void*);
 void func_800EBD14(void*);

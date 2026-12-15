@@ -1,0 +1,11 @@
+# symport: config/eu/identity.rock_02.manual.txt -- manual rows for config/eu/identity.rock_02.txt, kept by tools/mmx6/symport.py port.
+# symport: One row per key: <key> TAB <US value> TAB <EU value or -> TAB # <why>.
+# symport: Fill an EU value only from evidence. Then run symport.py port again.
+D_800FBC70	0x800FBC70	0x800FBCB8	# EU from 9 reference sites (fill)
+D_800FBC74	0x800FBC74	0x800FBCBC	# EU from 7 reference sites (fill)
+D_800FBC78	0x800FBC78	0x800FBCC0	# EU from 10 reference sites (fill)
+D_800FBC7C	0x800FBC7C	0x800FBCC4	# EU from 2 reference sites (fill)
+func_801EA454	0x801EA454	-	# rock_02 801EA454 in no run
+func_801EA560	0x801EA560	-	# rock_02 801EA560 in no run
+func_801EBF94	0x801EBF94	-	# rock_02 801EBF94 in no run
+func_801EC178	0x801EC178	-	# rock_02 801EC178 in no run

@@ -3,7 +3,7 @@ main	0x80012658	init_system	resets callbacks, starts GPU, GTE, memory card and p
 main	0x80012890	set_resolution	switches screen resolution.
 main	0x80013300	create_task	opens the thread of task slot arg0 with entry arg1 and marks it running.
 main	0x80013360	task_yield	sets the current task's wait count to arg0 and switches back to the main thread.
-main	0x800133F4	end_task_slot	closes the thread of task slot arg0 and clears its state.
+main	0x800133F4	close_game_thread	closes the thread of task slot arg0 and clears its state.
 main	0x80013BF0	load_player_files	player file selection on loading screen.
 main	0x8001466C	init_loading_screen	loading screen per-call step.
 main	0x800147D0	load_rock_dat_file_table	reads the ROCK_X6.DAT file table (0xF3 entries) into rock_dat_file_table, plus 4 files.
@@ -17,7 +17,7 @@ main	0x80016C48	play_sound	VAB play #1.
 main	0x80016D34	key_on_sfx_voices	keys on the SPU voices of a sound entry with per-voice priority and pan from the source object's screen x.
 main	0x80017008	play_sfx_sequence	stops a lower-priority sequence on the entry's channel, plays the SEQ or SEP and records the channel priority.
 main	0x8001731C	load_player_sound_seqs	closes open SEP handles, reads the controlled player's sound data file and opens its two SEP sets at full volume.
-main	0x8001750C	silence_sound	zeroes the volume of and keys off a range of sound voices (all 24 for 0xFF).
+main	0x8001750C	stop_sound	zeroes the volume of and keys off a range of sound voices (all 24 for 0xFF).
 main	0x800179A4	set_animation	animation trigger; table at +0x30.
 main	0x800179D0	set_animation_frame	points an object's animation cursor at entry arg1 of its table plus arg2.
 main	0x80018060	play_bgm_xa_track	plays BGM.XA track arg0 (dat slot 0xF5) via func_80016548; arg0 indexes the 16-byte track table D_8006E58C.
@@ -32,7 +32,7 @@ main	0x8001DEB8	init_title_screen	title screen voice.
 main	0x8001DF5C	tick_title_demo_timer	title screen demo timer.
 main	0x8001E088	init_new_game	new game status init.
 main	0x8001E32C	exit_stage_by_clear	scene triggers after stage clear.
-main	0x80020D18	run_text_box	per-frame text box step: updates the active text box, else opens the pending text id.
+main	0x80020D18	update_dialogue	per-frame text box step: updates the active text box, else opens the pending text id.
 main	0x80021760	open_text_box	text box first page.
 main	0x80022838	load_speaker_palette	loads the palette of the speaker of text arg0 into CLUT slot 0x16, or 0x5F in wide mode.
 main	0x800228AC	get_player_mugshot	player mugshot selection.
@@ -48,7 +48,7 @@ main	0x8002C4C4	alloc_class4_slot	returns a cleared free slot of the class 4 poo
 main	0x8002C530	alloc_sprite_slot	free slot in displayed sprites table.
 main	0x8002C7F0	alloc_class6_slot	returns a cleared free slot of the class 6 pool g_class6_slots.
 main	0x8002C950	alloc_class7_slot	returns a cleared free slot of the class 7 pool g_class7_slots.
-main	0x8002C9B0	clear_object_slot	zeroes the first eight bytes of an object slot.
+main	0x8002C9B0	ZeroObjectState	zeroes the first eight bytes of an object slot.
 main	0x8002D2B0	move_object	adds x_vel to x_pos and subtracts y_vel from y_pos.
 main	0x8002D2D4	random_byte	steps the random seed and returns its low byte.
 main	0x8002D3B4	set_velocity_from_angle	sets x_vel and y_vel from the speed tables for a 32-step angle.
@@ -84,13 +84,13 @@ main	0x80036EB0	handle_slide_down	sliding-down state routine.
 main	0x80036FBC	update_slide_down_let_go	action 11 phase 1+: lands on the floor flag, func_8003AFF4 on lock; else moves for unk8A frames, then falls (action 7) with x_vel 0.
 main	0x800370B0	update_dash	ground dash: unless func_8003A628, animates and runs dash_phase_table[action_phase]; set_pose_size when the action changed and a terrain box is set.
 main	0x80037130	func_80037130	lands on the floor flag, func_8003AFF4 on lock; tries func_80039984 and the ladder; X attacking goes to func_8003B360; else animates and runs D_80073C10[action_phase].
-main	0x80037220	func_80037220	action 13 phase 0: stops all motion when func_801EC028 holds (not X); animation event 0x40 runs func_8003D26C, event 0x80 plays sound 1/5, sets afterimage and goes to phase 1.
-main	0x800372DC	func_800372DC	action 13 phase 1: stops all motion when func_801EC028 holds (not X); check_dash_end leads to func_8003B30C; animation event 0x40 runs func_8003D26C.
+main	0x80037220	func_80037220	action 13 phase 0: stops all motion when func_801EC028 holds (not X); animation event 0x40 runs player_spawn_dash_dust, event 0x80 plays sound 1/5, sets afterimage and goes to phase 1.
+main	0x800372DC	func_800372DC	action 13 phase 1: stops all motion when func_801EC028 holds (not X); check_dash_end leads to func_8003B30C; animation event 0x40 runs player_spawn_dash_dust.
 main	0x8003744C	func_8003744C	calls the phase routine D_80073C1C[obj[6]] with the object.
 main	0x80037548	player_ladder_climb_on_top	action 14 phase 2: animates the move between ladder top and tile; at its end shifts y 16 px and enters the climb-down state (player_enter_ladder_climb_down).
 main	0x800375D0	player_ladder_step_off_bottom	action 14 phase 3: animates, then stands (func_8003ADB4) on the ground at the animation end.
-main	0x80037610	update_ladder_climb_up	ladder climb up: try_leave_ladder first; turns with LEFT/RIGHT presses; UP held moves and animates; DOWN switches to the climb-down state (player_enter_ladder_climb_down).
-main	0x80037704	update_ladder_climb_down	ladder climb down: try_leave_ladder first; turns with LEFT/RIGHT presses; DOWN held moves and animates; UP switches to the climb-up state (player_enter_ladder_climb_up).
+main	0x80037610	update_ladder_climb_up	ladder climb up: player_check_ladder_end first; turns with LEFT/RIGHT presses; UP held moves and animates; DOWN switches to the climb-down state (player_enter_ladder_climb_down).
+main	0x80037704	update_ladder_climb_down	ladder climb down: player_check_ladder_end first; turns with LEFT/RIGHT presses; DOWN held moves and animates; UP switches to the climb-up state (player_enter_ladder_climb_up).
 main	0x800377FC	player_ladder_let_go	action 14 phase 4: animates, then func_8003AFF4 at the animation end.
 main	0x80037838	player_hurt	runs the hurt handler that the player's hurt type selects.
 main	0x80037880	update_hurt_knockback	hurt handler for hurt types 0, 1 and 4: x motion through move_x_backward; when invincibility_timer reaches 0x3C runs end_dash, then check_low_health unless locked.
@@ -99,9 +99,9 @@ main	0x800379AC	func_800379AC	hurt handler for hurt type 3: faces the held direc
 main	0x80037A60	move_x_backward	x motion that only goes backward: stops x at a wall ahead in the motion, moves, then drops an x_vel that points the way the player faces.
 main	0x80037B10	func_80037B10	as move_x_backward, and also zeroes y_vel when the motion meets a wall.
 main	0x80037BC4	func_80037BC4	g_playthrough_state.unkF set leads to func_8003B870; hover_timer 0 ends the state (air_action 1, gameplay unlocked); phase 0 sets animation unkD8.
-main	0x80037C74	func_80037C74	phase 0 runs func_80037CB4, later phases func_80037D68.
+main	0x80037C74	func_80037C74	phase 0 runs func_80037CB4, later phases player_capsule_fall.
 main	0x80037CB4	func_80037CB4	action 19 phase 0: not riding: stands on the floor flag, else zeroes motion with base gravity and goes to phase 1; riding: animates on the ground.
-main	0x80037D68	func_80037D68	action 19 phase 1+: lands on the floor flag, else animates and moves.
+main	0x80037D68	player_capsule_fall	action 19 phase 1+: lands on the floor flag, else animates and moves.
 main	0x80037DC4	update_control_lock	control lock: waits and animates while unkD0 is set, then stands (action 2); seen during the opening dialog.
 main	0x80037E1C	func_80037E1C	phase 0 animates until D_800CCEDF is set; phase 1 turns the object off (state 3).
 main	0x80037E88	func_80037E88	D_800CCEDF set leads to func_8003B870; else x_vel from walk_start_speed/walk_speed by the animation event, signed by facing; moves, animates, func_8003A678 when unkD2 is 0.
@@ -109,12 +109,12 @@ main	0x80037F34	func_80037F34	unless func_8003A628 takes over, moves and animate
 main	0x80037F70	player_script_vanish	animates the player, then hides it at the last step.
 main	0x80037FD4	func_80037FD4	action 23 handler: moves until y_vel ends, then on landing sets action 20.
 main	0x8003809C	func_8003809C	action 24 handler: waits for item_step 4, plays animation 0x27 with sound 0x21, then func_8003D330 and func_8003AD18.
-main	0x80038144	func_80038144	action 25 handler: waits for D_800CD40C to clear, plays animation 0x27 with sound 0x21, then animation 0x28 and func_8003B954.
+main	0x80038144	func_80038144	action 25 handler: waits for D_800CD40C to clear, plays animation 0x27 with sound 0x21, then animation 0x28 and player_enter_beam_out.
 main	0x800381F0	update_ceiling_jump	action 31 handler, the ceiling jump: falls through func_8003AFF4 under move_lock, else runs ceiling_jump_phase_table[action_phase].
 main	0x80038248	end_ceiling_jump	ceiling_jump_phase_table[1] (action 31 phase 1): animates every other frame, counts action_timer down, then zeroes speed and falls (action 7).
 main	0x800382C8	func_800382C8	ceiling_jump_phase_table[2] (action 31 phase 2): animates; at the animation end advances the phase and sets animation 0x54.
-main	0x80038310	func_80038310	ceiling_jump_phase_table[4] (action 31 phase 4): animation event 0x40 calls func_8003D26C; event 0x80 plays sound 1/5, sets afterimage, advances the phase.
-main	0x80038390	func_80038390	ceiling_jump_phase_table[5] (action 31 phase 5): when check_dash_end ends the dash, func_8003B30C and action 13; event 0x40 calls func_8003D26C.
+main	0x80038310	func_80038310	ceiling_jump_phase_table[4] (action 31 phase 4): animation event 0x40 calls player_spawn_dash_dust; event 0x80 plays sound 1/5, sets afterimage, advances the phase.
+main	0x80038390	func_80038390	ceiling_jump_phase_table[5] (action 31 phase 5): when check_dash_end ends the dash, func_8003B30C and action 13; event 0x40 calls player_spawn_dash_dust.
 main	0x800383F8	func_800383F8	spawns a visual object (find_free_visual_obj) at the caller, mirrored, with g_visual_animation_tables animations; the sound and variant follow the caller id.
 main	0x80038594	func_80038594	horizontal step under overhead tiles 0x25-0x2F, at unk12C while dash_timer runs and the facing side is held, else by L/R at unk124; returns 0, 1 left, 2 right.
 main	0x80038788	func_80038788	vertical step under overhead tile 0x2E, at y_vel while dash_timer runs and its side is held, else by UP/DOWN at unk128; returns 0, 1 up, 2 down.
@@ -128,7 +128,7 @@ main	0x8003963C	start_hurt	starts the hurt: vibration, hurt sounds, then unless 
 main	0x800397F8	snap_to_tile_slope	sets y from the slope profile of overhead tile 0x25-0x2D at x (0x2F probes 16 px up, then down); returns the tile.
 main	0x80039984	func_80039984	UP held over overhead tile 0x2E sets action 27 centred on it; over tiles 0x25-0x2D while not rising, action 28 with the y snap; returns 1 when taken.
 main	0x80039BC4	player_check_dash_jump_walk	starts a dash, jump or walk from the input.
-main	0x80039C40	func_80039C40	dash or jump check: a dash input starts a dash, else a JUMP press starts a jump; returns 1 when taken.
+main	0x80039C40	player_check_dash_jump	dash or jump check: a dash input starts a dash, else a JUMP press starts a jump; returns 1 when taken.
 main	0x80039C9C	check_crouch_input	with D_800CCF99 bit 0x08 set and DOWN held, calls func_8003B9AC; returns 1 when taken.
 main	0x80039CFC	check_walk_start_input	walk-start input: L or R held sets facing and x_vel to +-walk_start_speed unless a wall blocks that side; returns 1 when set.
 main	0x80039D7C	check_walk_input	walk input: L or R held sets facing and x_vel to +-walk_speed unless a wall blocks that side; returns 1 when set.
@@ -144,7 +144,7 @@ main	0x8003A33C	try_wall_jump	on a climbable wall with CROSS pressed, calls star
 main	0x8003A394	is_pressing_into_wall	returns 1 when L/R is held into a touching climbable wall.
 main	0x8003A3DC	try_enter_ladder	grabs a ladder (input bit 4 over tile 0x20) or climbs on top (bit 8 over tile 0x21); returns 1 when taken.
 main	0x8003A488	try_grab_ladder_from_air	UP held over tile 0x20 at the origin grabs the ladder (animation 0x1F and player_enter_ladder_climb_up, or func_801EB6E8 when attacking); returns 1.
-main	0x8003A514	try_leave_ladder	while climbing: steps off at the floor, tops out on tile 0x21, or falls when off the ladder tiles or on a button.
+main	0x8003A514	player_check_ladder_end	while climbing: steps off at the floor, tops out on tile 0x21, or falls when off the ladder tiles or on a button.
 main	0x8003A764	func_8003A764	exit test of actions 27 and 28: leaves by tile attribute, timer +0xD0 or jump press; returns 1 when it leaves.
 main	0x8003A814	func_8003A814	maps a tile attribute and the facing to an animation offset 0, 1 or 2.
 main	0x8003A870	check_ceiling_jump	ceiling jump input (Shadow legs, Zero Hyoroga).
@@ -171,7 +171,7 @@ main	0x8003C964	spawn_wall_jump_visual	spawns visual object 3/1 at a per-charact
 main	0x8003CD44	read_player_input	in-game input reading.
 main	0x8003CE38	player_update_flash	steps the shot and hurt palette flashes.
 main	0x8003D014	check_low_health	low health voice site.
-main	0x8003D2BC	spawn_dust	dust animation start.
+main	0x8003D2BC	player_spawn_wall_slide_dust	dust animation start.
 main	0x8003D598	set_base_move_stats	writes the base movement speeds and gravity into the player.
 main	0x8003D630	init_move_stats	base movement stats, then the deltas of equipped parts and armor 2.
 main	0x8003D718	load_armor_and_parts	player init: copies armor, parts and beaten stages from the playthrough state.

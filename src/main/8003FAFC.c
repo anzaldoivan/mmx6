@@ -1,7 +1,7 @@
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 M2C_UNK player_set_animation(void*, M2C_UNK);
 
 void func_8003FAFC(void* arg0) {

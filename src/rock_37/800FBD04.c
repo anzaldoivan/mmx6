@@ -15,8 +15,8 @@
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
 
-void set_animation(void*, M2C_UNK);
-void func_8002CCB0(struct X4_BaseObj*, s32, s32);
+s32 set_animation();
+s32 func_8002CCB0();
 M2C_UNK func_8003D308(M2C_UNK, M2C_UNK);
 extern struct X4_PlayerObj g_Player;
 
@@ -54,7 +54,7 @@ void func_800FBD40(s8* arg0) {
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-void set_animation(void*, M2C_UNK);
+s32 set_animation();
 
 void func_800FBF40(void* arg0) {
     s8 n;
@@ -132,7 +132,7 @@ void func_800FC0A0(void* arg0) {
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-void set_animation(void*, M2C_UNK);
+s32 set_animation();
 
 void func_800FC184(void* arg0) {
     s8 n;
@@ -156,7 +156,11 @@ void func_800FC184(void* arg0) {
 #undef func_800F1ED8
 
 // clang-format off
-INCLUDE_ASM("rock_37/nonmatchings/FA000", func_800FC210);
+#define func_800F21A8 func_800FC210
+#define D_800F6AF8 D_800FDC88
+#include "../shared/rock_08/func_800F21A8.c"
+#undef func_800F21A8
+#undef D_800F6AF8
 // clang-format on
 
 #define func_800F2244 func_800FC2AC
@@ -164,8 +168,8 @@ INCLUDE_ASM("rock_37/nonmatchings/FA000", func_800FC210);
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-void set_animation(void*, M2C_UNK);
-M2C_UNK animate_object();
+s32 set_animation();
+void animate_object();
 void move_object();
 s32 random_byte();
 
@@ -207,8 +211,8 @@ void func_800FC2AC(void* arg0) {
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-void set_animation(void*, M2C_UNK);
-M2C_UNK animate_object();
+s32 set_animation();
+void animate_object();
 
 void func_800FC39C(void* arg0) {
     ((void (*)(void*, s32))set_animation)(arg0, 0);
@@ -226,8 +230,8 @@ void func_800FC39C(void* arg0) {
 #define OUB(p, o) (*(u8*)((u8*)(p) + (o)))
 #define OH(p, o) (*(u16*)((u8*)(p) + (o)))
 
-void set_animation(void*, M2C_UNK);
-M2C_UNK animate_object();
+s32 set_animation();
+void animate_object();
 
 void func_800FC3E0(void* arg0) {
     // !FAKE: inherited from src/shared/rock_08/func_800F2378.c
@@ -256,7 +260,11 @@ void func_800FC3E0(void* arg0) {
 #undef func_800F2404
 
 // clang-format off
-INCLUDE_ASM("rock_37/nonmatchings/FA000", func_800FC558);
+#define func_800F24F0 func_800FC558
+#define D_800F6AF0 D_800FDC80
+#include "../shared/rock_08/func_800F24F0.c"
+#undef func_800F24F0
+#undef D_800F6AF0
 
 #define func_800F22D8 func_800FC5DC
 #define D_800F5FA0 D_800FD940
@@ -268,7 +276,7 @@ INCLUDE_ASM("rock_37/nonmatchings/FA000", func_800FC558);
 #include "common.h"
 #define M2C_UNK s32
 
-void set_animation(void*, M2C_UNK);
+s32 set_animation();
 
 void func_800FC638(void* arg0) {
     ((void (*)(void*, s32))set_animation)(arg0, 0);
@@ -296,7 +304,11 @@ void func_800FC638(void* arg0) {
 #undef set_animation
 
 // clang-format off
-INCLUDE_ASM("rock_37/nonmatchings/FA000", func_800FC770);
+#define func_800F2708 func_800FC770
+#define D_800F6AF8 D_800FDC88
+#include "../shared/rock_08/func_800F2708.c"
+#undef func_800F2708
+#undef D_800F6AF8
 
 #define func_800F22D8 func_800FC820
 #define D_800F5FA0 D_800FD950
@@ -312,7 +324,7 @@ INCLUDE_ASM("rock_37/nonmatchings/FA000", func_800FC770);
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
 #define M2C_UNK s32
-void set_animation(void*, M2C_UNK);
+s32 set_animation();
 
 void func_800FC87C(void* arg0) {
     s8 t;
@@ -407,7 +419,11 @@ void func_800FCAB8(void* arg0) {
 #undef g_playthrough_state
 
 // clang-format off
-INCLUDE_ASM("rock_37/nonmatchings/FA000", func_800FCC8C);
+#define func_800F53D0 func_800FCC8C
+#define func_800F82C0 animate_object
+#include "../shared/rock_02/func_800F53D0.c"
+#undef func_800F53D0
+#undef func_800F82C0
 // clang-format on
 
 #define D_800F6AF8 D_800FDC88
@@ -419,7 +435,11 @@ INCLUDE_ASM("rock_37/nonmatchings/FA000", func_800FCC8C);
 #undef D_800F6AF8
 
 // clang-format off
-INCLUDE_ASM("rock_37/nonmatchings/FA000", func_800FCD44);
+#define func_800F2CDC func_800FCD44
+#define D_800F6AF0 D_800FDC80
+#include "../shared/rock_08/func_800F2CDC.c"
+#undef func_800F2CDC
+#undef D_800F6AF0
 // clang-format on
 
 #include "common.h"
@@ -449,7 +469,7 @@ INCLUDE_ASM("rock_37/nonmatchings/FA000", func_800FCE78);
 
 #define M2C_UNK s32
 
-M2C_UNK animate_object(); /* extern */
+void animate_object(); /* extern */
 
 void func_800FCF6C(void) {
     animate_object();
@@ -460,7 +480,15 @@ void func_800FCF6C(void) {
 #undef func_800F2F24
 
 // clang-format off
-INCLUDE_ASM("rock_37/nonmatchings/FA000", func_800FD008);
+#define func_800F2FA0 func_800FD008
+#define D_800F5DE8 D_800FD778
+#define D_800F5DEC D_800FD77C
+#define func_800F32A8 func_800FD310
+#include "../shared/rock_08/func_800F2FA0.c"
+#undef func_800F2FA0
+#undef D_800F5DE8
+#undef D_800F5DEC
+#undef func_800F32A8
 
 #define func_800F22D8 func_800FD0B0
 #define D_800F5FA0 D_800FD99C
@@ -475,7 +503,7 @@ INCLUDE_ASM("rock_37/nonmatchings/FA000", func_800FD008);
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-void set_animation(void*, M2C_UNK);
+s32 set_animation();
 
 void func_800FD10C(void* arg0) {
     s8 n;
@@ -515,8 +543,8 @@ void func_800FD10C(void* arg0) {
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-void set_animation(void*, M2C_UNK);
+s32 play_sound();
+s32 set_animation();
 s32 random_byte();
 
 void func_800FD298(void* arg0) {
@@ -556,10 +584,10 @@ void func_800FD340(void* arg0) {
 
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_800FD39C(void) {
-    clear_object_slot();
+    ZeroObjectState();
 }
 
 #define func_800F3354 func_800FD3BC
@@ -573,7 +601,11 @@ void func_800FD39C(void) {
 #undef D_80073C1C
 
 // clang-format off
-INCLUDE_ASM("rock_37/nonmatchings/FA000", func_800FD484);
+#define func_800F341C func_800FD484
+#define D_800F6AF2 D_800FDC82
+#include "../shared/rock_08/func_800F341C.c"
+#undef func_800F341C
+#undef D_800F6AF2
 // clang-format on
 
 #define func_8003744C func_800FD52C

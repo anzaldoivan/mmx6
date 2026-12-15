@@ -1,0 +1,18 @@
+# symport: config/eu/identity.rock_45.manual.txt -- manual rows for config/eu/identity.rock_45.txt, kept by tools/mmx6/symport.py port.
+# symport: One row per key: <key> TAB <US value> TAB <EU value or -> TAB # <why>.
+# symport: Fill an EU value only from evidence. Then run symport.py port again.
+D_800FCE48	0x800FCE48	0x800FCE48	# EU from 42 reference sites (fill)
+D_800FCE4A	0x800FCE4A	0x800FCE4A	# EU from 42 reference sites (fill)
+D_800FCE4C	0x800FCE4C	0x800FCE4C	# EU from 5 reference sites (fill)
+D_800FCE4E	0x800FCE4E	0x800FCE4E	# EU from 6 reference sites (fill)
+D_800FCE50	0x800FCE50	0x800FCE50	# EU from 4 reference sites (fill)
+D_800FCE52	0x800FCE52	0x800FCE52	# EU from 5 reference sites (fill)
+D_800FCE54	0x800FCE54	0x800FCE54	# EU from 5 reference sites (fill)
+D_800FCE58	0x800FCE58	0x800FCE58	# EU from 4 reference sites (fill)
+D_800FCE5C	0x800FCE5C	0x800FCE5C	# EU from 5 reference sites (fill)
+D_800FCE60	0x800FCE60	0x800FCE60	# EU from 6 reference sites (fill)
+D_800FCE64	0x800FCE64	0x800FCE64	# EU from 2 reference sites (fill)
+func_801EA454	0x801EA454	-	# rock_45 801EA454 in no run
+func_801EA560	0x801EA560	-	# rock_45 801EA560 in no run
+func_801EBF94	0x801EBF94	-	# rock_45 801EBF94 in no run
+func_801EC178	0x801EC178	-	# rock_45 801EC178 in no run

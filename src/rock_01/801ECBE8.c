@@ -133,7 +133,7 @@ s32 check_walk_start_input(void*);
 s32 try_enter_ladder(void*);
 M2C_UNK start_walk(void*);
 
-s32 func_801ECE08(void* arg0) {
+s32 player_check_ladder_crouch_walk(void* arg0) {
     if (try_enter_ladder(arg0) != 0) {
         return 1;
     }
@@ -213,8 +213,8 @@ void func_801ECED4(s8* p) {
 #include "mmx6/x4.h"
 #define M2C_UNK s32
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK animate_object();
+s32 play_sound();
+void animate_object();
 M2C_UNK func_8002943C(M2C_UNK, M2C_UNK, M2C_UNK);
 M2C_UNK func_80029478(M2C_UNK, M2C_UNK, M2C_UNK);
 M2C_UNK end_dash(s32);
@@ -261,7 +261,7 @@ void func_801ECF90(void* arg0) {
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK animate_object();
+void animate_object();
 M2C_UNK end_dash(s32);
 
 void func_801ED0A0(void* arg0) {
@@ -273,13 +273,13 @@ void func_801ED0A0(void* arg0) {
 }
 
 // clang-format off
-INCLUDE_ASM("rock_01/nonmatchings/1EA000", func_801ED0E0);
+#include "../shared/rock_01/func_801ED0E0.c"
 // clang-format on
 
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 
 void func_801ED150(u8* arg0) {
     if (arg0[0x45] & 0x40) {
@@ -328,7 +328,12 @@ void func_801ED230(u8* arg0) {
 }
 
 // clang-format off
-INCLUDE_ASM("rock_01/nonmatchings/1EA000", func_801ED288);
+// the unit prototypes end_dash with an argument; the shared body calls it with none
+#define despawn_object func_8003B114_noproto
+#define func_800EA5F0 func_801ED288
+#include "../shared/rock_11/func_800EA5F0.c"
+#undef func_800EA5F0
+#undef despawn_object
 // clang-format on
 
 #include "common.h"
@@ -336,9 +341,9 @@ INCLUDE_ASM("rock_01/nonmatchings/1EA000", func_801ED288);
 #include "mmx6/x4.h"
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 extern struct X4_PlayerObj g_Player;
-M2C_UNK animate_object();
-M2C_UNK clear_object_slot();
-M2C_UNK func_801ED3DC();
+void animate_object();
+s32 ZeroObjectState();
+void func_801ED3DC(u8*, u8*);
 void func_801ED6F0(u8* self, u8* parent);
 
 void func_801ED2A8(void* arg0) {
@@ -379,7 +384,7 @@ void func_801ED2A8(void* arg0) {
         goto update;
     }
 release:
-    clear_object_slot(arg0);
+    ZeroObjectState(arg0);
     return;
 init:
     func_801ED3DC(arg0, p);
@@ -388,7 +393,7 @@ update:
 }
 
 // clang-format off
-INCLUDE_ASM("rock_01/nonmatchings/1EA000", func_801ED3DC);
+#include "../shared/rock_01/func_801ED3DC.c"
 // clang-format on
 
 #include "common.h"
@@ -469,10 +474,10 @@ void func_801ED6F0(u8* self, u8* parent) {
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK set_animation(void*, M2C_UNK);
-M2C_UNK animate_object();
-M2C_UNK clear_object_slot();
+s32 play_sound();
+s32 set_animation();
+void animate_object();
+s32 ZeroObjectState();
 s32 is_off_screen(void*, M2C_UNK, M2C_UNK);
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
 void move_object();
@@ -527,14 +532,14 @@ void func_801ED928(struct X4_WeaponObj* arg0) {
             return;
         }
     } else {
-        clear_object_slot(arg0);
+        ZeroObjectState(arg0);
         return;
     }
     func_8002CCB0(arg0, 0x20, 0x20);
 }
 
 // clang-format off
-INCLUDE_ASM("rock_01/nonmatchings/1EA000", func_801EDAF4);
+#include "../shared/rock_01/func_801EDAF4.c"
 // clang-format on
 
 #include "common.h"
@@ -542,9 +547,9 @@ INCLUDE_ASM("rock_01/nonmatchings/1EA000", func_801EDAF4);
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
 
-M2C_UNK set_animation(void*, M2C_UNK);
-M2C_UNK animate_object();
-M2C_UNK clear_object_slot();
+s32 set_animation();
+void animate_object();
+s32 ZeroObjectState();
 s32 is_off_screen(void*, M2C_UNK, M2C_UNK);
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
 void move_object();
@@ -668,7 +673,7 @@ void func_801EDCC8(u8* arg0) {
         goto tail;
     }
 dead:
-    clear_object_slot(arg0);
+    ZeroObjectState(arg0);
     return;
 tail:
     func_8002CCB0(arg0, 0x10, 0x10);
@@ -679,9 +684,9 @@ tail:
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
 
-M2C_UNK set_animation(void*, M2C_UNK);
-M2C_UNK animate_object();
-M2C_UNK clear_object_slot();
+s32 set_animation();
+void animate_object();
+s32 ZeroObjectState();
 void move_object();
 extern struct X4_PlayerObj g_Player;
 extern struct X4_BackgroundObj background_objects[3];
@@ -746,11 +751,11 @@ void func_801EDFC8(u8* arg0) {
         if (H(arg0, 0xE) >=
             background_objects[SB(arg0, 0x14)].y_pos.i.hi + 0x190) {
         block_16:
-            clear_object_slot(arg0);
+            ZeroObjectState(arg0);
         }
     } else if (H(arg0, 0xE) >=
                background_objects[SB(arg0, 0x14)].y_pos.i.hi + 0x170) {
-        clear_object_slot(arg0);
+        ZeroObjectState(arg0);
     }
 }
 
@@ -759,9 +764,9 @@ void func_801EDFC8(u8* arg0) {
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
 
-M2C_UNK set_animation(void*, M2C_UNK);
-M2C_UNK animate_object();
-M2C_UNK clear_object_slot();
+s32 set_animation();
+void animate_object();
+s32 ZeroObjectState();
 void move_object();
 extern struct X4_BackgroundObj background_objects[3];
 
@@ -785,7 +790,7 @@ void func_801EE254(u8* arg0) {
         }
         d = UH(arg0, 0xA) - bg->x_pos.u.hi;
         if ((u16)(d + 0x10) >= 0x161) {
-            clear_object_slot(arg0);
+            ZeroObjectState(arg0);
             return;
         }
         B(arg0, 3) = 1;
@@ -805,7 +810,7 @@ void func_801EE254(u8* arg0) {
     animate_object(arg0);
     move_object(arg0);
     if (H(arg0, 0xE) >= background_objects[SB(arg0, 0x14)].y_pos.i.hi + 0x190) {
-        clear_object_slot(arg0);
+        ZeroObjectState(arg0);
     }
 }
 

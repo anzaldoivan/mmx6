@@ -5,8 +5,8 @@
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-s32 set_animation(void*, s32);
-M2C_UNK animate_object();
+s32 set_animation();
+void animate_object();
 
 void func_800EC8BC(struct X4_PlayerObj* self) {
     s8* p;

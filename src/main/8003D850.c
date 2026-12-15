@@ -1,8 +1,8 @@
-/* Adapted from sozud/mmx4 @4e16dfc src/main/player_common.c:player_entry_beam_in, AGPL-3.0; proven shared with X6 by exact signature 6b996a39570c (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/player_common.c:player_entry_beam_in, AGPL-3.0; proven shared with X6 by exact signature 6b996a39570c (see THIRD_PARTY.md). */
 #include "common.h"
 #define M2C_UNK s32
 #include "mmx6/x4.h"
-s32 play_sound(s32, s32, void*);
+s32 play_sound();
 M2C_UNK player_set_animation(void*, M2C_UNK);
 
 void func_8003D850(struct X4_PlayerObj* self) {
@@ -22,13 +22,13 @@ void func_8003D850(struct X4_PlayerObj* self) {
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
 void start_pad_vibration(s32);
-void silence_sound(u8, u8);
+void stop_sound(u8, u8);
 M2C_UNK player_set_animation(void*, M2C_UNK);
 extern struct X4_EngineObj g_playthrough_state;
 
 void func_8003D8A8(void* arg0) {
-    silence_sound(1, 5);
-    silence_sound(1, 7);
+    stop_sound(1, 5);
+    stop_sound(1, 7);
     start_pad_vibration(0);
     if (M2C_FIELD(arg0, s8*, 0xD5) != 0) {
         M2C_FIELD(arg0, s8*, 0x3) = 0;
@@ -55,7 +55,7 @@ void func_8003D8A8(void* arg0) {
 #include "mmx6/x4.h"
 
 extern struct X4_EngineObj g_playthrough_state;
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 void func_8003D9F8(void* arg0);
 
 void func_8003D954(u8* arg0) {
@@ -127,7 +127,7 @@ void func_8003DACC(void* arg0) {
     M2C_FIELD(arg0, s8*, 5) = 0;
 }
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/player_common.c:player_spawn_death_orb, AGPL-3.0; proven shared with X6 by exact signature 76c0b9feb772 (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/player_common.c:player_spawn_death_orb, AGPL-3.0; proven shared with X6 by exact signature 76c0b9feb772 (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 void* alloc_sprite_slot();

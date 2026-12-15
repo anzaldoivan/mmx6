@@ -6,7 +6,7 @@
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK clear_object_slot();
+s32 ZeroObjectState();
 extern struct X4_PlayerObj g_Player;
 
 #include "common.h"
@@ -17,8 +17,8 @@ extern struct X4_PlayerObj g_Player;
 #define SCRATCH_4C (*(u8**)0x1F80004C)
 #define SCRATCH_20 (*(s32**)0x1F800020)
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 play_sound();
+s32 set_animation();
 M2C_UNK func_80029478(M2C_UNK, M2C_UNK, M2C_UNK);
 s32 func_8002A47C(s32);
 extern M2C_UNK D_8007433C;

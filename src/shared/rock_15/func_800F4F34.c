@@ -2,7 +2,7 @@
 
 #define M2C_UNK s32
 
-M2C_UNK animate_object(); /* extern */
+void animate_object(); /* extern */
 
 void func_800F4F34(u8* arg0) {
     // !FAKE: pin keeps the decremented counter in the first return register

@@ -1,0 +1,2 @@
+// symport self-test identity rows (invented addresses): US splat never reads this file
+D_80010220 = 0x80010220; // in run 2

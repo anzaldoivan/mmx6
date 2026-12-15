@@ -1,5 +1,5 @@
 # config/us/carve.rock_10.txt -- carves of rock_10, written only by tools/mmx6/carve.py (config/segmentation.md).
-# jtbl <table_lo> <tu> | rodata <lo> <hi> <tu> | block <hi> | opt <tu> <vram> <newtu> [cflags...]
+# jtbl <table_lo> <tu> | rodata <lo> <hi> <tu> | data <lo> <hi> <tu> | block <hi> | opt <tu> <vram> <newtu> [cflags...]
 block 0x800E9E4C
 rodata 0x800E98A4 0x800E98BC E9860
 rodata 0x800E98BC 0x800E98D4 E9860
@@ -12,5 +12,14 @@ rodata 0x800E9A94 0x800E9B14 E9860
 rodata 0x800E9B14 0x800E9B34 E9860
 rodata 0x800E9B34 0x800E9BAC E9860
 rodata 0x800E9BAC 0x800E9C20 E9860
-rodata 0x800E9C20 0x800E9C34 E9860
-rodata 0x800E9C34 0x800E9D28 E9860
+rodata 0x800E9C20 0x800E9C34 EF110
+rodata 0x800E9C34 0x800E9D2C F0B90
+opt E9860 0x800F4B9C F4B9C
+jtbl 0x800E9E08 F4B9C
+data 0x800E9E28 0x800E9E30 F4B9C
+rodata 0x800E9E30 0x800E9E4C F4B9C
+jtbl 0x800E9D2C F0B90
+data 0x800E987C 0x800E98A4 E9860
+jtbl 0x800E9864 E9860
+opt E9860 0x800F0B90 F0B90
+opt E9860 0x800EF110 EF110

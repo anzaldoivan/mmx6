@@ -7,7 +7,7 @@ void player_set_animation_shooting(struct X4_PlayerObj* self, s32 animation);
 
 // 0x8003AE8C start_walk: enters walk start (action 3) with y speed, x acceleration and gravity cleared.
 // basis: code via=action; derived.tsv:105
-// callers: update_stand, func_80035D38, func_80036800, rock_01 func_801EBC60_h3, rock_01 func_801ECE08
+// callers: update_stand, func_80035D38, func_80036800, rock_01 func_801EBC60_h3, rock_01 player_check_ladder_crouch_walk
 M2C_UNK start_walk(void* arg0) {
     struct X4_PlayerObj* self = arg0;
 

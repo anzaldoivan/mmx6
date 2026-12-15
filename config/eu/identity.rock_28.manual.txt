@@ -1,0 +1,20 @@
+# symport: config/eu/identity.rock_28.manual.txt -- manual rows for config/eu/identity.rock_28.txt, kept by tools/mmx6/symport.py port.
+# symport: One row per key: <key> TAB <US value> TAB <EU value or -> TAB # <why>.
+# symport: Fill an EU value only from evidence. Then run symport.py port again.
+D_800F35A4	0x800F35A4	0x800F35EC	# EU from 1 reference sites (fill)
+D_800F35A8	0x800F35A8	0x800F35F0	# EU from 3 reference sites (fill)
+D_800F35A8_nochain	0x800F35A8	0x800F35F0	# EU from 1 reference sites (fill)
+D_800F35AC	0x800F35AC	0x800F35F4	# EU from 2 reference sites (fill)
+D_800F35D0	0x800F35D0	-	# rock_28 800F35D0 in no run
+D_800F35D4	0x800F35D4	0x800F361C	# EU from 3 reference sites (fill)
+D_800F35EC	0x800F35EC	0x800F3634	# EU from 3 reference sites (fill)
+D_800F4018	0x800F4018	-	# rock_28 800F4018 in no run
+D_800F401C	0x800F401C	0x800F401C	# EU from 7 reference sites (fill)
+D_800F6720	0x800F6720	0x800F6720	# EU from 7 reference sites (fill)
+D_800F6724	0x800F6724	0x800F6724	# EU from 7 reference sites (fill)
+D_800F6728	0x800F6728	0x800F6728	# EU from 7 reference sites (fill)
+D_800F6A00	0x800F6A00	0x800F6A00	# EU from 7 reference sites (fill)
+func_801EA454	0x801EA454	-	# rock_28 801EA454 in no run
+func_801EA560	0x801EA560	-	# rock_28 801EA560 in no run
+func_801EBF94	0x801EBF94	-	# rock_28 801EBF94 in no run
+func_801EC178	0x801EC178	-	# rock_28 801EC178 in no run

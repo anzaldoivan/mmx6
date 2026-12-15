@@ -1,13 +1,14 @@
 #include "common.h"
 #include "psyq/libgpu.h"
 #include "mmx6/globals.h"
+#include "mmx6/version_values.h"
 #define M2C_UNK s32
 
 extern s32 D_8006D894;
 extern s32 D_8006D9A4;
 extern s8 D_8006D9A8;
 
-M2C_UNK end_task_slot(M2C_UNK);
+M2C_UNK close_game_thread(M2C_UNK);
 void func_80016B3C();
 void func_8001D218();
 void func_8001D25C(void);
@@ -23,18 +24,18 @@ void func_80012EB4(void) {
                 D_8008EC0C = 0;
                 D_800E4188 = 0;
                 SetDispMask(0);
-                end_task_slot(0);
-                end_task_slot(1);
-                end_task_slot(2);
-                end_task_slot(3);
-                D_8009741A = 0x3C;
+                close_game_thread(0);
+                close_game_thread(1);
+                close_game_thread(2);
+                close_game_thread(3);
+                D_8009741A = FRAMES_PER_SECOND;
                 func_8001D218();
                 func_80016B3C();
                 func_8002C1DC();
                 func_8001D25C();
             }
         } else {
-            D_8009741A = 0x3C;
+            D_8009741A = FRAMES_PER_SECOND;
         }
     }
 }
@@ -52,6 +53,12 @@ void func_80012FA0(void* arg0) {
     M2C_FIELD(arg0, s8*, 0x2D) = 0;
     M2C_FIELD(arg0, s8*, 0x2E) = 0;
     M2C_FIELD(arg0, s8*, 0x2F) = 0;
+#if VERSION > VER_US
+    ((X4_DISPENV*)arg0)->screen.x = 0;
+    ((X4_DISPENV*)arg0)->screen.y = 0x1C;
+    ((X4_DISPENV*)arg0)->screen.h = 0xF0;
+    ((X4_DISPENV*)arg0)->screen.w = 0;
+#endif
 }
 
 // clang-format off

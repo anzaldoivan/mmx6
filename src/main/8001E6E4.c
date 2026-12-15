@@ -1,4 +1,5 @@
 #include "common.h"
+#include "mmx6/version_values.h"
 #include "mmx6/x4.h"
 
 extern struct X4_EngineObj g_playthrough_state;
@@ -238,7 +239,7 @@ void func_8001EA28(void* arg0) {
 #include "mmx6/globals.h"
 
 void func_80013008(void);
-void silence_sound(u8, u8);
+void stop_sound(u8, u8);
 void stop_cd_audio();
 void exit_stage_by_clear(void* arg0);
 void func_80020C40(void);
@@ -261,7 +262,7 @@ void func_8001EB48(void* arg0) {
     }
     exit_stage_by_clear(arg0);
     D_800C4560 = 1;
-    silence_sound(0xFF, 0);
+    stop_sound(0xFF, 0);
     if (((u8*)arg0)[0x1B] == 0) {
         stop_cd_audio();
     }
@@ -709,7 +710,7 @@ void func_8001F320(void* arg) {
 #include "common.h"
 #include "mmx6/globals.h"
 
-s32 play_sound(s32 a0, s32 a1, void* arg2);
+s32 play_sound();
 
 void func_8001F5A0(void* arg0, s32 arg1) {
     if (g_pad1_buttons[2] & 0x1000) {
@@ -891,7 +892,7 @@ void func_8001FB90(u8* t, s16 arg1) {
 void func_800133A0();
 s32 func_800139F4(s32);
 void func_80016B3C();
-s32 play_sound(s32 a0, s32 a1, void* arg2);
+s32 play_sound();
 void func_8001D218();
 void func_8001D25C(void);
 void func_8001F5A0(void*, s32);
@@ -910,7 +911,7 @@ void func_8001FD10(u8* arg0) {
     }
     if (*(s32*)(arg0 + 0x34) == 0) {
         func_8001F5A0(&D_80097420.transition.selection, 1);
-        if (D_800C4570 & 0x40) {
+        if (D_800C4570 & BUTTON_CONFIRM) {
             play_sound(0, 0x22, 0);
             if (D_80097420.transition.selection == 0) {
                 ((void (*)(s32))func_800139F4)(0x20);
@@ -925,7 +926,7 @@ void func_8001FD10(u8* arg0) {
         }
     } else {
         func_8001F5A0(&D_80097420.transition.selection, 1);
-        if (D_800C4570 & 0x40) {
+        if (D_800C4570 & BUTTON_CONFIRM) {
             play_sound(0, 0x22, 0);
             *(s32*)(arg0 + 0x34) = 0;
             if (D_80097420.transition.selection == 0) {

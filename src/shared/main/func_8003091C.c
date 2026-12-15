@@ -1,4 +1,4 @@
-/* Adapted from sozud/mmx4 @29b62af src/main/1CF60.c:func_8002D25C, AGPL-3.0; proven shared with X6 by exact signature 0de06b22f1f5 (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/1CF60.c:func_8002D25C, AGPL-3.0; proven shared with X6 by exact signature 0de06b22f1f5 (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 extern u8 D_800E4191;
@@ -20,11 +20,11 @@ s32 func_8003091C(struct X4_PlayerObj* arg0) {
         arg1 = D_800E419C + D_800E41A4 + D_800E4198 + D_800E4194 - 1;
     }
 
-    if (func_800309F8(arg0, arg1, arg2) == 0) {
-        arg0->y_pos.i.lo = 0;
-        arg0->y_pos.i.hi += D_800E41A4;
-        return 0;
-    } else {
+    if (func_800309F8(arg0, arg1, arg2) != 0) {
         return -1;
+    } else {
+        arg0->y_pos.i.hi += D_800E41A4;
+        arg0->y_pos.i.lo = 0;
+        return 0;
     }
 }

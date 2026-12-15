@@ -3,7 +3,7 @@
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 
 void func_800ECB50(void* arg0) {
     if ((u8)--M2C_FIELD(arg0, u8*, 0x8C) == 0 &&

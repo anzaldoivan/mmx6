@@ -4,10 +4,10 @@
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
 M2C_UNK start_pad_vibration(M2C_UNK);
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 M2C_UNK func_80029478(M2C_UNK, M2C_UNK, M2C_UNK);
-M2C_UNK apply_object_motion(void*);
-s32 func_8002F288();
+M2C_UNK apply_object_motion();
+void func_8002F288();
 
 void func_800F990C(void* arg0) {
     s32 v;
@@ -18,7 +18,7 @@ void func_800F990C(void* arg0) {
     if ((v < 0 ? -v : v) <= 0x40000) {
         M2C_FIELD(arg0, s32*, 0x28) = 0;
     }
-    func_8002F288(arg0);
+    ((s32(*)())func_8002F288)(arg0);
     if (M2C_FIELD(arg0, u8*, 0x15) == 0) {
         t = M2C_FIELD(arg0, u8*, 0x70) & 1;
     } else {

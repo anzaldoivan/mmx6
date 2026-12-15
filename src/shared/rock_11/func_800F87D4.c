@@ -19,7 +19,7 @@ M2C_UNK set_text_box_seen(M2C_UNK);
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 s32 random_byte();
 void func_800FA4C8(struct X4_MainObj* self);
 extern u8 D_800E9B80[];

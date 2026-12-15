@@ -1,0 +1,9 @@
+// symport self-test symbols (invented addresses)
+D_800100F8 = 0x800100F8; // two words below run 1's end
+D_800100FC = 0x800100FC; // run 1's last word
+D_80010100 = 0x80010100; // at run 1's exclusive end
+func_80010140 = 0x80010140; // type:func size:0x10
+D_80010180 = 0x80010180; // in the gap
+D_80010190 = 0x80010190; // in the gap, filled by hand
+func_80010200 = 0x80010200; // type:func size:0x40
+D_80010400 = 0x80010400; // only a one-word run covers it

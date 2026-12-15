@@ -1,7 +1,7 @@
 // clang-format off
 INCLUDE_ASM("rock_49/nonmatchings/FA000", D_800FA000);
 
-INCLUDE_ASM("rock_49/nonmatchings/FA000", func_800FA004);
+#include "../shared/rock_49/func_800FA004.c"
 // clang-format on
 
 #include "common.h"
@@ -82,7 +82,7 @@ void func_800FA1A8(struct X4_BackgroundObj* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 extern struct X4_BackgroundObj background_objects[3];
 #include "mmx6/state.h"
 

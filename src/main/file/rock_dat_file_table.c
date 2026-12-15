@@ -1,5 +1,5 @@
 // prog main | system boot | range 0x800147D0-0x80014948
-// Shared file: included by src/main/120A0.c, between func_800146F4 and func_8001494C.
+// Shared file: included by src/main/120A0.c, between func_800146F4 and wait_rock_bin_read.
 #include "common.h"
 #include "psyq/libcd.h"
 #define M2C_UNK s32

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "mmx6/version_values.h"
 
 #include "psyq/libsnd.h"
 #include "mmx6/globals.h"
@@ -23,7 +24,7 @@ void func_80016950(void) {
     }
     SsInit();
     SsSetTableSize(&D_800E1560, 3, 8);
-    SsSetTickMode(1);
+    SsSetTickMode(SOUND_TICK_MODE);
     SsUtSetReverbType(0);
 }
 

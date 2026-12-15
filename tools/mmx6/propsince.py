@@ -13,32 +13,64 @@
                              build/us/propagate/shards/<k>.json = {n, fingerprint (sha1 of record()), keys}; when markers
                              1..n share n and fingerprint and their keys cover the current keys -> green.json. Last
                              `PROPSINCE SHARD k of n keys K fingerprint F; markers m of n cover c of C keys [-> green]`.
+  propsince.py record --assemble --except KEY [--except KEY ...]   (container, 3.4 T6) green.json = record() + {excluded:
+                             the KEYs} when the markers with record()'s fingerprint share n and number n, and cover every
+                             current key but the KEYs; rc 1 when a KEY is no current key or a marker covers it, or another
+                             key is uncovered. Last `PROPSINCE ASSEMBLE markers m of n cover c of C keys; excluded e ->
+                             <path>` or `PROPSINCE assemble refused: <why>`.
+  propsince.py record --keys-from FILE --since-log LOG   (container, after `th-propagate-since KEYS=...`, 3.3b T32)
+                             build/us/propagate/green.keys.json = record()'s per-key records of exactly FILE's keys
+                             (whitespace-separated), their files' and every ALL-trigger file's sha1s, the triggers. rc 1
+                             unless LOG's last `PROPAGATE DRY-RUN GROUPED <k> of <K> keys; drift 0` has k = K = the key
+                             count and the per-key `PROPAGATE DRY-RUN <key> gated` lines above it name exactly the keys.
+                             Last `PROPSINCE RECORD KEYS <k> files <f> -> <path>` or `PROPSINCE record refused: <why>`.
+  propsince.py stamp --merge-keys [--stamp PATH]   (host, 3.3b T32) merges green.keys.json (read as stamp reads
+                             green) into the stamp (default since.stamp): its key records and files' sha1s, the
+                             unsynced files to dropped, {commit HEAD, keys} appended to `merged`. rc 1 (stamp unchanged)
+                             when the stamp's commit is not an ancestor of HEAD, the trigger set or a trigger sha1
+                             differs from the stamp's, a merged file's sha1 differs from its HEAD blob, or a file whose
+                             stamp sha1 the merge changes is an input of a key outside the set. Last `PROPSINCE MERGE
+                             <commit12> keys <k> files <f> merges <m> -> <path>` or `PROPSINCE merge refused: <why>`.
   propsince.py stamp         (host) binds green.json (read from /work: `mx.sh run cat`, MX6_VOLUME) to HEAD: rc 1
                              unless every recorded tracked file's sha1 equals its HEAD blob content (`git cat-file
                              --batch`); recorded files git does not sync (ignored: generated in the container) are
                              listed as dropped and never compared. Writes build/us/propagate/since.stamp = {commit,
-                             dropped, green}. Last `PROPSINCE STAMP <commit12> files <f> keys <k> dropped <d>`.
+                             dropped, green, excluded}. Last `PROPSINCE STAMP <commit12> files <f> keys <k> dropped <d>`.
+  propsince.py stamp --except KEY [--except KEY ...]   (host, 3.4 T6) as stamp, for a green.json assembled with exactly
+                             these KEYs excluded (stamp, either form, refuses when green.json's excluded set differs);
+                             the stamp's `excluded` = the KEYs: select lists them until a merge-keys covers them.
   propsince.py select        (host) stdout: the changed keys, one per line, or `ALL`. ALL when there is no stamp, an
                              ALL-trigger file changed, was added or removed (derive_triggers: Makefile, mk/*, the
                              Dockerfile, propagate.py's import + tools/mmx6 script-literal closure, config/ files named
                              in it or Makefile/mk/sdk.mk; never the registry, carve.<prog>.txt, TRIGGER_NOT; 3.1 T23),
                              or the keys would pass 100 KB (one
                              argv element is capped at 128 KB, MAX_ARG_STRLEN). Else the keys with any input changed
-                             (file content, row or carve sha1) plus the current keys absent from the stamp. stderr
+                             (file content, row or carve sha1) plus the current keys absent from the stamp or in its
+                             `excluded` (3.4 T6). stderr
                              `PROPSINCE <k> of <K> keys since <commit12>; <n> inputs changed` (ALL: `PROPSINCE ALL of
                              <K> keys since <commit12>; <reason>`; a changed-trigger reason names every changed
                              trigger, each marked: `trigger changed tool:<path> config:config/<file> ...`, T31).
-  propsince.py --self-test   fixture tree + stamp under .run/<phase>/propsince-selftest/ (deleted at end, pass or fail; <phase> as layout.RUN): no stamp ->
+  propsince.py select --ast-triggers   as select, but a changed .py trigger is cleared when the ast.dump of its text
+                             equals that of its blob at the stamp's commit, that blob's sha1 is the stamp's, and the
+                             stamp's commit is an ancestor of HEAD (comment/blank-line edits; 3.3b T32). The trigger
+                             set is still derived from raw text: a path added in a comment is still ALL.
+  propsince.py triggers    (read-only, 3.4 T21) stdout: derive_triggers() of the tree at the cwd, one path per line,
+                             sorted.
+  propsince.py --self-test  fixture tree + stamp under .run/<phase>/propsince-selftest/ (deleted at end, pass or fail; <phase> as layout.RUN): no stamp ->
                              ALL; a changed member unit -> its key only; Makefile -> ALL; an imported module or a
                              named config file -> ALL; an unreferenced tools/mmx6/new.py, methods-arm.tsv or
                              debt-baseline.txt, public-paths.txt alone -> no keys; a stamp recording public-paths.txt -> no
                              keys; the real tree's triggers hold propagate.py, bank.py, carve.py, Makefile, lack
                              TRIGGER_NOT; docs only -> no keys; a
                              header in one unit's closure -> that key; registry row / carve line -> that key; a key
-                             absent from the stamp -> selected; with git: stamp refused on a HEAD mismatch (read-only).
+                             absent from the stamp -> selected; with git: stamp refused on a HEAD mismatch (read-only);
+                             the fixture as a git repo: --ast-triggers clears a comment edit only, record --keys-from
+                             and merge-keys accept one case and refuse each reason (T32); --assemble/stamp --except
+                             accept one case and refuse each reason, select lists an excluded key until merged (3.4 T6).
                              Ends `PROPSINCE CONTROL OK` (rc 0).
 Firewall G12: paths and sha1s of our own files only.
 """
+import ast
 import hashlib
 import json
 import os
@@ -55,6 +87,9 @@ from paths import BUILD, CONFIG_V  # noqa: E402  (the version axis, 3.3 T37)
 
 GREEN = f"{BUILD}/propagate/green.json"
 STAMP = f"{BUILD}/propagate/since.stamp"
+GREEN_KEYS = f"{BUILD}/propagate/green.keys.json"  # record --keys-from (3.3b T32)
+SINCE_RE = re.compile(r"^PROPAGATE DRY-RUN GROUPED (\d+) of (\d+) keys; drift (\d+)$", re.M)  # propagate.grouped_summary
+KEYLINE_RE = re.compile(r"^PROPAGATE DRY-RUN (\S+) gated \d+ of \d+ members$", re.M)  # propagate.key_verdict
 SELFTEST = os.path.join(layout._phase_run(), "propsince-selftest")  # .run/<phase>/, else .run/
 SHARDS = f"{BUILD}/propagate/shards"
 # ALL-trigger set, derived (3.1 T23; was TRIGGER_DIRS mk/ tools/mmx6/ tools/docker/ config/): Makefile, mk/*, the
@@ -66,8 +101,13 @@ TRIGGER_TEXTS = ("Makefile", "mk/sdk.mk")  # scanned for tools/mmx6 and config/ 
 TRIGGER_EXTRA = ()  # files a propagate run opens that the derivation misses (audit-hook check, 3.1 T23.c1)
 # Named by a closure module's other CLI only, never opened by a propagate run (audit hook, 3.1 T23.c1; R159):
 # cards.py --arm (imported by gate.py), psxd_floor.py debt (propagate uses its marker counts), psxd_floor.py's public
-# projection (PUBLIC_PATHS, 3.3 T40). Dropped on both sides: derived now and a stamp's recorded triggers/files.
-TRIGGER_NOT = ("config/methods-arm.tsv", "config/debt-baseline.txt", "config/public-paths.txt")
+# projection (PUBLIC_PATHS, 3.3 T40), tools/mmx6/badges.py (only the Makefile `badges:` target names it; no
+# propagate run opens it or its pyc, only the worker-tree copy: audit hook, 3.5b T12.c1),
+# tools/mmx6/ghidra/roundtrip.sh (only the Makefile `ghidra-roundtrip` target names it; no propagate run opens or
+# runs it, only the worker-tree copy: audit hook, 3.6 T3.c2). Dropped on both sides: derived now and a stamp's
+# recorded triggers/files.
+TRIGGER_NOT = ("config/methods-arm.tsv", "config/debt-baseline.txt", "config/public-paths.txt",
+               "tools/mmx6/badges.py", "tools/mmx6/ghidra/roundtrip.sh")
 IMPORT_RE = re.compile(r"^\s*(?:from\s+([\w.]+)\s+import\b|import\s+([\w., ]+?)\s*(?:#|$))", re.M)
 SCRIPT_RE = re.compile(r"tools/mmx6/[\w/]+\.(?:py|sh)\b")
 CONFIG_RE = re.compile(r"config/(?:[\w.\-%*/]|\$\([^)\s]*\)|\{[^}\s]*\}|\$[*@<])+")
@@ -154,11 +194,11 @@ def derive_triggers(root="."):
                   and os.path.isfile(os.path.join(root, p)))
 
 
-def git_lines(*args):
+def git_lines(*args, cwd=None):
     """git output split on NUL, or None without git / outside a work tree."""
     if not shutil.which("git"):
         return None
-    r = subprocess.run(["git", *args], capture_output=True)
+    r = subprocess.run(["git", *args], capture_output=True, cwd=cwd)
     if r.returncode:
         return None
     return [x for x in r.stdout.decode().split("\0") if x]
@@ -273,13 +313,13 @@ def record(root="."):
     return {"version": 1, "files": dict(sorted(files.items())), "triggers": triggers, "keys": keys}
 
 
-def head_mismatch(files, tracked):
+def head_mismatch(files, tracked, cwd=None):
     """[path] of recorded tracked files whose sha1 differs from the HEAD blob (one `git cat-file --batch`)."""
     paths = sorted(p for p in files if p in tracked)
     if not paths:
         return []
     r = subprocess.run(["git", "cat-file", "--batch"], input="".join(f"HEAD:{p}\n" for p in paths).encode(),
-                       capture_output=True, check=True)
+                       capture_output=True, check=True, cwd=cwd)
     out, buf, i = [], r.stdout, 0
     for p in paths:
         j = buf.index(b"\n", i)
@@ -295,35 +335,157 @@ def head_mismatch(files, tracked):
     return out
 
 
-def stamp():
+def make_stamp(green, excluded=(), root="."):
+    """(stamp dict | None, why): green bound to HEAD at root; None when green's `excluded` set differs from excluded
+    (stamp --except, 3.4 T6) or a recorded tracked file differs from its HEAD blob (the first 10 printed)."""
+    excl, gex = sorted(set(excluded)), sorted(set(green.get("excluded", [])))
+    if excl != gex:
+        return None, f"green.json excludes [{' '.join(gex)}], --except names [{' '.join(excl)}]"
+    synced = git_lines("ls-files", "-co", "--exclude-standard", "-z", cwd=root)
+    tracked = git_lines("ls-files", "-z", cwd=root)
+    head = git_lines("rev-parse", "HEAD", cwd=root)
+    if synced is None or tracked is None or not head:
+        return None, "needs git (host)"
+    synced, tracked, commit = set(synced), set(tracked), head[0].strip()
+    dropped = sorted(p for p in green["files"] if p not in synced)
+    bad = head_mismatch(green["files"], tracked, cwd=root)
+    for p in bad[:10]:
+        print(f"PROPSINCE stamp refused {p}: recorded sha1 != HEAD")
+    if bad:
+        return None, f"{len(bad)} recorded files differ from HEAD {commit[:12]}"
+    return {"commit": commit, "dropped": dropped, "green": green, "excluded": excl}, ""
+
+
+def stamp(excluded=()):
     r = subprocess.run(["bash", "tools/docker/mx.sh", "run", "cat", GREEN], capture_output=True)
     if r.returncode != 0:
         print(f"PROPSINCE stamp refused: no {GREEN} in /work (mx.sh run cat rc {r.returncode})")
         return 1
     green = json.loads(r.stdout)
-    synced = git_lines("ls-files", "-co", "--exclude-standard", "-z")
-    tracked = git_lines("ls-files", "-z")
-    head = git_lines("rev-parse", "HEAD")
-    if synced is None or tracked is None or not head:
-        print("PROPSINCE stamp refused: needs git (host)")
-        return 1
-    synced, tracked, commit = set(synced), set(tracked), head[0].strip()
-    dropped = sorted(p for p in green["files"] if p not in synced)
-    bad = head_mismatch(green["files"], tracked)
-    for p in bad[:10]:
-        print(f"PROPSINCE stamp refused {p}: recorded sha1 != HEAD")
-    if bad:
-        print(f"PROPSINCE stamp refused: {len(bad)} recorded files differ from HEAD {commit[:12]}")
+    st, why = make_stamp(green, excluded)
+    if st is None:
+        print(f"PROPSINCE stamp refused: {why}")
         return 1
     os.makedirs(os.path.dirname(STAMP), exist_ok=True)
     with open(STAMP, "w") as f:
-        json.dump({"commit": commit, "dropped": dropped, "green": green}, f)
-    print(f"PROPSINCE STAMP {commit[:12]} files {len(green['files'])} keys {len(green['keys'])} dropped {len(dropped)}")
+        json.dump(st, f)
+    commit, dropped = st["commit"], st["dropped"]
+    print(f"PROPSINCE STAMP {commit[:12]} files {len(green['files'])} keys {len(green['keys'])} dropped {len(dropped)}"
+          + (f" excluded {len(st['excluded'])}" if st["excluded"] else ""))
     return 0
 
 
-def select(st, root=".", triggers_now=None):
-    """(['ALL'] | [keys], stderr line). st: the stamp dict or None; triggers_now: the current ALL-trigger paths."""
+def record_keys(keys, log, root="."):
+    """(green.keys.json dict | None, why): record()'s per-key records of exactly keys, the sha1s of their files and of
+    every ALL-trigger file, the triggers; None unless log's last GROUPED line is `<n> of <n> keys; drift 0` (n = the key
+    count) and the per-key lines between it and the GROUPED line before it name exactly keys (3.3b T32)."""
+    keys = sorted(set(keys))
+    ms = list(SINCE_RE.finditer(log))
+    if not keys:
+        return None, "no keys in the keys file"
+    if not ms:
+        return None, "no `PROPAGATE DRY-RUN GROUPED` line in the since log"
+    m = ms[-1]
+    if tuple(map(int, m.groups())) != (len(keys), len(keys), 0):
+        return None, f"since step `{m.group(0)}`, want {len(keys)} of {len(keys)} keys; drift 0"
+    named = set(KEYLINE_RE.findall(log, ms[-2].end() if len(ms) > 1 else 0, m.start()))
+    if named != set(keys):
+        return None, (f"the since step's per-key lines name {len(named)} keys, the keys file {len(keys)}; "
+                      f"{len(set(keys) - named)} not re-gated, {len(named - set(keys))} not listed")
+    green = record(root)
+    miss = [k for k in keys if k not in green["keys"]]
+    if miss:
+        return None, f"{len(miss)} keys are no current registry key (first {miss[0]})"
+    kr = {k: green["keys"][k] for k in keys}
+    fs = sorted({p for v in kr.values() for p in v["files"]} | set(green["triggers"]))
+    return {"version": 1, "files": {p: green["files"][p] for p in fs}, "triggers": green["triggers"], "keys": kr}, ""
+
+
+def is_ancestor(commit, root="."):
+    """commit is an ancestor of (or is) HEAD in the repository at root; False for an unknown commit (T27 F10c)."""
+    r = subprocess.run(["git", "merge-base", "--is-ancestor", commit, "HEAD"], cwd=root, capture_output=True)
+    return r.returncode == 0
+
+
+def merge_keys(st, kg, root="."):
+    """(new stamp | None, why): kg's key records and files' sha1s merged into stamp st, {commit HEAD, keys} appended
+    to st['merged']; None on the first refusal (see the module doc, stamp --merge-keys; 3.3b T32)."""
+    tracked = git_lines("ls-files", "-z", cwd=root)
+    synced = git_lines("ls-files", "-co", "--exclude-standard", "-z", cwd=root)
+    head = git_lines("rev-parse", "HEAD", cwd=root)
+    if tracked is None or synced is None or not head:
+        return None, "needs git (host)"
+    head, green, dropped = head[0].strip(), st["green"], set(st["dropped"])
+    if not is_ancestor(st["commit"], root):
+        return None, f"stamp commit {st['commit'][:12]} is not an ancestor of HEAD {head[:12]}"
+    skip = dropped | set(TRIGGER_NOT)
+    t_st = {p for p in green["triggers"] if p not in skip}
+    t_kg = {p for p in kg["triggers"] if p not in skip}
+    if t_st != t_kg:
+        d = sorted(t_st ^ t_kg)
+        return None, f"trigger set differs from the stamp's: {'added' if d[0] in t_kg else 'removed'} {d[0]} ({len(d)} paths)"
+    moved = [p for p in sorted(t_st) if kg["files"].get(p) != green["files"].get(p)]
+    if moved:
+        return None, f"trigger sha1 differs from the stamp's: {' '.join(moved[:5])} ({len(moved)} triggers)"
+    bad = head_mismatch(kg["files"], set(tracked), cwd=root)
+    if bad:
+        return None, f"{len(bad)} merged files differ from HEAD {head[:12]}: {' '.join(bad[:5])}"
+    keys = set(kg["keys"])
+    changed = {p for p, s in kg["files"].items() if green["files"].get(p) != s}
+    out = sorted((p, k) for k, v in green["keys"].items() if k not in keys for p in v["files"] if p in changed)
+    if out:
+        return None, (f"{out[0][0]} (sha1 changed by the merge) is an input of key {out[0][1][:12]} outside the set "
+                      f"({len(out)} file-key pairs)")
+    new = dict(st, dropped=sorted(dropped | {p for p in kg["files"] if p not in set(synced)}),
+               green=dict(green, files=dict(sorted({**green["files"], **kg["files"]}.items())),
+                          keys={**green["keys"], **kg["keys"]}),
+               merged=st.get("merged", []) + [{"commit": head, "keys": sorted(keys)}],
+               excluded=sorted(set(st.get("excluded", [])) - keys))  # a merged key is covered again (3.4 T6)
+    return new, ""
+
+
+def stamp_merge(path=STAMP):
+    """stamp --merge-keys: merge_keys of green.keys.json (from /work, as stamp reads green) into the stamp at path."""
+    r = subprocess.run(["bash", "tools/docker/mx.sh", "run", "cat", GREEN_KEYS], capture_output=True)
+    if r.returncode != 0:
+        print(f"PROPSINCE merge refused: no {GREEN_KEYS} in /work (mx.sh run cat rc {r.returncode})")
+        return 1
+    if not os.path.isfile(path):
+        print(f"PROPSINCE merge refused: no stamp {path}")
+        return 1
+    with open(path) as f:
+        st = json.load(f)
+    new, why = merge_keys(st, json.loads(r.stdout), ".")
+    if new is None:
+        print(f"PROPSINCE merge refused: {why}")
+        return 1
+    with open(path, "w") as f:
+        json.dump(new, f)
+    print(f"PROPSINCE MERGE {new['merged'][-1]['commit'][:12]} keys {len(new['merged'][-1]['keys'])} files "
+          f"{len(new['green']['files'])} merges {len(new['merged'])} -> {path}")
+    return 0
+
+
+def ast_same(root, p, commit, sha):
+    """a .py file at root whose text parses to the ast.dump of its blob at commit, that blob's sha1 being sha."""
+    r = subprocess.run(["git", "cat-file", "blob", f"{commit}:{p}"], cwd=root, capture_output=True)
+    if r.returncode or hashlib.sha1(r.stdout).hexdigest() != sha:
+        return False
+    try:
+        with open(os.path.join(root, p), "rb") as f:
+            cur = f.read()
+        # a shebang is a comment to ast but picks the interpreter when the file runs: it must be byte-equal
+        if (cur.startswith(b"#!") or r.stdout.startswith(b"#!")) and \
+                cur.split(b"\n", 1)[0] != r.stdout.split(b"\n", 1)[0]:
+            return False
+        return ast.dump(ast.parse(cur)) == ast.dump(ast.parse(r.stdout))
+    except (OSError, SyntaxError, ValueError):
+        return False
+
+
+def select(st, root=".", triggers_now=None, ast_triggers=False):
+    """(['ALL'] | [keys], stderr line). st: the stamp dict or None; triggers_now: the current ALL-trigger paths;
+    ast_triggers: clear a changed .py trigger that ast_same holds at the stamp's commit, an ancestor of HEAD (T32)."""
     reg = propagate.registry_rows(os.path.join(root, propagate.bank.REGISTRY))
     now = keys_now(reg)
     if st is None:
@@ -332,6 +494,7 @@ def select(st, root=".", triggers_now=None):
     files = {p: s for p, s in green["files"].items() if p not in dropped and p not in TRIGGER_NOT}
     trig_then = {p for p in green["triggers"] if p not in dropped and p not in TRIGGER_NOT}  # older stamps (T40)
     trig_now = set(derive_triggers(root) if triggers_now is None else triggers_now)
+    excl = set(st.get("excluded", []))  # stamp --except: listed until a later green stamp covers them (3.4 T6)
 
     def all_(why):
         return ["ALL"], f"PROPSINCE ALL of {len(now)} keys since {since}; {why}"
@@ -340,6 +503,8 @@ def select(st, root=".", triggers_now=None):
         d = sorted(trig_then ^ trig_now)
         return all_(f"trigger {'added' if d[0] in trig_now else 'removed'} {d[0]}")
     moved = [p for p in sorted(trig_then) if sha1_file(os.path.join(root, p)) != files[p]]
+    if ast_triggers and moved and is_ancestor(st["commit"], root):
+        moved = [p for p in moved if not (p.endswith(".py") and ast_same(root, p, st["commit"], files[p]))]
     if moved:  # every changed trigger, marked config: (config/) or tool: (the rest) (T31)
         return all_("trigger changed " + " ".join(f"{'config' if p.startswith('config/') else 'tool'}:{p}"
                                                   for p in moved))
@@ -347,7 +512,7 @@ def select(st, root=".", triggers_now=None):
     sel, carves, nrow = [], {}, 0
     for key in now:
         k = green["keys"].get(key)
-        if k is None:
+        if k is None or key in excl:
             sel.append(key)
             continue
         hit = any(p in changed for p in k["files"])
@@ -360,14 +525,14 @@ def select(st, root=".", triggers_now=None):
     return sel, f"PROPSINCE {len(sel)} of {len(now)} keys since {since}; {len(changed) + nrow} inputs changed"
 
 
-def cmd_select():
+def cmd_select(ast_triggers=False):
     st = None
     if os.path.isfile(STAMP):
         with open(STAMP) as f:
             st = json.load(f)
     synced = git_lines("ls-files", "-co", "--exclude-standard", "-z")
     trig = [p for p in derive_triggers(".") if p in set(synced)] if synced is not None else None
-    out, line = select(st, ".", trig)
+    out, line = select(st, ".", trig, ast_triggers)
     print("\n".join(out))
     print(line, file=sys.stderr)
     return 0
@@ -414,15 +579,17 @@ def self_test():
         with open(p, "w") as f:
             f.write(text)
 
-    def check(name, st, want, edits=(), line_has=None):
+    now = dict(FIX)  # what check restores an edited file to (the T32 git section commits other texts)
+
+    def check(name, st, want, edits=(), line_has=None, ast_triggers=False):
         for rel, text in edits:
             put(rel, text)
-        got, line = select(st, base)
+        got, line = select(st, base, None, ast_triggers)
         if line_has is not None and line_has not in line:  # the stderr line's wording (T31)
             got = got + [f"line `{line}`"]
         for rel, _ in edits:
-            if rel in FIX:
-                put(rel, FIX[rel])
+            if rel in now:
+                put(rel, now[rel])
             else:
                 os.remove(os.path.join(base, rel))
         ok = got == want
@@ -482,6 +649,10 @@ def self_test():
                 fails.append("stamp")
         else:
             print("PROPSINCE control stamp HEAD mismatch: skipped (no git)")
+        if shutil.which("git"):
+            fails += self_test_git(base, put, now, check)
+        else:
+            print("PROPSINCE control T32 git fixture: skipped (no git)")
     finally:
         shutil.rmtree(base, ignore_errors=True)
     if fails:
@@ -489,6 +660,120 @@ def self_test():
         return 1
     print("PROPSINCE CONTROL OK")
     return 0
+
+
+def self_test_git(base, put, now, check):
+    """T32: the fixture committed as its own git repo (cwd base): --ast-triggers, record --keys-from, merge-keys. Each
+    accepted case would fail with its flag ignored; each refusal reason planted alone. [failed names]"""
+    fails = []
+
+    def ok_(name, ok, detail):
+        print(f"PROPSINCE control {name}: {detail} {'ok' if ok else 'FAIL'}")
+        if not ok:
+            fails.append(name)
+
+    def g(*a):
+        return subprocess.run(["git", "-c", "user.name=propsince", "-c", "user.email=propsince@selftest", "-c",
+                               "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", *a], cwd=base,
+                              capture_output=True, check=True).stdout.decode().strip()
+
+    t, a_c, h = "tools/mmx6/t.py", "src/P/A.c", "include/common.h"
+    now[t], now["config/z.txt"] = '"""t: doc."""\nT = "a"\n', "# z\n"
+    for rel in (t, "config/z.txt"):
+        put(rel, now[rel])
+    g("init", "-q")
+    g("add", "-A")
+    g("commit", "-q", "-m", "propsince self-test fixture")
+    head = g("rev-parse", "HEAD")
+    st = {"commit": head, "dropped": [], "green": record(base)}
+    cmt = (t, now[t] + "\n# comment only\n")
+    check("ast: comment edit without the flag", st, ["ALL"], [cmt], "tool:" + t)
+    check("ast: comment edit cleared", st, [], [cmt], None, True)
+    check("ast: code edit kept", st, ["ALL"], [(t, now[t] + "U = 1\n")], "tool:" + t, True)
+    check("ast: string-literal edit kept", st, ["ALL"], [(t, now[t].replace('"a"', '"b"'))], "tool:" + t, True)
+    check("ast: docstring edit kept", st, ["ALL"], [(t, now[t].replace("doc.", "doc 2."))], "tool:" + t, True)
+    check("ast: path in a comment (set change)", st, ["ALL"], [(t, now[t] + "# config/z.txt\n")],
+          "trigger added config/z.txt", True)
+    check("ast: non-.py trigger comment kept", st, ["ALL"], [("Makefile", now["Makefile"] + "# c\n")],
+          "tool:Makefile", True)
+    check("ast: shebang edit kept", st, ["ALL"], [(t, "#!/usr/bin/env python2\n" + now[t])], "tool:" + t, True)
+    check("ast: foreign stamp commit", {**st, "commit": "e" * 40}, ["ALL"], [cmt], "tool:" + t, True)
+    wrong = dict(st, green=dict(st["green"], files=dict(st["green"]["files"], **{t: sha1_text(now[t] + "# x\n")})))
+    check("ast: wrong-sha blob", wrong, ["ALL"], [cmt], "tool:" + t, True)
+
+    def log(ks, k, n, d):
+        return "".join(f"PROPAGATE DRY-RUN {x} gated 1 of 1 members\n" for x in ks) + \
+            f"PROPAGATE DRY-RUN GROUPED {k} of {n} keys; drift {d}\n"
+
+    kg, why = record_keys(["ka"], "noise\n" + log(["kb"], 1, 1, 0) + log(["ka"], 1, 1, 0), base)
+    ok_("record --keys-from: exactly the listed key", kg is not None and sorted(kg["keys"]) == ["ka"]
+        and kg["keys"]["ka"] == st["green"]["keys"]["ka"] and kg["triggers"] == st["green"]["triggers"],
+        why or f"keys {sorted(kg['keys'])}")
+    for name, ks, text in (("count", ["ka"], log(["ka", "kb"], 2, 2, 0)), ("drift", ["ka"], log(["ka"], 1, 1, 1)),
+                           ("a key failed", ["ka", "kb"], log(["ka", "kb"], 1, 2, 0)),
+                           ("no since line", ["ka"], "PROPAGATE DRY-RUN ka gated 1 of 1 members\n"),
+                           ("other keys", ["ka"], log(["kb"], 1, 1, 0)),
+                           ("no registry key", ["kz"], log(["kz"], 1, 1, 0))):
+        kg2, why = record_keys(ks, text, base)
+        ok_(f"record --keys-from refused ({name})", kg2 is None, why or "accepted")
+    put(a_c, now[a_c] + "/* dirty */\n")
+    dirty, _ = record_keys(["ka"], log(["ka"], 1, 1, 0), base)
+    put(a_c, now[a_c])
+
+    def aged(p):
+        return dict(st, green=dict(st["green"], files=dict(st["green"]["files"], **{p: "0" * 40})))
+
+    m, why = merge_keys(aged(a_c), kg, base)
+    ok_("merge-keys accepted", m is not None and m["merged"] == [{"commit": head, "keys": ["ka"]}]
+        and select(aged(a_c), base)[0] == ["ka"] and select(m, base)[0] == [],
+        why or f"select before {select(aged(a_c), base)[0]} after {select(m, base)[0]}")
+    for name, s, k in (("foreign stamp commit", {**st, "commit": "e" * 40}, kg),
+                       ("trigger set", dict(st, green=dict(st["green"], triggers=[
+                           p for p in st["green"]["triggers"] if p != "Makefile"])), kg),
+                       ("trigger sha1", aged("Makefile"), kg), ("HEAD blob", st, dirty),
+                       ("input of a key outside the set", aged(h), kg)):
+        m, why = merge_keys(s, k, base)
+        ok_(f"merge-keys refused ({name})", m is None, why or "accepted")
+    self_test_except(base, st, record_keys(["kb"], log(["kb"], 1, 1, 0), base)[0], ok_)
+    return fails
+
+
+def self_test_except(base, st, kgb, ok_):
+    """3.4 T6: record --assemble --except / stamp --except, one plant per guard (each red on the pre-T6 code):
+    the excluded key in the stamp (1), select lists it until a merge covers it (2), assemble refuses a covered or
+    unknown --except key and an uncovered key not named, stamp refuses an excluded set unlike green's (3). ok_
+    records each result (self_test_git's)."""
+    green = st["green"]
+    fp = sha1_text(json.dumps(green, sort_keys=True))
+
+    def mk(*cover):  # markers 1..len(cover) of one run on this tree
+        return [{"n": len(cover), "fingerprint": fp, "keys": list(c)} for c in cover]
+
+    out, why = assemble(green, mk(["ka"], []), ["kb"])
+    ok_("except: assemble accepted", out is not None and out.get("excluded") == ["kb"]
+        and {k: v for k, v in out.items() if k != "excluded"} == green, why or f"excluded {out.get('excluded')}")
+    for name, ms, ex, want in (("covered key", mk(["ka"], ["kb"]), ["kb"], "is covered green"),
+                               ("unknown key", mk(["ka"], ["kb"]), ["kz"], "is no current key"),
+                               ("other key uncovered", mk([], []), ["kb"], "uncovered and not excluded (first ka)"),
+                               ("foreign fingerprint", [dict(m, fingerprint="0" * 40) for m in mk(["ka"], [])],
+                                ["kb"], "0 markers carry"),
+                               ("no --except", mk(["ka"], []), [], "no --except key")):
+        out, why = assemble(green, ms, ex)
+        ok_(f"except: assemble refused ({name})", out is None and want in why, why or "accepted")
+    gx = dict(green, excluded=["kb"])
+    s1, why = make_stamp(gx, ["kb"], base)
+    ok_("except: stamp writes excluded", s1 is not None and s1.get("excluded") == ["kb"],
+        why or f"excluded {s1.get('excluded')}")
+    for name, g_, ex in (("plain stamp of an excluded green", gx, []), ("--except unlike green's", gx, ["ka"]),
+                         ("--except on a full green", green, ["kb"])):
+        s2, why = make_stamp(g_, ex, base)
+        ok_(f"except: stamp refused ({name})", s2 is None and "--except names" in why, why or "accepted")
+    if s1 is not None:
+        got = select(s1, base)[0]
+        ok_("except: select lists the excluded key", got == ["kb"], " ".join(got) or "(none)")
+        m, why = merge_keys(s1, kgb, base)
+        got = select(m, base)[0] if m is not None else [why]
+        ok_("except: merged key covered again", got == [] and m.get("excluded") == [], " ".join(got) or "(none)")
 
 
 def record_shard(k, n, keys):
@@ -518,6 +803,37 @@ def record_shard(k, n, keys):
     return 0
 
 
+def assemble(green, markers, excluded):
+    """(green.json dict | None, why): record --assemble --except (3.4 T6). markers: the shard marker dicts on disk;
+    those with green's fingerprint must share n and number n; their keys must cover every current key but excluded;
+    an excluded key must be current and covered by no such marker. green + {excluded} on success."""
+    fp = sha1_text(json.dumps(green, sort_keys=True))
+    ms = [m for m in markers if m.get("fingerprint") == fp]
+    ns = sorted({m.get("n") for m in ms}, key=str)
+    if len(ns) != 1 or len(ms) != ns[0]:
+        return None, f"{len(ms)} markers carry fingerprint {fp[:12]}, n {' '.join(map(str, ns)) or '-'}"
+    now, excl = set(green["keys"]), set(excluded)
+    cover = set().union(*(m.get("keys", []) for m in ms))
+    if not excl:
+        return None, "no --except key"
+    if excl - now:
+        return None, f"--except {sorted(excl - now)[0]} is no current key ({len(excl - now)})"
+    if excl & cover:
+        return None, f"--except {sorted(excl & cover)[0]} is covered green by a marker ({len(excl & cover)})"
+    miss = sorted(now - cover - excl)
+    if miss:
+        return None, f"{len(miss)} keys uncovered and not excluded (first {miss[0]})"
+    return dict(green, excluded=sorted(excl)), f"markers {len(ms)} of {ns[0]} cover {len(now & cover)} of {len(now)} keys"
+
+
+def excepts(a):
+    """the KEYs of `--except KEY [--except KEY ...]`, or [] when a is not exactly that."""
+    if not a or len(a) % 2 or any(a[i] != "--except" or not a[i + 1] or a[i + 1].startswith("-")
+                                  for i in range(0, len(a), 2)):
+        return []
+    return a[1::2]
+
+
 def main():
     a = sys.argv[1:]
     if a == ["--self-test"]:
@@ -531,11 +847,52 @@ def main():
         return 0
     if len(a) == 5 and a[:2] == ["record", "--shard"] and a[3] == "--of" and a[2].isdigit() and a[4].isdigit():
         return record_shard(int(a[2]), int(a[4]), sorted({l.strip() for l in sys.stdin if l.strip()}))
+    if len(a) == 5 and a[0] == "record" and a[1] == "--keys-from" and a[3] == "--since-log":
+        with open(a[2]) as f:
+            keys = f.read().split()
+        with open(a[4], errors="replace") as f:
+            kg, why = record_keys(keys, f.read())
+        if kg is None:
+            print(f"PROPSINCE record refused: {why}")
+            return 1
+        os.makedirs(os.path.dirname(GREEN_KEYS), exist_ok=True)
+        with open(GREEN_KEYS, "w") as f:
+            json.dump(kg, f)
+        print(f"PROPSINCE RECORD KEYS {len(kg['keys'])} files {len(kg['files'])} -> {GREEN_KEYS}")
+        return 0
     if a == ["stamp"]:
         return stamp()
+    ex = excepts(a[2:] if a[:2] == ["record", "--assemble"] else a[1:] if a[:1] == ["stamp"] else [])
+    if a[:2] == ["record", "--assemble"] and ex:
+        green, ms = record("."), []
+        for name in sorted(os.listdir(SHARDS)) if os.path.isdir(SHARDS) else []:
+            if re.fullmatch(r"\d+\.json", name):
+                try:
+                    with open(os.path.join(SHARDS, name)) as f:
+                        ms.append(json.load(f))
+                except (OSError, ValueError):
+                    continue
+        out, why = assemble(green, ms, ex)
+        if out is None:
+            print(f"PROPSINCE assemble refused: {why}")
+            return 1
+        with open(GREEN, "w") as f:
+            json.dump(out, f)
+        print(f"PROPSINCE ASSEMBLE {why}; excluded {len(out['excluded'])} -> {GREEN}")
+        return 0
+    if a[:1] == ["stamp"] and ex:
+        return stamp(ex)
+    if a[:2] == ["stamp", "--merge-keys"] and (len(a) == 2 or (len(a) == 4 and a[2] == "--stamp")):
+        return stamp_merge(a[3] if len(a) == 4 else STAMP)
+    if a == ["triggers"]:
+        print("\n".join(derive_triggers(".")))
+        return 0
     if a == ["select"]:
         return cmd_select()
-    print("usage: propsince.py record [--shard k --of n] | stamp | select | --self-test", file=sys.stderr)
+    if a == ["select", "--ast-triggers"]:
+        return cmd_select(True)
+    print("usage: propsince.py record [--shard k --of n | --assemble --except KEY...] | stamp [--except KEY...] | "
+          "select | triggers | --self-test", file=sys.stderr)  # new flags: doc
     return 2
 
 

@@ -72,7 +72,7 @@ The consumer is `tools/mmx6/boundcheck.py`. Every forced edge below is a subsegm
   start is refused too. The exe today has these carves: jtbl 0x80011378 → 32208, opt 120A0 at 0x80032208
   (TU 32208, game lane).
 
-## Checks run on the result (snapshot 2026-10-01, scratch .run/t3/segcount.py, T3)
+## Checks run on the result (snapshot 2026-10-01, T3, script docs/ops/segmentation.segcount.py)
 - The overlaps in the boundaries.txt header = 4 = 3 contained (SSCLOSE ⊃ SSSNC, SSSTART ⊃ S_IH, SSSTOP ⊃ PLAY) + 1
   weak (VM_VIB vs 2MBYTE).
 - The exe has 47 jtbl tables: 41 in game TUs, 6 in lib TUs, 0 with no func. The dispatch-TU order along rodata
@@ -81,7 +81,7 @@ The consumer is `tools/mmx6/boundcheck.py`. Every forced edge below is a subsegm
 - The last exe lib span `LIBPAD.LIB/PDRESRES.OBJ` ends at 0x8006D5D4, 4 B past the T2 yaml text end 0x8006D5D0.
 
 ## TU counts per program
-This table is a snapshot (2026-10-01, T3, the scratch `.run/t3/segcount.py`). The live TUs are the subsegments of
+This table is a snapshot (2026-10-01, T3, `docs/ops/segmentation.segcount.py`). The live TUs are the subsegments of
 `config/us/<bin>.yaml`. The TUs column is lib + gap. The weak column counts the rows not split. The jtbl column counts the table rows,
 including inside-table labels.
 

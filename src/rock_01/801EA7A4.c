@@ -242,8 +242,8 @@ void func_801EABB4(u8* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK animate_object();
+s32 play_sound();
+void animate_object();
 void* func_8002C32C();
 s32 player_check_dash_jump_walk(struct X4_PlayerObj* self);
 void func_801ECE60(void* arg0);
@@ -306,10 +306,10 @@ void func_801EACAC(u8* arg0) {
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK animate_object();
+s32 play_sound();
+void animate_object();
 s32 random_byte();
-s32 func_80039C40(void*);
+s32 player_check_dash_jump(void*);
 s32 check_crouch_input(void*);
 M2C_UNK player_set_animation(void*, M2C_UNK);
 M2C_UNK player_clear_dash();
@@ -320,7 +320,7 @@ s32 func_801ECCD4(void*);
 M2C_UNK func_801ECD3C(void*);
 M2C_UNK func_801ECD54(void*, M2C_UNK);
 M2C_UNK func_801ECD90(void*, M2C_UNK);
-s32 func_801ECE08(void*);
+s32 player_check_ladder_crouch_walk(void*);
 void func_801ECE60(void* arg0);
 void func_801EAE7C(void* arg0);
 
@@ -406,7 +406,7 @@ void func_801EAE7C(void* arg0) {
     if (F_S8(arg0, 0xD3) == 0) {
         F_U8(arg0, 0x8E) = 0;
         if (!(F_U8(arg0, 0x45) & 1)) {
-            if (func_80039C40(arg0) != 0) {
+            if (player_check_dash_jump(arg0) != 0) {
                 return;
             }
             if (F_S8(arg0, 0xCB) < 2) {
@@ -420,7 +420,7 @@ void func_801EAE7C(void* arg0) {
                     if (func_801EAE7C_try_c(arg0)) {
                         return;
                     }
-                    if (func_801ECE08(arg0) != 0) {
+                    if (player_check_ladder_crouch_walk(arg0) != 0) {
                         return;
                     }
                 }
@@ -436,15 +436,15 @@ void func_801EAE7C(void* arg0) {
 #undef F_U16
 
 // clang-format off
-INCLUDE_ASM("rock_01/nonmatchings/1EA000", func_801EB12C);
+#include "../shared/rock_01/func_801EB12C.c"
 // clang-format on
 
 #include "common.h"
 #include "mmx6/x4.h"
 #define M2C_UNK s32
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK animate_object();
+s32 play_sound();
+void animate_object();
 s32 select_air_dash(void*);
 s32 try_enter_wall_cling(void*);
 M2C_UNK player_set_animation(void*, M2C_UNK);
@@ -553,14 +553,14 @@ void func_801EB324(s8* p) {
 #undef S32
 
 // clang-format off
-INCLUDE_ASM("rock_01/nonmatchings/1EA000", func_801EB5F8);
+#include "../shared/rock_01/func_801EB5F8.c"
 // clang-format on
 
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK animate_object();
+s32 play_sound();
+void animate_object();
 s32 random_byte();
 s32 func_8003A5D8();
 M2C_UNK player_enter_ladder_climb_up(void*);
@@ -713,9 +713,9 @@ void func_801EBA7C(void* arg0) {
 #include "mmx6/globals.h"
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 s32 random_byte();
-s32 func_80039C40(void*);
+s32 player_check_dash_jump(void*);
 s32 check_crouch_input(void*);
 s32 check_walk_start_input(void*);
 s32 try_enter_ladder(void*);
@@ -774,7 +774,7 @@ static inline s32 func_801EBC60_h3(void* arg0) {
 void func_801EBC60(void* arg0) {
     if (M2C_FIELD(arg0, s8*, 0xD3) == 0) {
         M2C_FIELD(arg0, u8*, 0x8E) = 0;
-        if (func_80039C40(arg0) != 0) {
+        if (player_check_dash_jump(arg0) != 0) {
             return;
         }
         if (M2C_FIELD(arg0, u8*, 0x45) & 0x40) {
@@ -826,7 +826,7 @@ s32 try_start_rekkoha(void* arg0) {
 
 s32 func_801ECCD4(void*);
 M2C_UNK player_set_animation(void*, M2C_UNK);
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 s32 random_byte();
 M2C_UNK play_sound_unless_low_health(void*, M2C_UNK);
 void func_801EAE7C(void* arg0);
@@ -887,7 +887,7 @@ s32 func_801EBEDC(u8* arg0) {
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 M2C_UNK player_set_animation(void*, M2C_UNK);
 void func_801EB324(s8* p);
 s32 func_801ECCD4(void*);
@@ -920,10 +920,10 @@ s32 func_801EBF94(void* arg0) {
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 M2C_UNK player_set_animation(void*, M2C_UNK);
 s32 func_801EA34C(void* arg0);
-void func_801EB5F8(void*);
+void func_801EB5F8(s8* p);
 s32 func_801ECCD4(void*);
 
 #define F_S8(p, o) (*(s8*)((u8*)(p) + (o)))
@@ -964,7 +964,7 @@ s32 func_801EC028(void* arg0) {
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 s32 random_byte();
 M2C_UNK player_set_animation(void*, M2C_UNK);
 M2C_UNK play_sound_unless_low_health(void*, M2C_UNK);
@@ -993,7 +993,7 @@ s32 func_801EC0F0(void* arg0) {
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 s32 random_byte();
 M2C_UNK player_set_animation(void*, M2C_UNK);
 M2C_UNK play_sound_unless_low_health(void*, M2C_UNK);
@@ -1020,7 +1020,7 @@ s32 func_801EC178(void* arg0) {
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 s32 random_byte();
 M2C_UNK player_set_animation(void*, M2C_UNK);
 M2C_UNK play_sound_unless_low_health(void*, M2C_UNK);
@@ -1052,7 +1052,7 @@ s32 func_801EC1F8(s8* p) {
 #include "mmx6/x4.h"
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 M2C_UNK player_set_animation(void*, M2C_UNK);
 M2C_UNK play_sound_unless_low_health(void*, M2C_UNK);
 
@@ -1080,7 +1080,7 @@ s32 try_start_air_jump(void* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK animate_object();
+void animate_object();
 M2C_UNK player_set_animation(void*, M2C_UNK);
 M2C_UNK func_801ECD54(void*, M2C_UNK);
 
@@ -1131,7 +1131,7 @@ void func_801EC334(u8* arg0) {
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK animate_object();
+void animate_object();
 M2C_UNK end_dash(s32);
 extern void (*D_801EE3C4[])(void*);
 
@@ -1167,7 +1167,7 @@ M2C_UNK func_801EC4AC(void* arg0) {
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK animate_object();
+void animate_object();
 M2C_UNK end_dash(s32);
 M2C_UNK player_set_animation(void*, M2C_UNK);
 M2C_UNK func_801ECD90(void*, M2C_UNK);

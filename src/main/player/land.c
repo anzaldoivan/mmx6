@@ -5,7 +5,7 @@
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-s32 play_sound(s32 a0, s32 a1, void* arg2);
+s32 play_sound();
 s32 player_check_dash_jump_walk(struct X4_PlayerObj* self);
 s32 func_8003A628(void*);
 void player_clear_dash();

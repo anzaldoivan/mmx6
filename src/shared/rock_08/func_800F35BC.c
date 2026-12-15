@@ -4,7 +4,7 @@
 #define FLD(p, type, off) (*(type*)((u8*)(p) + (off)))
 
 M2C_UNK start_pad_vibration(M2C_UNK);
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 void move_object();
 s32 func_80030ECC();
 s32 check_enemy_hits(void*);

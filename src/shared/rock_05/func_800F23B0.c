@@ -6,7 +6,7 @@
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK clear_object_slot();
+s32 ZeroObjectState();
 extern struct X4_PlayerObj g_Player;
 
 #include "common.h"
@@ -14,10 +14,10 @@ extern struct X4_PlayerObj g_Player;
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK start_pad_vibration(M2C_UNK);        /* extern */
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*); /* extern */
-M2C_UNK animate_object();                    /* extern */
-void move_object();                          /* extern */
+M2C_UNK start_pad_vibration(M2C_UNK); /* extern */
+s32 play_sound();                     /* extern */
+void animate_object();                /* extern */
+void move_object();                   /* extern */
 extern u16 D_800F447E;
 #define D_800F447E_S (*(s16*)&D_800F447E)
 

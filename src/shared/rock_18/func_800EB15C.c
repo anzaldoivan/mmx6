@@ -1,4 +1,5 @@
 #include "common.h"
+#include "mmx6/version_values.h"
 #include "mmx6/x4.h"
 
 void* alloc_sprite_slot();
@@ -31,8 +32,10 @@ void func_800EB15C(s32 a0, s32 a1) {
     s32 d1;
 
     t = *(s32*)((u8*)D_800E2F9C + 0x40);
-    spawn(0xB8, D_800F0B30[4] + arg0 + 5, D_800F0B30[5] + arg1 + 2);
-    if (t > 0x14988EF) {
+    spawn(0xB8, D_800F0B30[4] + arg0 + ROCK_18_800EB15C_COLON_DX,
+          D_800F0B30[5] + arg1 + ROCK_18_800EB15C_COLON_DY);
+    if (t > (99 * 60 + 59) * 60 * FRAMES_PER_SECOND -
+                1) { /* JP: T5 (3.5b lineage: all three versions differ) */
         spawn(0xB7, D_800F0B30[0] + arg0, D_800F0B30[1] + arg1);
         spawn(0xB7, D_800F0B30[2] + arg0, D_800F0B30[3] + arg1);
         spawn(0xB3, D_800F0B30[6] + arg0, D_800F0B30[7] + arg1);
@@ -43,8 +46,8 @@ void func_800EB15C(s32 a0, s32 a1) {
         spawn(0xAE, D_800F0B30[6] + arg0, D_800F0B30[7] + arg1);
         spawn(0xAE, D_800F0B30[8] + arg0, D_800F0B30[9] + arg1);
     } else {
-        h = t / 216000;
-        m = (t % 216000) / 3600;
+        h = t / (3600 * FRAMES_PER_SECOND);
+        m = (t % (3600 * FRAMES_PER_SECOND)) / (60 * FRAMES_PER_SECOND);
         if (h >= 100) {
             h = 99;
         }

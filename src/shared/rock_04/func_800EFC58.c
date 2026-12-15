@@ -21,7 +21,7 @@ extern s32 D_800F6A00;
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 extern struct X4_PlayerObj g_Player;
 extern s32 D_800F6D94;
 extern s32 D_800F6DA0;

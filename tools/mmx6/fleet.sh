@@ -13,6 +13,8 @@
 # diagnostics, `fleet: make format-check rc <r>`, then `FLEET 0 of <n>` (quick: ` (quick)`), rc 1.
 # Stage walls (3.0 T3): `FLEET-WALL <stage> <s>s` after format-check, wipe, extract, build and health, then
 # `FLEET-WALL total`; the health chain adds `TH-WALL <rung> <s>s` per rung (mk/tools-health.mk). FLEET stays last.
+# pa_guard counts (3.5b I101): each stage wall adds `PROGRESS: stages <k>/<n>` (n = ${#STAGES[@]}), each rung
+# `PROGRESS: rungs <k>/<n>` (quick runs its rungs with the goal th-par, which turns the rung walls on).
 set -u
 quick=; [ "${1:-}" = "--quick" ] && quick=1
 cd "$(dirname "$0")/../.."
@@ -23,10 +25,12 @@ MAIN_EXE=${MAIN_EXE:-$(${PYTHON:-python3} tools/mmx6/paths.py MAIN_EXE)}  # expo
 export VERSION BUILD_ROOT
 B=$BUILD_ROOT/$VERSION
 t_start=$(date +%s%N) t_mark=$t_start
-wall() {  # FLEET-WALL <stage> <seconds since the previous mark, or since $2>
+STAGES=(format-check wipe extract build health) stage_k=0
+wall() {  # FLEET-WALL <stage> <seconds since the previous mark, or since $2>; a stage also `PROGRESS: stages <k>/<n>`
   local t; t=$(date +%s%N)
   awk -v s="$1" -v d=$((t - ${2:-$t_mark})) 'BEGIN { printf "FLEET-WALL %s %.1fs\n", s, d / 1e9 }'
   t_mark=$t
+  [ "$1" = total ] || { stage_k=$((stage_k + 1)); echo "PROGRESS: stages $stage_k/${#STAGES[@]}"; }
 }
 
 "${MK[@]}" -s format-check; rc_format=$?
@@ -45,7 +49,7 @@ wall extract
 "${MK[@]}" -j"$JOBS" -k split build
 wall build
 if [ -n "$quick" ]; then
-  ${PYTHON:-python3} tools/mmx6/boundcheck.py && "${MK[@]}" -s th-corpus th-ledger th-cookbook; rc_health=$?
+  ${PYTHON:-python3} tools/mmx6/boundcheck.py && "${MK[@]}" -s th-par th-corpus th-ledger th-cookbook; rc_health=$?
 else
   "${MK[@]}" health; rc_health=$?
 fi

@@ -5,9 +5,9 @@
 
 s32 func_8002CAB4();
 M2C_UNK apply_object_motion();
-M2C_UNK animate_object();
-M2C_UNK clear_object_slot();
-s32 func_8002CB50();
+void animate_object();
+s32 ZeroObjectState();
+void func_8002CB50();
 
 void func_80047C30(void* arg0) {
     if (func_8002CAB4() == 0) {
@@ -18,6 +18,6 @@ void func_80047C30(void* arg0) {
             func_8002CB50(arg0);
         }
     } else {
-        clear_object_slot(arg0);
+        ZeroObjectState(arg0);
     }
 }

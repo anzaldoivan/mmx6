@@ -5,7 +5,7 @@
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK animate_object();
+void animate_object();
 s32 func_80030ECC();
 s32 check_enemy_hits(void*);
 void func_800F4FD8(void*);
@@ -20,7 +20,7 @@ extern void (*D_800F7518[])(void*);
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 extern s32 D_800741FC[];
 extern M2C_UNK D_8007433C;
 extern s32 D_800F769C;

@@ -1,5 +1,6 @@
 // rolefeed (3.1 T4): func_800EF548 of src/rock_18/E9860.c
 #include "common.h"
+#include "mmx6/version_values.h"
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
@@ -33,7 +34,8 @@ void func_800EF548(struct X4_BaseObj* self) {
             u8* f = (u8*)&g_playthrough_state;
             *(M2C_FIELD(f, s8*, 0x38) + ((u8*)&g_playthrough_state + 0x8D)) = i;
             if (i < 4) {
-                func_800EFBFC(self, i - 0x7C, self->x_pos.i.hi - 4,
+                func_800EFBFC(self, i - 0x7C,
+                              self->x_pos.i.hi - ROCK_18_800EF548_X_SHIFT,
                               self->y_pos.i.hi);
             } else {
                 func_800EFBFC(self, i - 0x7C, self->x_pos.i.hi,

@@ -1,7 +1,4 @@
 // clang-format off
-INCLUDE_ASM("rock_43/nonmatchings/FA000", D_800FA000);
-
-INCLUDE_ASM("rock_43/nonmatchings/FA000", D_800FA00C);
 // clang-format on
 
 #include "common.h"
@@ -233,11 +230,11 @@ next:
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK set_animation(void*, M2C_UNK);
-M2C_UNK animate_object(void*);
+s32 set_animation();
+void animate_object();
 M2C_UNK open_text_box(M2C_UNK, M2C_UNK, M2C_UNK);
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
-M2C_UNK apply_object_motion(void*);
+M2C_UNK apply_object_motion();
 extern struct X4_EngineObj g_playthrough_state;
 
 void func_800FA52C(struct X4_MainObj* self) {
@@ -294,8 +291,8 @@ void func_800FA52C(struct X4_MainObj* self) {
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
 s32 random_byte();
-M2C_UNK animate_object(void*);
-M2C_UNK apply_object_motion(void*);
+void animate_object();
+M2C_UNK apply_object_motion();
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
 extern struct X4_PlayerObj g_Player;
 extern struct X4_EngineObj g_playthrough_state;
@@ -404,11 +401,11 @@ void func_800FA650(void* arg0) {
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK set_animation(void*, M2C_UNK);
-M2C_UNK animate_object(void*);
+s32 play_sound();
+s32 set_animation();
+void animate_object();
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
-M2C_UNK apply_object_motion(void*);
+M2C_UNK apply_object_motion();
 extern struct X4_PlayerObj g_Player;
 
 void func_800FA8B4(struct X4_MainObj* self) {
@@ -504,11 +501,11 @@ void func_800FA8B4(struct X4_MainObj* self) {
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK set_animation(void*, M2C_UNK);
-M2C_UNK animate_object(void*);
+s32 play_sound();
+s32 set_animation();
+void animate_object();
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
-M2C_UNK apply_object_motion(void*);
+M2C_UNK apply_object_motion();
 extern s16 D_800970AA;
 extern s16 D_800FE284;
 extern s16 D_800FE286;
@@ -605,11 +602,11 @@ void func_800FAADC(struct X4_MainObj* self) {
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK set_animation(void*, M2C_UNK);
-M2C_UNK animate_object(void*);
+s32 set_animation();
+void animate_object();
 void* func_8002C458();
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
-M2C_UNK apply_object_motion(void*);
+M2C_UNK apply_object_motion();
 extern u8 D_800FA000[];
 
 void func_800FACFC(struct X4_MainObj* self) {
@@ -676,11 +673,11 @@ void func_800FACFC(struct X4_MainObj* self) {
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK set_animation(void*, M2C_UNK);
-M2C_UNK animate_object(void*);
+s32 play_sound();
+s32 set_animation();
+void animate_object();
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
-M2C_UNK apply_object_motion(void*);
+M2C_UNK apply_object_motion();
 s32 random_byte();
 extern s16 D_800970AA;
 extern s16 D_800FE284;
@@ -783,7 +780,7 @@ void func_800FAE98(struct X4_MainObj* self) {
 }
 
 // clang-format off
-INCLUDE_ASM("rock_43/nonmatchings/FA000", func_800FB0E8);
+#include "../shared/rock_43/func_800FB0E8.c"
 // clang-format on
 
 #include "common.h"
@@ -793,8 +790,8 @@ INCLUDE_ASM("rock_43/nonmatchings/FA000", func_800FB0E8);
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK set_animation(void*, M2C_UNK);
-M2C_UNK animate_object(void*);
+s32 set_animation();
+void animate_object();
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
 void move_object();
 extern void* D_800FE298;
@@ -839,7 +836,7 @@ void func_800FB1F0(struct X4_MainObj* self) {
 #undef PARENT
 
 // clang-format off
-INCLUDE_ASM("rock_43/nonmatchings/FA000", func_800FB328);
+#include "../shared/rock_43/func_800FB328.c"
 // clang-format on
 
 #include "common.h"
@@ -850,8 +847,8 @@ INCLUDE_ASM("rock_43/nonmatchings/FA000", func_800FB328);
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK set_animation(void*, M2C_UNK);
-M2C_UNK animate_object(void*);
+s32 set_animation();
+void animate_object();
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
 void move_object();
 s32 random_byte();
@@ -928,7 +925,7 @@ void func_800FB438(struct X4_MainObj* self) {
 #include "mmx6/x4.h"
 #include "mmx6/rock_43.h"
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 
 #define PARENT (*(struct X4_MainObj**)((u8*)&D_800FDE30 + 0x468))
 
@@ -982,8 +979,8 @@ void func_800FB66C(struct X4_MainObj* self) {
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 play_sound();
+s32 set_animation();
 extern M2C_UNK D_8007433C;
 extern struct X4_PlayerObj g_Player;
 
@@ -1071,7 +1068,7 @@ void func_800FB764(struct X4_MainObj* self) {
 #undef PARENT
 
 // clang-format off
-INCLUDE_ASM("rock_43/nonmatchings/FA000", func_800FB964);
+#include "../shared/rock_43/func_800FB964.c"
 // clang-format on
 
 #include "common.h"
@@ -1081,8 +1078,8 @@ INCLUDE_ASM("rock_43/nonmatchings/FA000", func_800FB964);
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK set_animation(void*, M2C_UNK);
-M2C_UNK animate_object(void*);
+s32 set_animation();
+void animate_object();
 void* func_8002C458();
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
 void move_object();
@@ -1154,8 +1151,8 @@ void func_800FBB70(struct X4_MainObj* self) {
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 play_sound();
+s32 set_animation();
 s32 random_byte();
 extern s32 D_800FE210;
 extern s32 D_800FE214;
@@ -1233,7 +1230,7 @@ void func_800FBD38(struct X4_MainObj* self) {
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK animate_object(void*);
+void animate_object();
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
 void move_object();
 s32 func_80030ECC();
@@ -1282,7 +1279,7 @@ void func_800FBEB8(struct X4_MainObj* self) {
 #include "mmx6/rock_43.h"
 #define M2C_UNK s32
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 
 #define PARENT (*(u8**)((u8*)&D_800FDE30 + 0x468))
 #define B(p, o) (*(u8*)((u8*)(p) + (o)))

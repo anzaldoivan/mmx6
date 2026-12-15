@@ -13,8 +13,8 @@ void func_800E9A60(struct X4_VisualObj* arg0, struct X4_PlayerObj* arg1);
 #include "common.h"
 
 #define M2C_UNK s32
-M2C_UNK set_animation(void*, M2C_UNK);
-M2C_UNK animate_object();
+s32 set_animation();
+void animate_object();
 extern u8 D_800F4BF0[];
 
 void func_800EC978(void* arg0) {

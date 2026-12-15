@@ -2,6 +2,7 @@
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
 
+#undef g_Player
 extern struct X4_PlayerObj g_Player;
 
 void func_800E9970(s8* self, s8* parent);
@@ -46,13 +47,13 @@ void func_800E9970(s8* self, s8* parent) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 extern void (*D_800F5500[])(struct X4_VisualObj*, struct X4_PlayerObj*);
-M2C_UNK clear_object_slot();
-s32 func_8002CB50();
+s32 ZeroObjectState();
+void func_8002CB50();
 u8 get_tile_attr_bottom(struct X4_PlayerObj*);
 
 void func_800E9A60(struct X4_VisualObj* arg0, struct X4_PlayerObj* arg1) {
     if (arg1->hp == 0 || arg1->state == 3) {
-        clear_object_slot(arg0);
+        ZeroObjectState(arg0);
         return;
     }
     arg0->unk15 = arg1->facing;
@@ -78,7 +79,7 @@ void func_800E9A60(struct X4_VisualObj* arg0, struct X4_PlayerObj* arg1) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 s32 func_800E9CDC();
 s32 func_800E9D20(struct X4_PlayerObj* arg0);
 
@@ -100,8 +101,8 @@ void func_800E9B5C(u8* arg0, struct X4_PlayerObj* arg1) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK set_animation(void*, M2C_UNK);
-M2C_UNK animate_object();
+s32 set_animation();
+void animate_object();
 s32 func_800E9CDC();
 s32 func_800E9D20(struct X4_PlayerObj* arg0);
 
@@ -125,8 +126,8 @@ void func_800E9BD8(u8* arg0, struct X4_PlayerObj* arg1) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK set_animation(void*, M2C_UNK);
-M2C_UNK animate_object();
+s32 set_animation();
+void animate_object();
 s32 func_800E9CDC();
 s32 func_800E9D20(struct X4_PlayerObj* arg0);
 
@@ -200,7 +201,7 @@ s32 func_80030ECC();
 s32 check_enemy_hits(void*);
 M2C_UNK func_800477E4(M2C_UNK, M2C_UNK*, void*);
 M2C_UNK func_80049E50(void*);
-void func_8004E654(struct X4_BaseObj* arg0, s8 arg1);
+void func_8004E654();
 void func_800EA7CC(void*);
 extern M2C_UNK D_8007433C;
 extern s32 D_800970A8;
@@ -209,7 +210,25 @@ extern u8 D_800F4BF0[];
 #include "../shared/rock_09/func_800E9D64.c"
 
 // clang-format off
-INCLUDE_ASM("rock_09/nonmatchings/E9860", func_800E9EF0);
+#define func_800EA770 func_800E9EF0
+#define D_800F5FC0 D_800F5B68
+#define D_800F5FC8 D_800F5B70
+#define D_800F5FCC D_800F5B74
+#define D_800F5FD0 D_800F5B78
+#define D_800F5FD4 D_800F5B7C
+#define D_800F5FD8 D_800F5B80
+#define D_800F5FDC D_800F5B84
+#define D_800F5FE0 D_800F5B88
+#include "../shared/rock_15/func_800EA770.c"
+#undef func_800EA770
+#undef D_800F5FC0
+#undef D_800F5FC8
+#undef D_800F5FCC
+#undef D_800F5FD0
+#undef D_800F5FD4
+#undef D_800F5FD8
+#undef D_800F5FDC
+#undef D_800F5FE0
 // clang-format on
 
 #include "../shared/rock_09/func_800EA178.c"
@@ -229,12 +248,12 @@ INCLUDE_ASM("rock_09/nonmatchings/E9860", func_800E9EF0);
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK func_8002CA14(); /* extern */
-M2C_UNK func_8002CA54(); /* extern */
+s32 despawn_object(); /* extern */
+s32 func_8002CA54();  /* extern */
 
 void func_800EA514(struct ObjectHeader* arg0) {
     if (arg0->state == 2) {
-        func_8002CA14();
+        despawn_object();
         return;
     }
     func_8002CA54();
@@ -254,10 +273,10 @@ void func_800EA514(struct ObjectHeader* arg0) {
 
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_800EA814(void) {
-    clear_object_slot();
+    ZeroObjectState();
 }
 
 #define func_80048DC8 func_800EA834
@@ -267,7 +286,15 @@ void func_800EA814(void) {
 #undef D_80077BC0
 
 // clang-format off
-INCLUDE_ASM("rock_09/nonmatchings/E9860", func_800EA880);
+#define func_800EA3C8 func_800EA880
+#define D_800EF998 D_800F5C98
+#define D_800EF99C D_800F5C9C
+#define D_800EF9A0 D_800F5CA0
+#include "../shared/rock_30/func_800EA3C8.c"
+#undef func_800EA3C8
+#undef D_800EF998
+#undef D_800EF99C
+#undef D_800EF9A0
 // clang-format on
 
 #include "../shared/rock_09/func_800EA9B0.c"
@@ -291,85 +318,26 @@ INCLUDE_ASM("rock_09/nonmatchings/E9860", func_800EA880);
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 #define SPAD (*(u8**)0x1F80004C)
 
-s32 set_animation(void*, s32);
+s32 set_animation();
 void func_800EB284();
 extern s32 D_800F5C28;
 extern s32 D_800F5B98;
 extern s32 D_800F5B9C;
 
-void func_800EABCC(void* arg0) {
-    s8 v;
-    // !FAKE: depin: dropping it breaks the match (36/65)
-    register s32 c asm("$5");
-    u8 b;
-    // !FAKE: depin: dropping it breaks the match (61/65)
-    register s32 e asm("$2");
-
-    M2C_FIELD(arg0, u8*, 0x60) = 4;
-    M2C_FIELD(arg0, u8*, 0x5C) = 6;
-    M2C_FIELD(arg0, u8*, 0x61) = 0;
-    M2C_FIELD(arg0, u8*, 0x3) = 0;
-    M2C_FIELD(arg0, void**, 0x30) = &D_800F5C28;
-    b = D_800970B4;
-    do {
-        M2C_FIELD(arg0, u8*, 0x16) = 7;
-    } while (0);
-    {
-        // !FAKE: depin: dropping it breaks the match (60/65)
-        register void* q58 asm("$2") = &D_800743DC;
-        M2C_FIELD(arg0, void**, 0x58) = q58;
-    }
-    {
-        // !FAKE: depin: dropping it breaks the match (61/65)
-        register void* q50 asm("$2") = &D_800F5B98;
-        M2C_FIELD(arg0, void**, 0x50) = q50;
-    }
-    M2C_FIELD(arg0, u8*, 0x15) = 0;
-    e = M2C_FIELD(arg0, s32*, 0x8);
-    c = M2C_FIELD(arg0, s32*, 0xC);
-    M2C_FIELD(arg0, u8*, 0x67) = 0;
-    M2C_FIELD(arg0, s32*, 0x20) = 0;
-    M2C_FIELD(arg0, s32*, 0x24) = 0;
-    M2C_FIELD(arg0, s32*, 0x28) = 0;
-    M2C_FIELD(arg0, s32*, 0x2C) = 0;
-    M2C_FIELD(arg0, u8*, 0x3) = 0;
-    M2C_FIELD(arg0, s32*, 0x68) = 0;
-    {
-        void* q54 = &D_800F5B9C;
-        M2C_FIELD(arg0, void**, 0x54) = q54;
-    }
-    M2C_FIELD(arg0, u8*, 0x14) = b;
-    M2C_FIELD(arg0, s32*, 0x18) = e;
-    M2C_FIELD(arg0, s32*, 0x1C) = c;
-    M2C_FIELD(SPAD, s16*, 0x80) = 0x1E;
-    func_800EB284(arg0, c, b);
-    if (M2C_FIELD(arg0, s8*, 2) == 0) {
-        set_animation(arg0, 0);
-        v = 2;
-    } else {
-        set_animation(arg0, 3);
-        v = 3;
-    }
-    M2C_FIELD(arg0, s8*, 5) = v;
-    do {
-        func_800EB284(arg0);
-        M2C_FIELD(arg0, u8*, 4) = 1;
-        M2C_FIELD(arg0, u8*, 6) = 0;
-    } while (0);
-}
+#include "../shared/rock_09/func_800EABCC.c"
 
 #include "common.h"
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK animate_object();
+void animate_object();
 s32 is_off_screen(void*, M2C_UNK, M2C_UNK);
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
 s32 func_80030ECC();
 s32 check_enemy_hits(void*);
 M2C_UNK func_800477E4(M2C_UNK, M2C_UNK*, void*);
 M2C_UNK func_80049E50(void*);
-void func_8004E654(struct X4_BaseObj* arg0, s8 arg1);
+void func_8004E654();
 extern u8 D_800F4BF0[];
 extern M2C_UNK D_800F5C50;
 
@@ -379,17 +347,17 @@ extern M2C_UNK D_800F5C50;
 
 #define M2C_UNK s32
 
-M2C_UNK func_8002CA14(); /* extern */
+s32 despawn_object(); /* extern */
 
 void func_800EADA0(void) {
-    func_8002CA14();
+    despawn_object();
 }
 
 #include "common.h"
 
 #define M2C_UNK s32
 
-M2C_UNK func_8002CA54(); /* extern */
+s32 func_8002CA54(); /* extern */
 
 void func_800EADC0(void) {
     func_8002CA54();
@@ -404,51 +372,25 @@ void func_800EADC0(void) {
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 void func_800EB284();
 extern s16 D_800970AA;
 
 #define H(p, o) (*(s16*)((u8*)(p) + (o)))
 #define UB(p, o) (*(u8*)((u8*)(p) + (o)))
 
-void func_800EAE1C(void* arg0) {
-    s32 d;
-
-    d = D_800970AA - H(arg0, 0xA);
-    if (d >= 0) {
-        if (d < 0x61) {
-            // !FAKE: keeps the two range tests as separate branches
-            goto body;
-        }
-    } else if (H(arg0, 0xA) - D_800970AA < 0x61) {
-    body:
-        func_800EB284(arg0);
-        UB(arg0, 6)++;
-        set_animation(arg0, 1);
-    }
-}
+#include "../shared/rock_09/func_800EAE1C.c"
 
 #include "common.h"
 #define M2C_UNK s32
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 play_sound();
+s32 set_animation();
 void func_800EB1E4(void* arg0);
 
-void func_800EAE98(void* arg0) {
-    s8 state = M2C_FIELD(arg0, s8*, 0x45);
-
-    if (state == 1) {
-        play_sound(2, 0x1A, arg0);
-        func_800EB1E4(arg0);
-    } else if (state == 2) {
-        ((void (*)(void*, s32))set_animation)(arg0, 0);
-        M2C_FIELD(arg0, s16*, 0x7C) = 0x14;
-        M2C_FIELD(arg0, u8*, 6) += 1;
-    }
-}
+#include "../shared/rock_09/func_800EAE98.c"
 
 #include "common.h"
 
@@ -477,24 +419,7 @@ void func_800EB284();
 s32 random_byte();
 extern u8 D_800F4BF0[];
 
-void func_800EAFD4(void* arg0) {
-    // !FAKE: keeps the speed constant in the argument register for the store and the call
-    register s32 speed asm("$4");
-    u8* p;
-
-    if (M2C_FIELD(arg0, s8*, 0x45) == 1) {
-        speed = 0x3C000;
-        p = D_800F4BF0 + 0xFB0;
-        M2C_FIELD(arg0, void**, 0x50) = p;
-        p = 0;
-        M2C_FIELD(arg0, void**, 0x54) = D_800F4BF0 + 0xFB4;
-        M2C_FIELD(arg0, s32*, 0x24) = speed;
-        do {
-            M2C_FIELD(SPAD, s16*, 0x82) = random_byte(speed) & 0x1F;
-        } while (0);
-        M2C_FIELD(arg0, u8*, 6) += 1;
-    }
-}
+#include "../shared/rock_09/func_800EAFD4.c"
 
 #include "../shared/rock_09/func_800EB048.c"
 
@@ -542,14 +467,30 @@ void func_800EB284(struct X4_MainObj* self) {
 
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_800EB2B4(void) {
-    clear_object_slot();
+    ZeroObjectState();
 }
 
 // clang-format off
-INCLUDE_ASM("rock_09/nonmatchings/E9860", func_800EB2D4);
+#define func_80027BA0 func_80027BA0_void
+#define func_800ED504 func_800EB2D4
+#define D_800F6C84 D_800F5D98
+#define D_800F6D6C D_800F5E80
+#define D_800F6D7C D_800F5E90
+#define D_800F6D98 D_800F5EAC
+#define D_800F6DA8 D_800F5EBC
+#define D_800F7794 D_800F6BA0
+#include "../shared/rock_24/func_800ED504.c"
+#undef func_800ED504
+#undef D_800F6C84
+#undef D_800F6D6C
+#undef D_800F6D7C
+#undef D_800F6D98
+#undef D_800F6DA8
+#undef D_800F7794
+#undef func_80027BA0
 
 #define func_800ED704 func_800EB4D4
 #define D_800F6CFC D_800F5E10
@@ -569,7 +510,7 @@ INCLUDE_ASM("rock_09/nonmatchings/E9860", func_800EB2D4);
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-s32 func_8002F288();
+void func_8002F288();
 void func_800EB914(void*);
 void func_800EBA90(void*);
 void func_800EBD14(void*);
@@ -578,7 +519,17 @@ extern u8 D_800F4BF0[];
 #include "../shared/rock_09/func_800EB5F8.c"
 
 // clang-format off
-INCLUDE_ASM("rock_09/nonmatchings/E9860", func_800EB6C0);
+#define func_800ED8F0 func_800EB6C0
+#define D_800F6B9C D_800F5CB0
+#define D_800F6C88 D_800F5D9C
+#define D_800F6CE0 D_800F5DF4
+#define D_800F7794 D_800F6BA0
+#include "../shared/rock_24/func_800ED8F0.c"
+#undef func_800ED8F0
+#undef D_800F6B9C
+#undef D_800F6C88
+#undef D_800F6CE0
+#undef D_800F7794
 // clang-format on
 
 #include "common.h"
@@ -619,7 +570,7 @@ void func_800EB89C(void* arg0) {
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-s32 func_8002F288();
+void func_8002F288();
 extern void (*D_800F5EC8[])(void*);
 
 void func_800EB914(void* arg0) {
@@ -633,7 +584,13 @@ void func_800EB914(void* arg0) {
 #undef D_800F6A84
 
 // clang-format off
-INCLUDE_ASM("rock_09/nonmatchings/E9860", func_800EB974);
+#define func_800EDBA4 func_800EB974
+#define D_800F6C80 D_800F5D94
+#define D_800F6DC4 D_800F5ED8
+#include "../shared/rock_24/func_800EDBA4.c"
+#undef func_800EDBA4
+#undef D_800F6C80
+#undef D_800F6DC4
 // clang-format on
 
 #include "common.h"
@@ -651,12 +608,12 @@ void func_800EBA48(void) {
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK func_8002CA14(); /* extern */
-M2C_UNK func_8002CA54(); /* extern */
+s32 despawn_object(); /* extern */
+s32 func_8002CA54();  /* extern */
 
 void func_800EBA50(struct ObjectHeader* arg0) {
     if (arg0->state == 2) {
-        func_8002CA14();
+        despawn_object();
         return;
     }
     func_8002CA54();
@@ -669,7 +626,7 @@ void func_800EBA50(struct ObjectHeader* arg0) {
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-s32 func_8002F288();
+void func_8002F288();
 extern void (*D_800F5EE4[])(void*);
 
 void func_800EBA90(void* arg0) {
@@ -691,12 +648,12 @@ void func_800EBA90(void* arg0) {
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK func_8002CA14(); /* extern */
-M2C_UNK func_8002CA54(); /* extern */
+s32 despawn_object(); /* extern */
+s32 func_8002CA54();  /* extern */
 
 void func_800EBCD4(struct ObjectHeader* arg0) {
     if (arg0->state == 2) {
-        func_8002CA14();
+        despawn_object();
         return;
     }
     func_8002CA54();
@@ -709,7 +666,7 @@ void func_800EBCD4(struct ObjectHeader* arg0) {
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-s32 func_8002F288();
+void func_8002F288();
 extern void (*D_800F5EF4[])(void*);
 
 void func_800EBD14(void* arg0) {
@@ -727,50 +684,10 @@ void func_800EBD14(void* arg0) {
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 extern u8 D_800F4BF0[];
 
-void func_800EBD74(void* arg0) {
-    void* p;
-    // !FAKE: depin: dropping it breaks the match (12/59)
-    register s32 b asm("$5");
-    // !FAKE: depin: dropping it breaks the match (12/59)
-    register s32 h asm("$2");
-
-    p = M2C_FIELD(arg0, void**, 0x80);
-    M2C_FIELD(arg0, u16*, 0x40) = M2C_FIELD(p, u16*, 0x40);
-    M2C_FIELD(arg0, s32*, 0x30) = M2C_FIELD(p, s32*, 0x30);
-    M2C_FIELD(arg0, s32*, 0x3C) = M2C_FIELD(p, s32*, 0x3C);
-    M2C_FIELD(arg0, u16*, 0x42) = M2C_FIELD(p, u16*, 0x42);
-    b = D_800970B4;
-    h = (s32)(D_800F4BF0 + 0x10D0);
-    M2C_FIELD(arg0, void**, 0x50) = (void*)h;
-    {
-        // !FAKE: depin: dropping it breaks the match (56/59)
-        register s32 five asm("$3") = 5;
-        M2C_FIELD(arg0, u8*, 0x16) = five;
-    }
-    M2C_FIELD(arg0, u8*, 0x67) = 0;
-    M2C_FIELD(arg0, u8*, 0x3) = 0;
-    M2C_FIELD(arg0, s32*, 0x68) = 0;
-    M2C_FIELD(arg0, s32*, 0x54) = 0;
-    M2C_FIELD(arg0, s32*, 0x58) = 0;
-    M2C_FIELD(arg0, u8*, 0x61) = 0;
-    M2C_FIELD(arg0, u8*, 0x15) = 0;
-    M2C_FIELD(arg0, u8*, 0x14) = b;
-    M2C_FIELD(arg0, u16*, 0xA) += M2C_FIELD(p, u16*, 0xA);
-    M2C_FIELD(arg0, u16*, 0xE) += M2C_FIELD(p, u16*, 0xE);
-    M2C_FIELD(arg0, s32*, 0x20) = 0;
-    M2C_FIELD(arg0, s32*, 0x24) = 0;
-    M2C_FIELD(arg0, s32*, 0x28) = 0;
-    M2C_FIELD(arg0, s32*, 0x2C) = 0;
-    M2C_FIELD(arg0, u8*, 0x5C) = 0;
-    M2C_FIELD(arg0, u8*, 0x60) = 0;
-    ((void (*)(void*, s32))set_animation)(arg0, 5);
-    M2C_FIELD(arg0, u8*, 0x5) = 0;
-    M2C_FIELD(arg0, u8*, 0x6) = 0;
-    M2C_FIELD(arg0, u8*, 0x4) += 1;
-}
+#include "../shared/rock_09/func_800EBD74.c"
 
 #include "../shared/rock_09/func_800EBE60.c"
 
@@ -779,12 +696,12 @@ void func_800EBD74(void* arg0) {
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK func_8002CA14(); /* extern */
-M2C_UNK func_8002CA54(); /* extern */
+s32 despawn_object(); /* extern */
+s32 func_8002CA54();  /* extern */
 
 void func_800EBF64(struct ObjectHeader* arg0) {
     if (arg0->state == 2) {
-        func_8002CA14();
+        despawn_object();
         return;
     }
     func_8002CA54();
@@ -795,63 +712,12 @@ void func_800EBF64(struct ObjectHeader* arg0) {
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-s32 set_animation(void*, s32);
+s32 set_animation();
 extern struct X4_Unk_unk68 D_800F5F04;
 extern M2C_UNK D_800F5F0C;
 extern M2C_UNK D_800F5F8C;
 
-void func_800EBFA4(void* arg0) {
-    // !FAKE: depin: dropping it breaks the match (78/89)
-    register void* p743 asm("$2");
-    M2C_FIELD(arg0, u8*, 0x0) = 0x41;
-    M2C_FIELD(arg0, u8*, 0x5C) = 3;
-    M2C_FIELD(arg0, u8*, 0x60) = 3;
-    M2C_FIELD(arg0, u8*, 0x61) = 0;
-    M2C_FIELD(arg0, u8*, 0x14) = D_800970B4;
-    p743 = &D_800743DC;
-    M2C_FIELD(arg0, void**, 0x58) = p743;
-    M2C_FIELD(arg0, void**, 0x30) = &D_800F5F8C;
-    M2C_FIELD(arg0, u8*, 0x16) = 6;
-    M2C_FIELD(arg0, void**, 0x54) = &D_800F5F04;
-    M2C_FIELD(arg0, void**, 0x50) = &D_800F5F0C;
-    M2C_FIELD(arg0, s32*, 0x20) = 0;
-    M2C_FIELD(arg0, s32*, 0x24) = 0;
-    M2C_FIELD(arg0, s32*, 0x28) = 0;
-    M2C_FIELD(arg0, s32*, 0x2C) = 0;
-    M2C_FIELD(arg0, u8*, 0x67) = 0;
-    M2C_FIELD(arg0, s32*, 0x68) = 0;
-    M2C_FIELD(arg0, s32*, 0x80) = 0;
-    M2C_FIELD(arg0, s32*, 0x84) = 0;
-    M2C_FIELD(arg0, s32*, 0x88) = 0;
-    M2C_FIELD(arg0, s32*, 0x8C) = 0;
-    M2C_FIELD(arg0, s32*, 0x90) = 0;
-    M2C_FIELD(arg0, s32*, 0x94) = 0;
-    M2C_FIELD(arg0, s32*, 0x18) = M2C_FIELD(arg0, s32*, 0x8);
-    M2C_FIELD(arg0, s32*, 0x1C) = M2C_FIELD(arg0, s32*, 0xC);
-    M2C_FIELD(arg0, u8*, 0x4)++;
-    switch (M2C_FIELD(arg0, s8*, 0x2)) {
-    case 0:
-        ((void (*)(void*, s32))set_animation)(arg0, 0);
-        M2C_FIELD(arg0, u8*, 5) = 2;
-        break;
-    case 1:
-        ((void (*)(void*, s32))set_animation)(arg0, 3);
-        M2C_FIELD(arg0, u8*, 5) = 5;
-        M2C_FIELD(arg0, s32*, 0x88) = 1;
-        break;
-    case 4:
-        ((void (*)(void*, s32))set_animation)(arg0, 3);
-        M2C_FIELD(arg0, u8*, 5) = 7;
-        M2C_FIELD(arg0, s32*, 0x88) = 1;
-        break;
-    default:
-        ((void (*)(void*, s32))set_animation)(arg0, 3);
-        M2C_FIELD(arg0, u8*, 5) = 6;
-        M2C_FIELD(arg0, s32*, 0x88) = 1;
-        break;
-    }
-    M2C_FIELD(arg0, u8*, 6) = 0;
-}
+#include "../shared/rock_09/func_800EBFA4.c"
 
 #include "common.h"
 #include "mmx6/x4.h"
@@ -864,7 +730,7 @@ s32 func_80030ECC();
 s32 check_enemy_hits(void*);
 M2C_UNK func_800477E4(M2C_UNK, M2C_UNK*, void*);
 M2C_UNK func_80049E50(void*);
-void func_8004E654(struct X4_BaseObj* arg0, s8 arg1);
+void func_8004E654();
 void func_800ECAA0(struct X4_MainObj*);
 extern u8 D_800F4BF0[];
 
@@ -881,8 +747,8 @@ extern u8 D_800F4BF0[];
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK func_8002CA14(void*, void*); /* extern */
-M2C_UNK func_8002CA54(void*, void*); /* extern */
+s32 despawn_object(); /* extern */
+s32 func_8002CA54();  /* extern */
 extern u16 D_800CCEDC;
 
 void func_800EC2D8(struct ObjectHeader* arg0) {
@@ -890,7 +756,7 @@ void func_800EC2D8(struct ObjectHeader* arg0) {
         func_8002CA54(arg0, arg0);
         return;
     }
-    func_8002CA14(arg0, arg0);
+    despawn_object(arg0, arg0);
 }
 
 #include "common.h"
@@ -925,7 +791,7 @@ void func_800EC32C(void* arg0) {
 #include "common.h"
 #include "mmx6/x4.h"
 extern struct X4_Unk_unk68 D_800F5F04;
-s32 set_animation(void*, s32);
+s32 set_animation();
 
 #include "../shared/rock_09/func_800EC4C8.c"
 
@@ -935,7 +801,7 @@ s32 set_animation(void*, s32);
 void func_800ECAA0(struct X4_MainObj*);
 
 #define M2C_UNK s32
-M2C_UNK animate_object();
+void animate_object();
 #include "../shared/rock_09/func_800EC518.c"
 
 #include "../shared/rock_09/func_800EC574.c"
@@ -951,7 +817,7 @@ M2C_UNK animate_object();
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 
 extern u8 D_800F4BF0[];
 
@@ -961,8 +827,8 @@ extern u8 D_800F4BF0[];
 
 #define M2C_UNK s32
 
-M2C_UNK animate_object(); /* extern */
-void move_object();       /* extern */
+void animate_object(); /* extern */
+void move_object();    /* extern */
 
 void func_800EC65C(s32 arg0) {
     animate_object();
@@ -980,39 +846,18 @@ void func_800EC65C(s32 arg0) {
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 extern u8 D_800F4BF0[];
 extern struct X4_Unk_unk68 D_800F5F04;
 
-void func_800EC6C4(void* arg0) {
-    s32 tbl;
-    // !FAKE: depin: dropping it breaks the match (18/27)
-    register s32 v asm("$4");
-
-    set_animation(arg0, 3);
-    tbl = (s32)(D_800F4BF0 + 0x1324);
-    v = *(s32*)((M2C_FIELD(arg0, u8*, 0x15) >> 4 & 4) + tbl);
-    {
-        // !FAKE: depin: dropping it breaks the match (22/27)
-        register void* a asm("$2") = &D_800F5F04;
-        M2C_FIELD(arg0, void**, 0x50) = a;
-    }
-    M2C_FIELD(arg0, s32*, 0x24) = 0;
-    M2C_FIELD(arg0, s32*, 0x88) = 1;
-    {
-        // !FAKE: depin: dropping it breaks the match (20/27)
-        register s32 b asm("$3") = M2C_FIELD(arg0, u8*, 0x6);
-        M2C_FIELD(arg0, u8*, 0x6) = b + 1;
-    }
-    M2C_FIELD(arg0, s32*, 0x20) = v;
-}
+#include "../shared/rock_09/func_800EC6C4.c"
 
 #include "common.h"
 
 #define M2C_UNK s32
 
-M2C_UNK animate_object(); /* extern */
-void move_object();       /* extern */
+void animate_object(); /* extern */
+void move_object();    /* extern */
 
 void func_800EC730(s32 arg0) {
     animate_object();
@@ -1029,42 +874,11 @@ void func_800EC730(s32 arg0) {
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 s32 random_byte();
 extern u8 D_800F4BF0[];
 
-void func_800EC798(void* arg0) {
-    // !FAKE: depin: dropping it breaks the match (35/63)
-    register s32 r asm("$16");
-    s32 t;
-    // !FAKE: depin: dropping it breaks the match (60/63)
-    register s32 tbl asm("$5");
-    // !FAKE: depin: dropping it breaks the match (58/63)
-    register s32 v asm("$4");
-
-    set_animation(arg0, 3);
-    r = random_byte();
-    t = random_byte();
-    tbl = (s32)(D_800F4BF0 + 0x132C);
-    v = ((s32*)tbl)[(M2C_FIELD(arg0, u8*, 0x15) >> 6) & 1];
-    M2C_FIELD(arg0, s32*, 0x20) = v;
-    r = ((r << 8) + t) & 0xFFFF;
-    if (random_byte() & 1) {
-        M2C_FIELD(arg0, s32*, 0x20) += r;
-    } else {
-        M2C_FIELD(arg0, s32*, 0x20) -= r;
-    }
-    M2C_FIELD(arg0, s32*, 0x28) = -0x1000;
-    M2C_FIELD(arg0, s32*, 0x24) = 0x18000;
-    M2C_FIELD(arg0, void**, 0x50) = D_800F4BF0 + 0x1314;
-    M2C_FIELD(arg0, s32*, 0x88) = 1;
-    if (M2C_FIELD(arg0, s8*, 0x2) == 2) {
-        M2C_FIELD(arg0, s16*, 0x7C) = random_byte() & 0x3F;
-        M2C_FIELD(arg0, u8*, 0x6) += 1;
-    } else {
-        M2C_FIELD(arg0, u8*, 0x6) += 2;
-    }
-}
+#include "../shared/rock_09/func_800EC798.c"
 
 #include "common.h"
 
@@ -1085,8 +899,8 @@ void func_800EC894(void* arg0) {
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK animate_object(void*); /* extern */
-void move_object();            /* extern */
+void animate_object(); /* extern */
+void move_object();    /* extern */
 
 void func_800EC8F8(struct MainObj* arg0) {
     arg0->x_speed = 0;
@@ -1108,8 +922,8 @@ void func_800EC8F8(struct MainObj* arg0) {
 #include "common.h"
 
 #define M2C_UNK s32
-M2C_UNK set_animation(void*, M2C_UNK);
-M2C_UNK animate_object();
+s32 set_animation();
+void animate_object();
 extern u8 D_800F4BF0[];
 
 #include "../shared/rock_09/func_800EC978.c"
@@ -1142,7 +956,13 @@ void func_800ECA70(struct X4_AnimatedObj* self) {
 #undef D_80075FD8
 
 // clang-format off
-INCLUDE_ASM("rock_09/nonmatchings/E9860", func_800ECB84);
+#define func_800EA448 func_800ECB84
+#define D_800F5E88 D_800F6024
+#define D_800F5E8C D_800F6028
+#include "../shared/rock_15/func_800EA448.c"
+#undef func_800EA448
+#undef D_800F5E88
+#undef D_800F5E8C
 // clang-format on
 
 #include "../shared/rock_09/func_800ECC10.c"
@@ -1151,10 +971,10 @@ INCLUDE_ASM("rock_09/nonmatchings/E9860", func_800ECB84);
 
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_800ECCF8(void) {
-    clear_object_slot();
+    ZeroObjectState();
 }
 
 #include "common.h"
@@ -1170,7 +990,7 @@ void func_800ECD18(void) {
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 #define SPAD20 (*(s32**)0x1F800020)
 
-s32 set_animation(void*, s32);
+s32 set_animation();
 s32 func_8002A47C(s32);
 extern u32* D_80095098;
 extern struct X4_PlayerObj g_Player;
@@ -1179,55 +999,7 @@ extern s32 D_800F6084;
 extern s32 D_800F608C;
 extern s32 D_800F6090;
 
-void func_800ECD20(s8* self) {
-    struct X4_PlayerObj* pl = &g_Player;
-    s32 a;
-    s32 b;
-    s32 k;
-
-    M2C_FIELD(self, s8*, 0x5) = 2;
-    M2C_FIELD(self, s8*, 0x0) = 0x41;
-    M2C_FIELD(self, s8*, 0x4)++;
-    M2C_FIELD(self, u8*, 0x14) = M2C_FIELD(pl, u8*, 0x14);
-    M2C_FIELD(self, u16*, 0x40) = D_80095098[func_8002A47C(0x83)] >> 7;
-    M2C_FIELD(self, u8**, 0x3C) = (u8*)SPAD20 + SPAD20[func_8002A47C(0x83)];
-    a = func_8002A47C(0x83);
-    b = func_8002A47C(0x83);
-    M2C_FIELD(self, u16*, 0x42) =
-        ((a * 4 + 0x20) % 16) | (((b + 8) / 4 + 0x1E0) << 6);
-    k = 7;
-    do {
-        M2C_FIELD(self, void**, 0x68) = &D_800F6090;
-        M2C_FIELD(self, u8*, 0x16) = k;
-        M2C_FIELD(self, void**, 0x54) = &D_800F608C;
-        M2C_FIELD(self, void**, 0x58) = &D_80075B9C;
-        M2C_FIELD(self, void**, 0x30) = &D_800F6084;
-        M2C_FIELD(self, s8*, 0x61) = 0;
-        M2C_FIELD(self, u8*, 0x15) = 0;
-        M2C_FIELD(self, s8*, 0x65) = 0;
-        M2C_FIELD(self, s8*, 0x75) = 1;
-        M2C_FIELD(self, s8*, 0x76) = 0;
-        M2C_FIELD(self, s8*, 0x60) = 0xA;
-        M2C_FIELD(self, s8*, 0xA2) = 1;
-        M2C_FIELD(self, s8*, 0x84) = 0;
-        M2C_FIELD(self, s16*, 0x7C) = M2C_FIELD(self, s16*, 0xA);
-        M2C_FIELD(self, s16*, 0x7E) = M2C_FIELD(self, s16*, 0xE);
-        if (M2C_FIELD(self, s8*, 0x2) != 0) {
-            set_animation(self, 0);
-            M2C_FIELD(self, s8*, 0x6) = 1;
-            M2C_FIELD(self, s32*, 0x20) = 0;
-            M2C_FIELD(self, s32*, 0x24) = 0x10000;
-        } else {
-            set_animation(self, 1);
-            M2C_FIELD(self, s8*, 0x6) = 2;
-            M2C_FIELD(self, s32*, 0x20) = 0x10000;
-            M2C_FIELD(self, s32*, 0x24) = 0;
-            if (pl->x_pos.val < M2C_FIELD(self, s32*, 0x8)) {
-                M2C_FIELD(self, s32*, 0x20) = 0xFFFF0000;
-            }
-        }
-    } while (0);
-}
+#include "../shared/rock_09/func_800ECD20.c"
 #undef g_Player
 
 #define func_80048DC8 func_800ECEF4
@@ -1242,7 +1014,7 @@ void func_800ECD20(s8* self) {
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK animate_object();
+void animate_object();
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
 M2C_UNK collide_solid_object();
 void func_80031F4C(struct X4_PlayerObj*);
@@ -1259,11 +1031,11 @@ extern u8 D_800F4BF0[];
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK func_8002CA14(); /* extern */
+s32 despawn_object(); /* extern */
 
 void func_800ECFEC(struct ObjectHeader* arg0) {
     arg0->on_screen = 0;
-    ((M2C_UNK(*)())func_8002CA14)();
+    ((M2C_UNK(*)())despawn_object)();
 }
 
 #include "common.h"
@@ -1350,7 +1122,7 @@ void func_800ED18C(s32 arg0, s32 arg1, u8* arg2) {
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*); /* extern */
+s32 play_sound(); /* extern */
 extern struct X4_PlayerObj g_Player;
 
 #define PL ((u8*)&g_Player)
@@ -1461,7 +1233,7 @@ void func_800ED5C4(u8* arg0) {
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 M2C_UNK load_palette(M2C_UNK, M2C_UNK*, M2C_UNK);
 M2C_UNK func_8002B410(M2C_UNK*, M2C_UNK*, M2C_UNK, s32, s32);
 void func_800ED18C(s32 arg0, s32 arg1, u8* arg2);
@@ -1521,7 +1293,7 @@ void func_800ED774(u8* arg0) {
 #include "mmx6/globals.h"
 #define M2C_UNK s32
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 M2C_UNK load_palette(M2C_UNK, M2C_UNK*, M2C_UNK);
 M2C_UNK func_8002B410(M2C_UNK*, M2C_UNK*, M2C_UNK, s32, s32);
 void func_800ED18C(s32 arg0, s32 arg1, u8* arg2);
@@ -1560,16 +1332,22 @@ void func_800ED850(u8* arg0) {
 
 #define M2C_UNK s32
 
-M2C_UNK func_8002CA14(); /* extern */
+s32 despawn_object(); /* extern */
 
 void func_800EDABC(void) {
-    ((M2C_UNK(*)())func_8002CA14)();
+    ((M2C_UNK(*)())despawn_object)();
 }
 
 // clang-format off
 INCLUDE_ASM("rock_09/nonmatchings/E9860", func_800EDADC);
 
-INCLUDE_ASM("rock_09/nonmatchings/E9860", func_800EDC64);
+#define func_800EA750 func_800EDC64
+#define D_800F3DB4 D_800F611C
+#define D_800F3DCC D_800F6134
+#include "../shared/rock_05/func_800EA750.c"
+#undef func_800EA750
+#undef D_800F3DB4
+#undef D_800F3DCC
 
 #define func_800EA8E8 func_800EDDFC
 #define D_800F3DBC D_800F6124
@@ -1582,7 +1360,7 @@ INCLUDE_ASM("rock_09/nonmatchings/E9860", func_800EDC64);
 
 #define M2C_UNK s32
 
-M2C_UNK func_8002CA54(); /* extern */
+s32 func_8002CA54(); /* extern */
 
 void func_800EDE78(void) {
     ((M2C_UNK(*)())func_8002CA54)();
@@ -1595,7 +1373,7 @@ void func_800EDE78(void) {
 
 M2C_UNK func_80049EBC(void*, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
 
-M2C_UNK func_8002CA14();
+s32 despawn_object();
 void func_800EDE98(void* arg0) {
     s32 var_s0;
     u16 temp_v1;
@@ -1613,7 +1391,7 @@ void func_800EDE98(void* arg0) {
         func_80049EBC(arg0, 1, 0x10, 0x10);
         var_s0 -= 1;
     } while (var_s0 >= 0);
-    ((M2C_UNK(*)())func_8002CA14)(arg0);
+    ((M2C_UNK(*)())despawn_object)(arg0);
 }
 
 #define func_800EAA18 func_800EDF2C
@@ -1623,7 +1401,7 @@ void func_800EDE98(void* arg0) {
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
 M2C_UNK start_pad_vibration(M2C_UNK);
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 M2C_UNK func_8002943C(M2C_UNK, M2C_UNK, M2C_UNK);
 void move_object();
 
@@ -1680,7 +1458,7 @@ void func_800EDFF0(void* self) {
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 #define SPAD20 (*(s32**)0x1F800020)
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 s32 func_8002A47C(s32);
 extern u32* D_80095098;
 extern s32 D_800F62B0;
@@ -1694,8 +1472,8 @@ extern s32 D_800F62D8;
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 play_sound();
+s32 set_animation();
 struct X4_VisualObj* find_free_visual_obj(void);
 M2C_UNK func_8004E78C(M2C_UNK);
 extern struct X4_PlayerObj g_Player;
@@ -1748,7 +1526,7 @@ void func_800EE150(void* self) {
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 extern struct X4_PlayerObj g_Player;
 #define g_Player (*(struct X4_PlayerObj*)&g_Player)
 extern struct X4_EngineObj g_playthrough_state;
@@ -1775,7 +1553,9 @@ void func_800EE27C(void* self) {
 #undef g_Player
 
 // clang-format off
-INCLUDE_ASM("rock_09/nonmatchings/E9860", func_800EE330);
+#define func_800EC430 func_800EE330
+#include "../shared/rock_14/func_800EC430.c"
+#undef func_800EC430
 // clang-format on
 
 #define func_80048DC8 func_800EE43C
@@ -1796,10 +1576,10 @@ INCLUDE_ASM("rock_09/nonmatchings/E9860", func_800EE330);
 
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_800EE534(void) {
-    clear_object_slot();
+    ZeroObjectState();
 }
 
 #include "../shared/rock_09/func_800EE554.c"
@@ -1810,19 +1590,11 @@ void func_800EE534(void) {
 #include "mmx6/globals.h"
 
 M2C_UNK func_8003D308(M2C_UNK, M2C_UNK);
-s32 func_800EE330(void*, M2C_UNK*);
+s32 func_800EE330();
 extern struct X4_PlayerObj g_Player;
 #define g_Player (*(struct X4_PlayerObj*)&g_Player)
 
-void func_800EE5A8(struct X4_MainObj* self) {
-    if (func_800EE330(self, (M2C_UNK*)&g_Player) != 0) {
-        D_800CCEF7 = 1;
-        g_Player.x_pos.i.hi = self->x_pos.i.hi;
-        g_Player.y_pos.i.hi = self->y_pos.i.hi - g_Player.terrain_box->unk3;
-        func_8003D308(0x14, g_Player.facing);
-        self->action_phase++;
-    }
-}
+#include "../shared/rock_09/func_800EE5A8.c"
 #undef g_Player
 
 #include "common.h"
@@ -1831,9 +1603,9 @@ void func_800EE5A8(struct X4_MainObj* self) {
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK set_animation(void*, M2C_UNK); /* extern */
-M2C_UNK func_8003D330();               /* extern */
-M2C_UNK func_8004E78C(M2C_UNK);        /* extern */
+s32 set_animation();            /* extern */
+M2C_UNK func_8003D330();        /* extern */
+M2C_UNK func_8004E78C(M2C_UNK); /* extern */
 
 void func_800EE628(void* arg0) {
     if (M2C_FIELD(arg0, s8*, 0x46) == 0) {
@@ -1856,9 +1628,9 @@ void func_800EE628(void* arg0) {
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-s32 func_8002CB50();                             /* extern */
+void func_8002CB50();                            /* extern */
 M2C_UNK func_800477E4(M2C_UNK, M2C_UNK*, void*); /* extern */
-s32 func_800EE330(void*, M2C_UNK*);              /* extern */
+s32 func_800EE330();                             /* extern */
 extern struct X4_PlayerObj g_Player;
 extern M2C_UNK D_800F62E0;
 

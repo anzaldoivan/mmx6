@@ -6,7 +6,7 @@
 #include "mmx6/globals.h"
 extern s16 D_800F6AF8;
 
-M2C_UNK animate_object();
+void animate_object();
 void move_object();
 
 void func_800F1F64(void* arg0) {

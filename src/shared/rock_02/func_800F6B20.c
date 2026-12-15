@@ -7,7 +7,7 @@ extern u8 D_800FB810[];
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 #define SPAD4C (*(u8**)0x1F80004C)
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 void move_object();
 extern u16 D_8009721A;
 

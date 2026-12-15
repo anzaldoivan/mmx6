@@ -35,7 +35,7 @@ void func_800E9D38(void* arg0) {
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
 
-M2C_UNK clear_object_slot();
+s32 ZeroObjectState();
 extern struct X4_PlayerObj g_Player;
 extern struct X4_BackgroundObj background_objects[3];
 
@@ -43,7 +43,7 @@ void func_800E9D78(void* arg0) {
     if (D_800CCEF6 != 0) {
         u8* pl = (u8*)&g_Player;
         *(s32*)(pl + 0xF4) -= 0x8000;
-        clear_object_slot();
+        ZeroObjectState();
         return;
     }
     if (background_objects[0].x_pos.i.hi < *(s16*)((u8*)arg0 + 0x14)) {
@@ -62,7 +62,7 @@ void func_800E9D78(void* arg0) {
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 void func_800ECC44(void*, s32);
 void func_800ECCD8(void*, s32);
 extern M2C_UNK D_8007433C;
@@ -179,7 +179,7 @@ void func_800E9E08(void* arg0) {
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK animate_object();
+void animate_object();
 s32 func_80030ECC();
 extern struct X4_BackgroundObj background_objects[3];
 extern void (*D_800F86A4[])(void*);
@@ -411,7 +411,7 @@ three:
 }
 
 // clang-format off
-INCLUDE_ASM("rock_07/nonmatchings/E9860", func_800EA4F4);
+#include "../shared/rock_07/func_800EA4F4.c"
 // clang-format on
 
 #include "common.h"
@@ -547,8 +547,8 @@ void func_800EAA2C(struct X4_MainObj* arg0, M2C_UNK arg1) {
 #define W(p, o) M2C_FIELD(p, s32*, o)
 #define P(p, o) M2C_FIELD(p, void**, o)
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 play_sound();
+s32 set_animation();
 s32 is_off_screen(void*, M2C_UNK, M2C_UNK);
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
 void move_object();
@@ -700,7 +700,7 @@ check:
 #include "mmx6/globals.h"
 #define M2C_UNK s32
 
-M2C_UNK animate_object();
+void animate_object();
 s32 is_off_screen(void*, M2C_UNK, M2C_UNK);
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
 s32 func_80030ECC();
@@ -832,7 +832,7 @@ void func_800EAFFC(void* arg0) {
 #define H(p, o) M2C_FIELD(p, s16*, o)
 #define W(p, o) M2C_FIELD(p, s32*, o)
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 extern s32 D_800F88A4;
 extern s32 D_800F88A8;
 extern s32 D_800F88AC;
@@ -928,8 +928,8 @@ void func_800EB114(void* arg0) {
 #include "mmx6/x4.h"
 
 s32 func_80030ECC();
-void collide_solid_object(void*);
-void func_8003208C(void*);
+M2C_UNK collide_solid_object();
+M2C_UNK func_8003208C();
 s32 func_80032B34(struct X4_PlayerObj*);
 extern struct X4_PlayerObj g_Player;
 extern struct X4_BackgroundObj background_objects[3];

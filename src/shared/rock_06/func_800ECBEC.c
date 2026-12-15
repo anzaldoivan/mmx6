@@ -10,7 +10,7 @@
 #define SPAD20 (*(s32**)0x1F800020)
 
 s32 func_8002A47C(s32);
-M2C_UNK clear_object_slot();
+s32 ZeroObjectState();
 s32 func_800ECAB8(struct X4_PlayerObj*, s16, s16);
 
 extern s32 D_80075D7C;
@@ -25,7 +25,7 @@ void func_800ECBEC(struct X4_PlayerObj* self) {
 
     mode = D_800CD30A;
     if (mode != 5) {
-        clear_object_slot();
+        ZeroObjectState();
         return;
     }
     self->state = 1;
@@ -76,6 +76,6 @@ void func_800ECBEC(struct X4_PlayerObj* self) {
             s32* d = g_class4_slots;
             __builtin_memcpy(d + 0xCA7, self, 0xA4);
         }
-        clear_object_slot(self);
+        ZeroObjectState(self);
     }
 }

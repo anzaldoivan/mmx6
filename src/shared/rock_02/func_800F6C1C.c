@@ -5,7 +5,7 @@
 #define SPAD20_800F6C1C (*(s32*)0x1F800020)
 #define SPAD4C_800F6C1C (*(s8**)0x1F80004C)
 
-M2C_UNK animate_object();
+void animate_object();
 s32 func_8002A47C(s32);
 void* func_8002C458();
 

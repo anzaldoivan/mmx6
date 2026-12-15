@@ -1,8 +1,8 @@
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK set_animation(void*, M2C_UNK);
-M2C_UNK apply_object_motion(void*);
+s32 set_animation();
+M2C_UNK apply_object_motion();
 
 void func_800F4DFC(u8* arg0) {
     ((void (*)(void*))apply_object_motion)(arg0);

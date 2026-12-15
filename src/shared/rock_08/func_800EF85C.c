@@ -4,8 +4,8 @@
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK apply_object_motion(s32);
+s32 play_sound();
+M2C_UNK apply_object_motion();
 s32 random_byte();
 M2C_UNK func_800477E4(M2C_UNK, M2C_UNK*, void*);
 M2C_UNK func_80049E50(void*);

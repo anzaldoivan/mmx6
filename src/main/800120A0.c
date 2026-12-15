@@ -5,6 +5,10 @@
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
+#include "mmx6/version.h"
+#if VERSION < VER_US
+#include "psyq/libcd.h"
+#endif
 
 void func_800123D0(void);
 void init_system(void);
@@ -19,6 +23,10 @@ void func_80017C40(void);
 s32 func_80018290(void);
 void func_800185B4(void);
 void func_80027A50(void);
+#if VERSION < VER_US
+void func_jp_80012190(void);
+void func_jp_800121FC(s32);
+#endif
 
 #include "mmx6/state.h"
 
@@ -34,6 +42,13 @@ void func_800120A0(void) {
     u8* p;
 
     __main();
+#if VERSION < VER_US
+    while (CdInit() != 1) {
+    }
+    VSync(3);
+    func_jp_80012190(); // the JP-only unit (asm/jp, T7)
+    func_jp_800121FC(0);
+#endif
     init_system();
     while (1) {
         VSync(0);

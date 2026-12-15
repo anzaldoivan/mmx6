@@ -1,4 +1,7 @@
 # config/us/carve.rock_14.txt -- carves of rock_14, written only by tools/mmx6/carve.py (config/segmentation.md).
-# jtbl <table_lo> <tu> | rodata <lo> <hi> <tu> | block <hi> | opt <tu> <vram> <newtu> [cflags...]
+# jtbl <table_lo> <tu> | rodata <lo> <hi> <tu> | data <lo> <hi> <tu> | block <hi> | opt <tu> <vram> <newtu> [cflags...]
 block 0x800E9A34
-rodata 0x800E9878 0x800E996C E9860
+rodata 0x800E9878 0x800E9970 EB878
+jtbl 0x800E9970 EB878
+opt E9860 0x800EB878 EB878
+jtbl 0x800E9864 E9860

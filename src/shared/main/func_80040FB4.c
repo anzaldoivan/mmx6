@@ -1,7 +1,7 @@
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 M2C_UNK apply_object_motion(); /* extern */
 s32 random_byte();
 void func_80042EB4(void*, u8, s32);

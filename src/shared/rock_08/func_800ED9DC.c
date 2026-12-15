@@ -8,9 +8,9 @@
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 #define SPAD20 (*(s32**)0x1F800020)
 
-s32 set_animation(void*, s32);
+s32 set_animation();
 s32 func_8002A47C(s32);
-M2C_UNK clear_object_slot();
+s32 ZeroObjectState();
 s32 random_byte();
 
 extern u32* D_80095098;
@@ -27,7 +27,7 @@ void func_800ED9DC(struct X4_PlayerObj* self) {
     s32* tbl;
 
     if (!(random_byte() & 1)) {
-        clear_object_slot(self);
+        ZeroObjectState(self);
         return;
     }
     if (self->character == 0) {

@@ -2,7 +2,7 @@
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK apply_object_motion(void*);
+M2C_UNK apply_object_motion();
 extern struct X4_BackgroundObj background_objects[3];
 
 void func_800F5A60(void* arg0) {

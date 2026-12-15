@@ -1,9 +1,9 @@
 #include "common.h"
 #define M2C_UNK s32
 
-s32 play_sound(s32 a0, s32 a1, void* arg2);
-M2C_UNK animate_object();
-M2C_UNK clear_object_slot();
+s32 play_sound();
+void animate_object();
+s32 ZeroObjectState();
 void func_8002CCB0(struct X4_BaseObj* arg0, s32 arg1, s32 arg2);
 void func_80051FE8(void* arg0, void* arg1);
 extern s8 D_80097182;
@@ -35,7 +35,7 @@ void func_80051490(void* arg0) {
         play_sound(0, 0x25, 0);
     } else {
         if (P8(0x46) == 0) {
-            ((void (*)())clear_object_slot)(arg0, a1);
+            ((void (*)())ZeroObjectState)(arg0, a1);
             return;
         }
         ((void (*)())animate_object)(arg0, a1);

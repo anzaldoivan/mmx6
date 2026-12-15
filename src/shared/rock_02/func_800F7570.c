@@ -3,7 +3,7 @@
 
 #define SPAD4C (*(u8**)0x1F80004C)
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 extern M2C_UNK D_8007433C;
 
 void func_800F7570(u8* arg0) {

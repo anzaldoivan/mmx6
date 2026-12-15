@@ -73,6 +73,8 @@ bash "$HERE/export.sh" "${PROGS[@]}" --project "$RBP" --out "$eo" >"$RB/export.l
 echo "roundtrip: ${#PROGS[@]} programs: import $((t1 - t0)) s, apply $((t2 - t1)) s, export $((SECONDS - t2)) s"
 for p in "${PROGS[@]}"; do
   in="$RB/in/$p.jsonl"; out="$RB/out/$p.jsonl"
+  # multi-program export writes under the key (main for $MAIN_EXE); single-program mode exports to $eo
+  [ ${#PROGS[@]} -gt 1 ] && [ "$p" = "$MAIN_EXE" ] && out="$RB/out/main.jsonl"
   if cmp -s "$in" "$out"; then
     ok=$((ok + 1))
   else

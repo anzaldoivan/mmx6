@@ -4,7 +4,7 @@
 
 struct X4_VisualObj* find_free_visual_obj(void);
 
-void func_8003D26C(void* p) {
+void player_spawn_dash_dust(void* p) {
     struct X4_VisualObj* arg0 = p;
     struct X4_VisualObj* obj;
     u8 bg;

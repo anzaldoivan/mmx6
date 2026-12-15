@@ -3,7 +3,7 @@
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK apply_object_motion(void*);
+M2C_UNK apply_object_motion();
 M2C_UNK func_80049E50(void*);
 
 void func_800F72BC(void* arg0) {

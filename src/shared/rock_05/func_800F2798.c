@@ -6,15 +6,15 @@
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK clear_object_slot();
+s32 ZeroObjectState();
 extern struct X4_PlayerObj g_Player;
 
 #include "common.h"
 #define M2C_UNK s32
 
 extern u16 D_800F447E;
-M2C_UNK animate_object();
-M2C_UNK apply_object_motion(void*);
+void animate_object();
+M2C_UNK apply_object_motion();
 
 void func_800F2798(u8* arg0) {
     s8 state;

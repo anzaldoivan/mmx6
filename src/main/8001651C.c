@@ -25,7 +25,7 @@ s32 func_80016548(s32 arg0, s32* arg1) {
 
 #define M2C_UNK s32
 
-u8 func_80016570(void) {
+u8 get_cd_status(void) {
     u8 sp10;
 
     do {
@@ -68,7 +68,7 @@ void func_800165A4(void) {
     }
 }
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/3D88.c:func_80014140, AGPL-3.0; proven shared with X6 by exact signature 6ba38c1ddd23 (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/3D88.c:func_80014140, AGPL-3.0; proven shared with X6 by exact signature 6ba38c1ddd23 (see THIRD_PARTY.md). */
 #include "common.h"
 #include "psyq/libcd.h"
 #define M2C_UNK s32

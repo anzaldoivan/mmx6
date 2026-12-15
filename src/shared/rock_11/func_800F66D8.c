@@ -18,7 +18,7 @@ M2C_UNK set_text_box_seen(M2C_UNK);
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 void set_boss_level();
 M2C_UNK func_8003D308(M2C_UNK, M2C_UNK);
 extern struct X4_BackgroundObj background_objects[3];

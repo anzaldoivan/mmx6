@@ -19,8 +19,9 @@
          tools/mmx6/fixtures/routing-plateau.txt (config/routing.txt has `plateau 1` DISABLED, 3.1 T25); draw.pick_plant: draw.jsonl says B `cluster of A`, leverage picks B -> B undrawn,
          A member-of:B; words injected; a refused-R2 registry member -> plumbing:R2, a pending one stays
          member-of); the clean ledger passes --check; a dropped row (missing), a C function's row, an
-         unknown blocker, a best draft holding INCLUDE_ASM, a `-` pins on a scored row and `plateau:bogus:lever` are
-         each refused; f_m's pinned 184/196 loses to its pin-free 161/196, and its two journal fails (>= plateau cap
+         unknown blocker, a best draft holding INCLUDE_ASM, a `-` pins on a scored row, `plateau:bogus:lever`,
+         `plumbing:R4~Bad Cause` and `plumbing:R4~` are each refused; `plumbing:R4~a4-slot` passes; --build over a
+         ledger keeps `undrawn~a4-slot` on a row it rebuilds `undrawn` and drops a cause whose stage it changes; f_m's pinned 184/196 loses to its pin-free 161/196, and its two journal fails (>= plateau cap
          1) make it `plateau:sched:lever`;
          a planted `- gap` provenance row names an otherwise unproven lib row, and without it --check refuses.
          Ends `LEDGER CONTROL OK` (rc 0), else rc 1. No tracked file is touched.
@@ -77,6 +78,10 @@ Rules (docs/ops/campaign.md ## Ledger), first that holds:
              member-of:* and plateau:* folded to the prefix (plateau:*:lever -> `plateau-lever`), `undrawn <n>` always
              (0 included). A malformed or overlapping routing row (or order/plateau row) -> `LEDGER MALFORMED
              <path>:<line>` rc 1.
+             A blocker may carry one cause (T20): `<stage>~<cause>`, stage the rules above (BLOCK_RE), cause
+             `[a-z0-9][a-z0-9.+-]*` (CAUSE_RE); curated by hand. --build keeps an existing row's cause (same prog and
+             vram in the ledger at P) when it rebuilds the same stage, else drops it; tallies and every reader of
+             col 7 (draw harvest methodsample priorart refusecause scaffold residue, reconcile) read stage().
 Firewall G12: the ledger and stdout hold names, addresses, numbers, keys and our draft paths only.
 """
 import argparse
@@ -115,6 +120,7 @@ CLASS_RE = re.compile(rf"(dup|family):[0-9a-f]{{40}}|twin:{PV}|x4|vendor:[A-Za-z
 CLOSE_RE = re.compile(r"(\d+)/(\d+)|nocompile")
 BLOCK_RE = re.compile(rf"vendor|jtbl-uncarved|opt-mismatch|wall:(\S+)|plateau:({'|'.join(LABELS)})(?::lever)?"
                       rf"|plumbing:(R[1-5]|refused|verbatim|preflight)|member-of:{PV}|routed:ledger|undrawn")
+CAUSE_RE = re.compile(r"[a-z0-9][a-z0-9.+-]*")  # a blocker is `<stage>` (BLOCK_RE) or `<stage>~<cause>` (T20)
 SCORE_RE = re.compile(r"(\d+)/(\d+)")
 DRAFT_RE = re.compile(r"drafts/([A-Za-z0-9_.]+)/([A-Za-z_]\w*)\.c")
 GAP_RE = re.compile(r"- gap (0x[0-9A-Fa-f]{8}) ([A-Za-z0-9_]+)\.LIB/([A-Za-z0-9_]+)\.OBJ(?:\s|$)")
@@ -280,6 +286,11 @@ def journal_of(inp, cache):
     return scores, last
 
 
+def stage(blk):
+    """The stage of a ledger blocker `<stage>[~<cause>]` (the BLOCK_RE part); every reader of col 7 goes through it."""
+    return blk.partition("~")[0]
+
+
 def journal_blocker(r):
     v, lab = r.get("verdict"), r.get("label")
     if v == "fail" and lab in LABELS:
@@ -382,6 +393,19 @@ def build(inp, path, say=print, words=None):
             if t and t[4] == "refused":
                 blk = refused_blocker(t[5])
         rows.append("\t".join([prog, k[1], func, cls[k], close, src or "m2c", blk, pins]))
+    old = {}  # an existing row's `~cause` carries over while its rebuilt stage is unchanged (T20)
+    if os.path.isfile(path):
+        with open(path) as f:
+            for x in f:
+                t = x.rstrip("\n").split("\t")
+                if len(t) == 8 and "~" in t[6]:
+                    old[(t[0], t[1])] = t[6]
+    for i, x in enumerate(rows):
+        t = x.split("\t")
+        ob = old.get((t[0], t[1]))
+        if ob and stage(ob) == t[6]:
+            t[6] = ob
+            rows[i] = "\t".join(t)
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     with open(path, "w") as f:
         f.write("".join(x + "\n" for x in rows))
@@ -397,8 +421,9 @@ def tallies(rows, say):
         cnt = {"undrawn": 0} if col == 6 else {}
         for x in rows:
             t = x.split("\t")
-            h = "?" if len(t) != 8 else t[col] if col == 6 and not t[col].startswith(("member-of:", "plateau:")) \
-                else "plateau-lever" if col == 6 and t[col].endswith(":lever") else t[col].split(":")[0]
+            c = "?" if len(t) != 8 else stage(t[col]) if col == 6 else t[col]
+            h = "?" if len(t) != 8 else c if col == 6 and not c.startswith(("member-of:", "plateau:")) \
+                else "plateau-lever" if col == 6 and c.endswith(":lever") else c.split(":")[0]
             cnt[h] = cnt.get(h, 0) + 1
         say(f"LEDGER {name} " + " ".join(f"{h} {cnt[h]}" for h in sorted(cnt)))
     cnt = dict(free=0, pinned=0, unknown=0, none=0)
@@ -429,8 +454,9 @@ def bad_row(t, funcs, root, passes):
         return f"closeness {close}"
     if not re.fullmatch(r"\d+|\?|-", pins) or (pins == "-") != (close == "nocompile"):
         return f"pins {pins}"
-    b = BLOCK_RE.fullmatch(blk)
-    if not b or (b.group(1) and b.group(1) not in passes):
+    st, tl, cause = blk.partition("~")
+    b = BLOCK_RE.fullmatch(st)
+    if not b or (b.group(1) and b.group(1) not in passes) or (tl and not CAUSE_RE.fullmatch(cause)):
         return f"blocker {blk}"
     if best != "m2c":
         if best != f"drafts/{p}/{func}.c":
@@ -549,8 +575,8 @@ def reconcile(inp, path, out, say=print):
         raise Refuse(f"LEDGER REFUSE missing {path}")
     with open(path) as f:
         rows = [t for t in (x.split("\t") for x in f.read().split("\n") if x) if len(t) == 8 and game(t[0])]
-    vendor = {(t[0], t[2]) for t in rows if t[6] == "vendor"}
-    grow = {(t[0], t[2]): t for t in rows if t[6] != "vendor"}
+    vendor = {(t[0], t[2]) for t in rows if stage(t[6]) == "vendor"}
+    grow = {(t[0], t[2]): t for t in rows if stage(t[6]) != "vendor"}
     funcs, byname, npv = jl(inp["funcs"]), {}, {}
     for r in funcs:
         byname.setdefault((r["prog"], r["name"]), []).append(r)
@@ -563,7 +589,7 @@ def reconcile(inp, path, out, say=print):
         rs = byname.get((p, n), [])
         if (p, n) in vendor or any(r.get("lane") == "lib" for r in rs):
             return "vendor"
-        if blocker.startswith("member-of"):
+        if stage(blocker).startswith("member-of"):
             return "member-of"
         pvs = {key(r["prog"], r["vram"]) for r in rs} | ({key(p, vram)} if vram else set())
         if any(npv.get(k, 0) > 1 for k in pvs):
@@ -715,7 +741,11 @@ def self_test():
              ("malformed pins", [rows[0][:-1] + "-"] + rows[1:], "LEDGER BAD PLANT:0x80000000 pins -"),
              ("unknown lever label",
               rows[:-1] + [rows[-1].replace("\tplateau:sched:lever\t", "\tplateau:bogus:lever\t")],
-              "LEDGER BAD PLANT:0x800001C0 blocker plateau:bogus:lever"))
+              "LEDGER BAD PLANT:0x800001C0 blocker plateau:bogus:lever"),
+             ("cause with a space", rows[:6] + [rows[6].replace("\tundrawn", "\tplumbing:R4~Bad Cause")] + rows[7:],
+              "LEDGER BAD PLANT:0x800000E0 blocker plumbing:R4~Bad Cause"),
+             ("empty cause", rows[:6] + [rows[6].replace("\tundrawn", "\tplumbing:R4~")] + rows[7:],
+              "LEDGER BAD PLANT:0x800000E0 blocker plumbing:R4~"))
     for what, lines, line in cases:
         with open(led, "w") as f:
             f.write("".join(x + "\n" for x in lines))
@@ -726,6 +756,33 @@ def self_test():
         if not ok:
             fails.append(what)
             print("\n".join(out))
+    # a cause (T20): `<stage>~<cause>` passes --check; --build keeps a cause whose stage it rebuilds (row 6, undrawn)
+    # and drops one whose stage it does not (row 0, jtbl-uncarved).
+    with open(led, "w") as f:
+        f.write("".join(x + "\n" for x in rows[:6] + [rows[6].replace("\tundrawn", "\tplumbing:R4~a4-slot")]
+                        + rows[7:]))
+    out.clear()
+    rc = check(inp, led, say)
+    print(f"LEDGER CONTROL {'ok' if rc == 0 else 'FAIL'} plumbing:R4~a4-slot passes")
+    if rc:
+        fails.append("cause passes")
+        print("\n".join(out))
+    os.remove(led)  # the fresh build is the baseline (the asm-best-draft plant's f_h.c draft is still on disk)
+    out.clear()
+    base = build(inp, led, say, words)
+    keep6 = base[6].replace("\tundrawn", "\tundrawn~a4-slot")
+    with open(led, "w") as f:
+        f.write("".join(x + "\n" for x in [base[0].replace("\tjtbl-uncarved", "\tplumbing:R4~stale")]
+                        + base[1:6] + [keep6] + base[7:]))
+    out.clear()
+    build(inp, led, say, words)
+    with open(led) as f:
+        got = f.read()
+    ok = "\tundrawn\t" in base[6] and got == "".join(x + "\n" for x in base[:6] + [keep6] + base[7:])
+    print(f"LEDGER CONTROL {'ok' if ok else 'FAIL'} build keeps a same-stage cause, drops a stale one")
+    if not ok:
+        fails.append("build cause")
+        print(got)
     # reconcile: a line per game row, a vendor line (f_g), a dlabel-only line (D_plant), a game row with no line
     # whose corpus state is c (f_d); then an injected glabel line with no row (f_zz) must yield `other`, rc 1.
     with open(led, "w") as f:

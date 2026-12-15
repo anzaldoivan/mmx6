@@ -3,8 +3,8 @@
 #include "common.h"
 #include "mmx6/globals.h"
 
-extern s32 play_sound(s32, s32, void*);
-extern s32 set_animation(void*, s32);
+s32 play_sound();
+s32 set_animation();
 extern s32 D_800FC4D4;
 extern s32 D_800FC4D8;
 

@@ -2,9 +2,9 @@
 
 #define M2C_UNK s32
 
-M2C_UNK animate_object();
+void animate_object();
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
-M2C_UNK apply_object_motion(void*);
+M2C_UNK apply_object_motion();
 extern void (*D_800F7640[])(void*);
 
 void func_800F4D54(s8* arg0) {

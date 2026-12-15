@@ -1,4 +1,5 @@
 #include "common.h"
+#include "mmx6/version_values.h"
 
 #include "mmx6/state.h"
 #include "mmx6/globals.h"
@@ -26,7 +27,7 @@ void func_800146F4(void) {
         SCR146F4_PTR(0x100) = D_800A51B8 + buf * 0xA000;
         SCR146F4_PTR(0x104) = D_800C4858 + buf * 0x2000;
         func_80017E6C();
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < MAIN_8001466C_PART_COUNT; i++) {
             func_800144DC(i);
         }
         task_yield(1);

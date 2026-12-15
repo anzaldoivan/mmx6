@@ -19,7 +19,8 @@ void update_stand(void* arg0) {
         ((self->character == 0) ||
          ((func_801EC86C(arg0) == 0) && (func_801EA560(arg0) == 0) &&
           (func_801EBE04(arg0) == 0))) &&
-        (check_ceiling_jump(arg0) == 0) && (func_80039C40(arg0) == 0) &&
+        (check_ceiling_jump(arg0) == 0) &&
+        (player_check_dash_jump(arg0) == 0) &&
         ((self->character == 0) ||
          ((func_801EBE54(arg0) == 0) &&
           ((func_801EA254(arg0) != 0) || (func_801EBEDC(arg0) == 0)))) &&

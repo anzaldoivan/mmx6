@@ -3,7 +3,7 @@
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 #define SPAD4C (*(u8**)0x1F80004C)
 
-M2C_UNK animate_object();
+void animate_object();
 
 void func_800F6268(void* arg0) {
     if (SPAD4C[0x8B] != 0) {

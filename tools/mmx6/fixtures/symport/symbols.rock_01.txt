@@ -1,0 +1,5 @@
+// symport self-test overlay symbols (invented addresses)
+D_801EA010 = 0x801EA010;
+func_801EA040 = 0x801EA040; // type:func size:0x20
+D_80010080 = 0x80010080; // an exe symbol the overlay names
+D_801EA100 = 0x801EA100; // the last run's exclusive end

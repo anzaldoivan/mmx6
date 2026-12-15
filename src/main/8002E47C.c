@@ -331,7 +331,7 @@ void func_8002F71C(struct X4_PlayerObj* arg0) {
     }
 }
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/1CF60.c:func_8002CDD4, AGPL-3.0; proven shared with X6 by exact signature 35842cc5ea2e (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/1CF60.c:func_8002CDD4, AGPL-3.0; proven shared with X6 by exact signature 35842cc5ea2e (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 extern s16 D_800E4192;
@@ -346,7 +346,7 @@ void func_8002F840(struct X4_PlayerObj* arg0) {
     u8 temp_s4;
     u8 temp_s5;
     u8 temp_v0_4;
-    s32 var_s0;
+    u32 var_s0;
     s16 temp_v0 = D_800E41A0 + D_800E4194;
 
     temp_s3 = func_80030304(arg0, D_800E419E - D_800E4192, temp_v0);

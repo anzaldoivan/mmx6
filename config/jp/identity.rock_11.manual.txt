@@ -1,0 +1,35 @@
+# symport: config/jp/identity.rock_11.manual.txt -- manual rows for config/jp/identity.rock_11.txt, kept by tools/mmx6/symport.py port.
+# symport: One row per key: <key> TAB <US value> TAB <JP value or -> TAB # <why>.
+# symport: Fill a JP value only from evidence. Then run symport.py port again.
+D_800FD510	0x800FD510	0x800FEB40	# JP from 4 reference sites (fill)
+D_800FD514	0x800FD514	0x800FEB44	# JP from 7 reference sites (fill)
+D_800FD516	0x800FD516	0x800FEB46	# JP from 4 reference sites (fill)
+D_800FD518	0x800FD518	0x800FEB48	# JP from 5 reference sites (fill)
+D_800FD51A	0x800FD51A	0x800FEB4A	# JP from 7 reference sites (fill)
+D_800FD51B	0x800FD51B	0x800FEB4B	# JP from 13 reference sites (fill)
+D_800FD51C	0x800FD51C	0x800FEB4C	# JP from 6 reference sites (fill)
+D_800FD51D	0x800FD51D	0x800FEB4D	# JP from 14 reference sites (fill)
+D_800FD51E	0x800FD51E	0x800FEB4E	# JP from 7 reference sites (fill)
+D_800FD51F	0x800FD51F	0x800FEB4F	# JP from 5 reference sites (fill)
+D_800FD520	0x800FD520	0x800FEB50	# JP from 4 reference sites (fill)
+D_800FD521	0x800FD521	0x800FEB51	# JP from 9 reference sites (fill)
+D_800FD522	0x800FD522	0x800FEB52	# JP from 49 reference sites (fill)
+D_800FD524	0x800FD524	0x800FEB54	# JP from 9 reference sites (fill)
+D_800FD526	0x800FD526	0x800FEB56	# JP from 4 reference sites (fill)
+D_800FD52A	0x800FD52A	0x800FEB5A	# JP from 4 reference sites (fill)
+D_800FD530	0x800FD530	0x800FEB60	# JP from 3 reference sites (fill)
+D_800FD730	0x800FD730	0x800FED60	# JP from 2 reference sites (fill)
+D_800FD930	0x800FD930	0x800FEF60	# JP from 3 reference sites (fill)
+D_800FD9D0	0x800FD9D0	0x800FF000	# JP from 3 reference sites (fill)
+D_800FDA70	0x800FDA70	0x800FF0A0	# JP from 3 reference sites (fill)
+D_800FDA72	0x800FDA72	0x800FF0A2	# JP from 1 reference sites (fill)
+D_800FDA74	0x800FDA74	0x800FF0A4	# JP from 4 reference sites (fill)
+D_800FDA78	0x800FDA78	0x800FF0A8	# JP from 5 reference sites (fill)
+D_800FDA7C	0x800FDA7C	0x800FF0AC	# JP from 10 reference sites (fill)
+D_800FDA7E	0x800FDA7E	0x800FF0AE	# JP from 10 reference sites (fill)
+D_800FDA80	0x800FDA80	0x800FF0B0	# JP from 2 reference sites (fill)
+D_800FDA84	0x800FDA84	0x800FF0B4	# JP from 3 reference sites (fill)
+func_801EA454	0x801EA454	-	# rock_11 801EA454 in no run
+func_801EA560	0x801EA560	-	# rock_11 801EA560 in no run
+func_801EBF94	0x801EBF94	-	# rock_11 801EBF94 in no run
+func_801EC178	0x801EC178	-	# rock_11 801EC178 in no run

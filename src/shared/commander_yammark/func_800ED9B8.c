@@ -1,7 +1,7 @@
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK animate_object();
+void animate_object();
 void* func_8002C458();
 
 #define F8(p, o) (*(s8*)((u8*)(p) + (o)))

@@ -60,10 +60,10 @@
 
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_800FBEC0(void) {
-    clear_object_slot();
+    ZeroObjectState();
 }
 
 #define func_8003744C func_800FBEE0
@@ -119,7 +119,11 @@ void func_800FBEC0(void) {
 #undef D_80073C1C
 
 // clang-format off
-INCLUDE_ASM("rock_34/nonmatchings/FA000", func_800FC1DC);
+#define func_800F3684 func_800FC1DC
+#define func_800F5488 func_800FDFE0
+#include "../shared/rock_04/func_800F3684.c"
+#undef func_800F3684
+#undef func_800F5488
 // clang-format on
 
 #define func_800F36C8 func_800FC220
@@ -219,7 +223,11 @@ void func_800FC714(void* arg0) {
 #undef func_800F3D44
 #undef func_800F513C
 
-INCLUDE_ASM("rock_34/nonmatchings/FA000", func_800FC984);
+#define func_800F3600 func_800FC984
+#define func_800F25A0 func_800FB0F8
+#include "../shared/rock_04/func_800F3600.c"
+#undef func_800F3600
+#undef func_800F25A0
 // clang-format on
 
 #define func_8003744C func_800FC9CC
@@ -315,11 +323,11 @@ INCLUDE_ASM("rock_34/nonmatchings/FA000", func_800FC984);
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK func_800FB0F8(); /* extern */
+s32 func_800FB0F8(s32 arg0); /* extern */
 
 void func_800FCEEC(void* arg0) {
     if (M2C_FIELD(arg0, s8*, 0x45) == 1) {
-        func_800FB0F8();
+        func_800FB0F8((s32)arg0);
     }
 }
 
@@ -466,8 +474,8 @@ void func_800FD878(void* arg0) {
 
 #define M2C_UNK s32
 
-M2C_UNK func_8003D330();    /* extern */
-M2C_UNK func_800FB0F8(s32); /* extern */
+M2C_UNK func_8003D330();     /* extern */
+s32 func_800FB0F8(s32 arg0); /* extern */
 
 void func_800FD924(s32 arg0) {
     func_8003D330();
@@ -498,7 +506,13 @@ void func_800FDA64(void* arg0) {
 }
 
 // clang-format off
-INCLUDE_ASM("rock_34/nonmatchings/FA000", func_800FDA7C);
+#define func_800F4F24 func_800FDA7C
+#define D_800F6FB0 D_800FE6A8
+#define D_800F7030 D_800FE728
+#include "../shared/rock_04/func_800F4F24.c"
+#undef func_800F4F24
+#undef D_800F6FB0
+#undef D_800F7030
 // clang-format on
 
 #include "common.h"
@@ -562,10 +576,10 @@ void func_800FDB28(void) {
 
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_800FE09C(void) {
-    clear_object_slot();
+    ZeroObjectState();
 }
 
 #define func_8003744C func_800FE0BC
@@ -591,7 +605,11 @@ void func_800FE0F8(void) {
 #undef D_80073C1C
 
 // clang-format off
-INCLUDE_ASM("rock_34/nonmatchings/FA000", func_800FE154);
+#define func_800F55FC func_800FE154
+#define func_800F5A94 func_800FE5EC
+#include "../shared/rock_04/func_800F55FC.c"
+#undef func_800F55FC
+#undef func_800F5A94
 // clang-format on
 
 #define func_8003744C func_800FE1E8
@@ -626,10 +644,10 @@ INCLUDE_ASM("rock_34/nonmatchings/FA000", func_800FE154);
 
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_800FE478(void) {
-    clear_object_slot();
+    ZeroObjectState();
 }
 
 #define func_800F5940 func_800FE498

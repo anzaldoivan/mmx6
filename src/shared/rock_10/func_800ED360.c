@@ -6,7 +6,7 @@
 #define SPAD20_800ED360 (*(s32**)0x1F800020)
 
 s32 func_8002A47C(s32);
-M2C_UNK clear_object_slot();
+s32 ZeroObjectState();
 extern u32* D_80095098;
 
 #define F(type, off) M2C_FIELD(self, type*, off)
@@ -16,7 +16,7 @@ void func_800ED360(void* self) {
     s32 b;
 
     if (D_800CCEED >= 2) {
-        clear_object_slot();
+        ZeroObjectState();
         return;
     }
     F(u16, 0x40) = D_80095098[func_8002A47C(0x88)] >> 7;

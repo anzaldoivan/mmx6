@@ -1,7 +1,7 @@
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 M2C_UNK player_set_animation(void*, M2C_UNK);
 s32 get_weapon_energy_cost(void* arg0, s32 arg1);
 void use_weapon_energy(void*, s32);
@@ -33,7 +33,7 @@ s32 try_hyoroga_from_ceiling(u8* p) {
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK animate_object();
+void animate_object();
 void* func_8002C32C();
 M2C_UNK player_set_animation(void*, M2C_UNK);
 M2C_UNK func_801ECD54();

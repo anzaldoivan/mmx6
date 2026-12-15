@@ -7,11 +7,11 @@
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK func_800139A0(M2C_UNK);              /* extern */
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*); /* extern */
-void func_80029F38();                        /* extern */
-M2C_UNK func_8002B36C(M2C_UNK);              /* extern */
-M2C_UNK func_8002B6B0();                     /* extern */
+M2C_UNK func_800139A0(M2C_UNK); /* extern */
+s32 play_sound();               /* extern */
+void func_80029F38();           /* extern */
+M2C_UNK func_8002B36C(M2C_UNK); /* extern */
+M2C_UNK func_8002B6B0();        /* extern */
 extern struct X4_PlayerObj g_Player;
 extern struct X4_BackgroundObj background_objects[3];
 extern struct X4_EngineObj g_playthrough_state;

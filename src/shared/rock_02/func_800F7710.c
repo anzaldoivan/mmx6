@@ -6,8 +6,8 @@ extern u8 D_800FB810[];
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 #define SPAD (*(u8**)0x1F80004C)
 
-M2C_UNK animate_object();
-M2C_UNK func_800F82C0();
+void animate_object();
+void func_800F82C0();
 
 void func_800F7710(void* arg0) {
     u8* sp;

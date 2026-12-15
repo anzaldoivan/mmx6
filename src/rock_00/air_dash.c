@@ -2,7 +2,7 @@
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 s32 try_enter_ladder(void*);
 extern void (*D_801F3730[])(s8*);
 
@@ -34,7 +34,7 @@ void update_air_dash(s8* p) {
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 void* func_8002C32C();
 M2C_UNK end_dash(s32);
 void func_801EC6D0(void*, s32);
@@ -76,9 +76,9 @@ void func_801EB9EC(u8* arg0) {
 #include "mmx6/x4.h"
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 void* func_8002C32C();
-s32 func_80039C40(void*);
+s32 player_check_dash_jump(void*);
 s32 check_crouch_input(void*);
 M2C_UNK end_dash(s32);
 
@@ -111,7 +111,7 @@ void func_801EBAE0(u8* arg0) {
         return;
     }
     if (((s8*)arg0)[0x93] == 0 && (arg0[0x45] & 0x40) &&
-        func_80039C40(arg0) == 0) {
+        player_check_dash_jump(arg0) == 0) {
         check_crouch_input(arg0);
     }
 }
@@ -122,7 +122,7 @@ void func_801EBAE0(u8* arg0) {
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 M2C_UNK end_dash(s32);
 extern void (*D_801F3778[])(void*);
 
@@ -139,7 +139,7 @@ void func_801EBBEC(void* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 struct X4_VisualObj* find_free_visual_obj(void);
 M2C_UNK end_dash(s32);
 
@@ -166,7 +166,7 @@ void func_801EBC58(struct X4_MainObj* self) {
 #include "mmx6/x4.h"
 #define M2C_UNK s32
 
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 M2C_UNK end_dash(s32);
 
 void func_801EBCF4(s8* arg0) {
@@ -197,7 +197,7 @@ void func_801EBCF4(s8* arg0) {
 #include "mmx6/x4.h"
 #define M2C_UNK s32
 
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 M2C_UNK end_dash(s32);
 
 void func_801EBE28(s8* arg0) {
@@ -248,7 +248,7 @@ M2C_UNK player_set_animation(void*, M2C_UNK);
 extern u8 D_801F36C8[];
 
 // str 0x801F36C8 sha1=05619cf61313e05817cc31351c1b4dda443ee78a = "printable byte run: data, not text"
-M2C_UNK func_801EBF5C(void* arg0) {
+M2C_UNK player_set_ladder_shoot_animation(void* arg0) {
     u8 v;
 
     v = D_801F36C8[*(s8*)((u8*)arg0 + 0x97)];

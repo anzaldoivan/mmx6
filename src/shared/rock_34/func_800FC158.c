@@ -1,7 +1,7 @@
 #include "common.h"
 #define M2C_UNK s32
 
-void func_8002D2B0(void*);
+void func_8002D2B0();
 M2C_UNK func_800FB0F8();
 
 void func_800FC158(u8* arg0) {

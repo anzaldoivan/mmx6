@@ -9,7 +9,7 @@ extern u16 D_8006D9EC[];
 extern M2C_UNK* D_800B91B8;
 #define SCRATCH30 (*(s32*)0x1F800030)
 
-void func_8001494C(void);
+void wait_rock_bin_read(void);
 M2C_UNK func_80014F70(M2C_UNK, M2C_UNK, M2C_UNK);
 void wait_for_file_load(s32, s32);
 void read_rock_bin_member(s32, s32);
@@ -20,7 +20,7 @@ void func_80013D10(void) {
 
     read_rock_bin_member(D_8006D9EC[g_playthrough_state.checkpoint - 2],
                          0x800FA000);
-    func_8001494C();
+    wait_rock_bin_read();
     func_80014F70(D_8006D9DC[g_playthrough_state.checkpoint - 2], 4,
                   D_80097760);
     wait_for_file_load(0, 1);

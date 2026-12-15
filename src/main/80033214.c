@@ -3,10 +3,11 @@
 // clang-format on
 
 #include "common.h"
+#include "mmx6/version_values.h"
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-s32 play_sound(s32 a0, s32 a1, void* arg2); /* extern */
+s32 play_sound(); /* extern */
 extern struct X4_PlayerObj g_Player;
 extern u16 D_800C4570;
 extern struct X4_EngineObj g_playthrough_state;
@@ -30,7 +31,7 @@ void func_80033500(u8* arg0) {
         arg0[4] = 2;
         arg0[5] = 0;
         break;
-    case 0x40:
+    case BUTTON_CONFIRM:
         *(s32*)(arg0 + 0x30) = 0;
         *(s32*)(arg0 + 0x34) = 0;
         switch (old) {
@@ -142,7 +143,7 @@ void func_80033500(u8* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-s32 play_sound(s32 a0, s32 a1, void* arg2); /* extern */
+s32 play_sound(); /* extern */
 M2C_UNK func_80026028();
 extern u16 D_800C4570;
 
@@ -168,7 +169,7 @@ void func_800337EC(u8* arg0) {
         for (n = 9; n >= 0; n--) {
         }
         switch (pad) {
-        case 0x40: {
+        case BUTTON_CONFIRM: {
             s8 k = ((s8*)self)[0x14];
             if (k == 16) {
                 self[4] = 2;
@@ -258,7 +259,7 @@ void func_800337EC(u8* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-s32 play_sound(s32 a0, s32 a1, void* arg2); /* extern */
+s32 play_sound(); /* extern */
 extern struct X4_PlayerObj g_Player;
 #include "mmx6/state.h"
 extern struct X4_EngineObj g_playthrough_state;
@@ -351,7 +352,7 @@ void func_80033A38(u8* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-s32 play_sound(s32 a0, s32 a1, void* arg2); /* extern */
+s32 play_sound(); /* extern */
 extern struct X4_PlayerObj g_Player;
 extern struct X4_EngineObj g_playthrough_state;
 
@@ -464,7 +465,7 @@ M2C_UNK func_80026028();
 void func_8002ACA8(); /* extern; was M2C_UNK (W15 regate of 2ACA8) */
 s8* func_8002C590(void);
 struct X4_QuadObj* alloc_class6_slot(void);
-M2C_UNK clear_object_slot();
+s32 ZeroObjectState();
 
 extern u16 D_800739DC[][6];
 extern struct X4_PlayerObj g_Player;
@@ -563,7 +564,7 @@ void func_80033E00(struct X4_PlayerObj* self) {
                 e[0xD0]++;
             }
         }
-        if (g_pad1_buttons[2] & 0x40) {
+        if (g_pad1_buttons[2] & BUTTON_CONFIRM) {
             self->action_phase++;
         }
         if (g_pad1_buttons[2] & 0x10) {
@@ -591,7 +592,7 @@ void func_80033E00(struct X4_PlayerObj* self) {
     case 6:
         for (i = 0; i < 4; i++) {
             if (D_800E4440[i] != 0) {
-                clear_object_slot(D_800E4440[i]);
+                ZeroObjectState(D_800E4440[i]);
             }
         }
         {
@@ -611,7 +612,7 @@ void func_80033E00(struct X4_PlayerObj* self) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-s32 play_sound(s32 a0, s32 a1, void* arg2);
+s32 play_sound();
 
 extern struct X4_PlayerObj g_Player;
 extern u16 D_800C4570;
@@ -630,7 +631,7 @@ void func_80034288(struct X4_PlayerObj* self) {
         self->state = 2;
         self->action = 0;
         break;
-    case 0x40: {
+    case BUTTON_CONFIRM: {
         s8* e = (s8*)&g_playthrough_state;
         if (e[0x464] != 0) {
             return;
@@ -668,10 +669,10 @@ void func_80034288(struct X4_PlayerObj* self) {
             play_sound(0, 0x22, 0);
             if (((u8*)self)[0x2D] == 6) {
                 u8* pl = (u8*)&g_Player;
-                *(s16*)(pl + 0x148) = 0x1E0;
+                *(s16*)(pl + 0x148) = MAIN_80034288_TIMER_LONG;
             } else {
                 u8* pl = (u8*)&g_Player;
-                *(s16*)(pl + 0x148) = 0x12C;
+                *(s16*)(pl + 0x148) = MAIN_80034288_TIMER_SHORT;
             }
             {
                 u8* pl = (u8*)&g_Player;
@@ -740,7 +741,7 @@ void func_80034288(struct X4_PlayerObj* self) {
 extern struct X4_PlayerObj g_Player;
 extern struct X4_EngineObj g_playthrough_state;
 
-s32 play_sound(s32 a0, s32 a1, void* arg2);
+s32 play_sound();
 
 void func_80034574(struct X4_PlayerObj* arg0) {
     s32 hp;
@@ -772,7 +773,7 @@ void func_80034574(struct X4_PlayerObj* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-s32 play_sound(s32 a0, s32 a1, void* arg2); /* extern */
+s32 play_sound(); /* extern */
 extern struct X4_PlayerObj g_Player;
 extern s8 D_800CD334;
 

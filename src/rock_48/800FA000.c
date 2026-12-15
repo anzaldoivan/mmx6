@@ -69,7 +69,7 @@ void stop_cd_audio();
 void func_8002048C(void);
 void func_800206C0(void);
 void func_800207D4(void);
-void run_text_box(void);
+void update_dialogue(void);
 void func_80025FB0();
 void func_8002ACA8();
 #include "mmx6/state.h"

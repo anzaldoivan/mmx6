@@ -1,8 +1,8 @@
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK animate_object();
-M2C_UNK apply_object_motion(void*);
+void animate_object();
+M2C_UNK apply_object_motion();
 
 void func_800EC7A4(u8* arg0) {
     animate_object();

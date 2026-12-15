@@ -6,14 +6,14 @@ extern struct X4_PlayerObj g_Player;
 #define g_Player (*(struct X4_PlayerObj*)&g_Player)
 extern s32 D_80077A98;
 extern s32 D_801F3858[];
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK set_animation(void*, M2C_UNK);
-void animate_object(struct X4_AnimatedObj*);
+s32 play_sound();
+s32 set_animation();
+void animate_object();
 M2C_UNK func_80017B04(M2C_UNK*, M2C_UNK, M2C_UNK);
 void* func_8002C32C();
-M2C_UNK clear_object_slot();
-#define clear_object_slot                                                      \
-    ((void (*)(struct X4_ObjectHeader * arg0)) clear_object_slot)
+s32 ZeroObjectState();
+#define ZeroObjectState                                                        \
+    ((void (*)(struct X4_ObjectHeader * arg0)) ZeroObjectState)
 s32 random_byte();
 M2C_UNK play_sound_unless_low_health(void*, M2C_UNK);
 #define SCRATCH_14 (*(u8**)0x1F800014)
@@ -45,7 +45,7 @@ void update_shadow_armor_attack(struct X4_WeaponObj* arg0) {
         var_a1 = 1;
     }
     if (var_a1 != 0) {
-        clear_object_slot(OBJECT_HEADER(arg0));
+        ZeroObjectState(OBJECT_HEADER(arg0));
         return;
     }
     {
@@ -99,7 +99,7 @@ void update_shadow_armor_attack(struct X4_WeaponObj* arg0) {
         } else {
             animate_object(ANIMATED_OBJECT(arg0));
             if (arg0->animation_step.fields.relative_step == 0) {
-                clear_object_slot(OBJECT_HEADER(arg0));
+                ZeroObjectState(OBJECT_HEADER(arg0));
                 return;
             }
         }
@@ -142,4 +142,4 @@ void update_shadow_armor_attack(struct X4_WeaponObj* arg0) {
     }
 }
 #undef g_Player
-#undef clear_object_slot
+#undef ZeroObjectState

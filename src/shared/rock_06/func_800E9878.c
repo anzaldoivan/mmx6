@@ -9,7 +9,7 @@
 
 #define F(expr, type, offset) (*(type*)((u8*)(expr) + (offset)))
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 
 extern s32 D_800F35A0;
 extern s32 D_800F35A8[];

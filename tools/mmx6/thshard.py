@@ -3,10 +3,15 @@
 
   <keys> | thshard.py count                 -> number of propagate shards n (shards 1..n; shard 0 is the other rungs)
   <keys> | thshard.py keys K                -> shard K's keys, one per line, in stdin order
-  <keys> | thshard.py check                 -> per shard `SHARD k keys n first..last est Ns`, then
+  <keys> | thshard.py check [--rungs "<shard 0 rungs>" --serial "<TH_SERIAL>"]
+                                            -> per shard `SHARD k keys n first..last est Ns`, per shard 0 part
+                                               `SHARD 0 PART p rungs n est Ns (par Xs ser Ys)`, then
                                                `SHARDS CHECK OK <n> shards` rc 0, else `SHARDS CHECK FAIL <why>` rc 1
-  thshard.py --self-test                    -> planted shard lists (gap, overlap, over budget) must fail
-  [--registry config/us/dedup_registry.txt]
+  thshard.py fresh OUT... -- IN...          -> rc 0 iff every OUT exists and none is older than the newest IN (and
+                                               there is an IN), else `THSHARD STALE <why>` naming the rebuild, rc 2
+  thshard.py --self-test                    -> planted shard lists (gap, overlap, over budget), planted shard 0 parts
+                                               (over budget, gap, unknown rung, wrong mode) and stale outputs must fail
+  [--registry config/us/dedup_registry.txt] [--parts config/thshard0.tsv]
 
 <keys> is $(PROPAGATE_KEYS_CMD) (mk/tools-health.mk): sorted registry keys. Cost model (refit 3.0 T6 on the timed
 shard 1 after T4's red-R5 bisect, `.run/3.0/logs/t6-shard1.log`: 387 keys, wall 1662 s vs 7644 s estimated by the
@@ -26,8 +31,23 @@ rate is now per key range: SLUS_CAL holds each T1 shard's first key, grouped wal
 its range's wall / units (sorted-key bisect, so a new key takes its neighbours' rate). Shard est = 300 + wall for an
 unsplit T1 shard (BASE 300 s covers the 1-3 min step overhead measured). SPLIT_AT 2500 keeps ~17% headroom under
 the 3000 s budget: 12 shards, max est 2499 s (2550 re-flows into 11 shards packed near the budget).
+
+Refit 3.3b T35: one range ran over budget on every run (580d..70dc: 3872 s and 3806 s at T8, 4175 s at T13,
+est 2169 s; 9 main R5 bisect rounds each time, cookbook C0422). It gets its own SLUS_CAL point at its measured
+rate, so the greedy split cuts it in two; the T1 point it covered moves to the next shard's first key.
+
+Refit 3.4 T3: same move for 7678..8b39 (3095 s at 3.4 T2, est 2486 s); 580d..662f ran 2160 s there (kept).
+
+Shard 0 parts (3.4 T21; was the constant SHARD0_EST 2463, while W323's shard 0 ran 3008 s): config/thshard0.tsv
+lists each part's rungs (`part rung mode wall_s source`), the walls measured TH-WALLs. A part runs as th-par runs it:
+its par rungs at once on WORKERS jobs, then its ser rungs one at a time, so est = max(max par, sum par / WORKERS) +
+sum ser. With --rungs/--serial (mk passes TOOLS_HEALTH_SHARD0_RUNGS and TH_SERIAL) every shard 0 rung is in a part,
+no part names another rung, and each rung's mode is its TH_SERIAL membership; without them that is not checked and
+check says so. `fresh` guards the key shards: corpus and census run once per recheck (`make th-corpus th-census`),
+not in every key shard, and a key shard refuses outputs older than the linked build.
 """
 import bisect
+import os
 import sys
 
 from paths import CONFIG_V  # the version axis (3.3 T37)
@@ -44,8 +64,14 @@ SLUS_CAL = (
     ("1a993fe21b1b", 3434, 101),
     ("352cf890412f", 2197, 101),
     ("506fd071bf40", 1782, 101),
-    ("6ae6ba2676fb", 2087, 100),
-    ("815174a61947", 2634, 100),
+    # 3.3b T35: 580d..70dc (shard 5 of 12) ran 3872/3806 s (T8) and 4175 s (T13) vs est 2169 s: main R5 bisect,
+    # 9 rounds (cookbook C0422, C0555); its own rate = T13 wall - BASE over its 101 SLUS units. 6ae6 range starts after.
+    ("580d01c0221a", 3875, 101),
+    ("7107c192b144", 2087, 100),  # was ("6ae6ba2676fb", 2087, 100)
+    # 3.4 T3: 7678..8b39 (shard 7 of 12) ran 3095 s at T2 vs est 2486 s; its own rate = wall - BASE over its 94 SLUS
+    # units. The 8151 point it covered moves to the next shard's first key.
+    ("767854057419", 2795, 94),
+    ("8b3cabf90d61", 2634, 100),  # was ("815174a61947", 2634, 100)
     ("95cf5435ad21", 2183, 101),
     ("b31bd5bef82a", 2002, 100),
     ("ce7bdf7311dd", 2259, 101),
@@ -54,7 +80,8 @@ SLUS_CAL = (
 )
 SLUS_MAX = 101  # SLUS units per shard at most: the calibrated group size (3.0 T6 shard 1)
 WORKERS = 8  # container nproc
-SHARD0_EST = 1474  # s, shard 0 (every other rung), measured 2.7 T4 (t4-shard0); was 6200 placeholder
+PARTS = "config/thshard0.tsv"  # shard 0 parts (3.4 T21); replaces SHARD0_EST = 2463 (measured 3.4 T2; W323 ran 3008 s)
+REBUILD = "make th-corpus th-census"  # the once-per-recheck step a key shard's `fresh` guard names
 
 
 def prog_of(ref):
@@ -117,6 +144,88 @@ def split(keys, weights):
     return shards
 
 
+def load_parts(lines):
+    """[(part, rung, mode, wall_s)] from config/thshard0.tsv lines (comments and the header row skipped)."""
+    rows = []
+    for line in lines:
+        f = line.rstrip("\n").split("\t")
+        if line.startswith("#") or not line.strip() or f[0] == "part":
+            continue
+        rows.append((int(f[0]), f[1], f[2], float(f[3])))
+    return rows
+
+
+def part_estimate(rows):
+    """(est, par term, ser sum) of one part's rows, as th-par runs them."""
+    par = [w for _, _, m, w in rows if m == "par"]
+    ser = sum(w for _, _, m, w in rows if m == "ser")
+    pt = max(max(par), sum(par) / WORKERS) if par else 0
+    return pt + ser, pt, ser
+
+
+def check_parts(rows, rungs=None, serial=None):
+    """Return (lines, failure or None) for shard 0's parts."""
+    out = []
+    if not rows:
+        return out, "shard 0 has no parts"
+    for _, r, m, _ in rows:
+        if m not in ("par", "ser"):
+            return out, "shard 0 rung %s mode %s (par or ser)" % (r, m)
+    parts = sorted({p for p, _, _, _ in rows})
+    for p in parts:
+        mine = [x for x in rows if x[0] == p]
+        names = [x[1] for x in mine]
+        if len(set(names)) != len(names):
+            return out, "shard 0 part %d names a rung twice" % p
+        est, pt, ser = part_estimate(mine)
+        out.append("SHARD 0 PART %d rungs %d est %ds (par %ds ser %ds)" % (p, len(mine), est, pt, ser))
+        if est > BUDGET:
+            return out, "shard 0 part %d est %ds over budget %ds" % (p, est, BUDGET)
+    if parts != list(range(1, len(parts) + 1)):
+        return out, "shard 0 parts %s not numbered 1..%d" % (parts, len(parts))
+    if rungs is None:
+        out.append("SHARD 0 rungs unchecked (no --rungs)")
+        return out, None
+    named = {r for _, r, _, _ in rows}
+    if set(rungs) - named:
+        return out, "shard 0 rung(s) in no part: %s" % " ".join(sorted(set(rungs) - named))
+    if named - set(rungs):
+        return out, "shard 0 part names a rung shard 0 does not run: %s" % " ".join(sorted(named - set(rungs)))
+    for _, r, m, _ in rows:
+        if (m == "ser") != (r in set(serial or ())):
+            return out, "shard 0 rung %s mode %s, TH_SERIAL says %s" % (r, m, "ser" if m == "par" else "par")
+    out.append("SHARD 0 rungs %d in %d parts" % (len(set(rungs)), len(parts)))
+    return out, None
+
+
+def stale(outs, ins):
+    """outs, ins: {path: mtime or None}. Return why the outputs cannot be used, or None."""
+    have = {p: t for p, t in ins.items() if t is not None}
+    if not have:
+        return "no linked build output (%s)" % (" ".join(sorted(ins)) or "none given")
+    newest = max(have, key=lambda p: (have[p], p))
+    for p in sorted(outs):
+        if outs[p] is None:
+            return "%s missing" % p
+        if outs[p] < have[newest]:
+            return "%s older than %s" % (p, newest)
+    return None
+
+
+def fresh(argv):
+    if "--" not in argv:
+        print(__doc__, file=sys.stderr)
+        return 2
+    i = argv.index("--")
+    mt = lambda p: os.stat(p).st_mtime if os.path.exists(p) else None  # noqa: E731
+    why = stale({p: mt(p) for p in argv[:i]}, {p: mt(p) for p in argv[i + 1 :]})
+    if why:
+        print("THSHARD STALE %s; rebuild them: %s" % (why, REBUILD))
+        return 2
+    print("THSHARD FRESH %d outputs" % i)
+    return 0
+
+
 def check(keys, shards, weights):
     """Return (lines, failure or None)."""
     out = []
@@ -132,9 +241,6 @@ def check(keys, shards, weights):
             return out, "shard %d est %ds over budget %ds" % (i, est, BUDGET)
         if not s:
             return out, "shard %d empty" % i
-    out.append("SHARD 0 est %ds (measured)" % SHARD0_EST)
-    if SHARD0_EST > BUDGET:
-        return out, "shard 0 est %ds over budget %ds" % (SHARD0_EST, BUDGET)
     return out, None
 
 
@@ -165,6 +271,31 @@ def self_test():
         failed = check(ks, sh, w)[1] is not None
         print("thshard self-test %s: %s" % (name, "refused" if failed else "ACCEPTED"))
         ok &= failed
+    # shard 0 parts: par a,b (max 100, sum/8 25) + ser s 2000 = 2100; ser t 900 alone
+    rows = load_parts(["# c\n", "part\trung\tmode\twall_s\tsource\n", "1\ta\tpar\t100\tW\n",
+                       "1\tb\tpar\t100\tW\n", "1\ts\tser\t2000\tW\n", "2\tt\tser\t900\tW\n"])
+    rungs, serial = ["a", "b", "s", "t"], ["s", "t"]
+    ok &= part_estimate([x for x in rows if x[0] == 1])[0] == 2100
+    ok &= check_parts(rows, rungs, serial)[1] is None
+    parts = {
+        "part-over-budget": (rows + [(1, "u", "ser", 1000.0)], rungs + ["u"], serial + ["u"]),
+        "part-gap": (rows, rungs + ["u"], serial),
+        "part-unknown-rung": (rows + [(2, "u", "par", 1.0)], rungs, serial),
+        "part-wrong-mode": (rows, rungs, ["s"]),
+    }
+    for name, (rs, ru, se) in parts.items():
+        failed = check_parts(rs, ru, se)[1] is not None
+        print("thshard self-test %s: %s" % (name, "refused" if failed else "ACCEPTED"))
+        ok &= failed
+    ok &= stale({"o": 10, "c": 11}, {"e1": 9, "e2": 10}) is None
+    for name, (o, i) in {
+        "stale-older": ({"o": 10, "c": 9}, {"e1": 9, "e2": 10}),
+        "stale-missing": ({"o": 10, "c": None}, {"e1": 9}),
+        "stale-no-build": ({"o": 10}, {"e1": None}),
+    }.items():
+        failed = stale(o, i) is not None
+        print("thshard self-test %s: %s" % (name, "refused" if failed else "ACCEPTED"))
+        ok &= failed
     print("THSHARD SELF-TEST %s" % ("OK" if ok else "FAIL"))
     return 0 if ok else 1
 
@@ -175,8 +306,22 @@ def main(argv):
         i = argv.index("--registry")
         registry = argv[i + 1]
         argv = argv[:i] + argv[i + 2 :]
+    parts, rungs, serial = PARTS, None, None
+    for opt in ("--parts", "--rungs", "--serial"):
+        if opt in argv:
+            i = argv.index(opt)
+            v = argv[i + 1]
+            argv = argv[:i] + argv[i + 2 :]
+            if opt == "--parts":
+                parts = v
+            elif opt == "--rungs":
+                rungs = v.split()
+            else:
+                serial = v.split()
     if argv == ["--self-test"]:
         return self_test()
+    if argv[:1] == ["fresh"]:
+        return fresh(argv[1:])
     if not argv or argv[0] not in ("count", "keys", "check") or (argv[0] == "keys") != (len(argv) == 2):
         print(__doc__, file=sys.stderr)
         return 2
@@ -198,6 +343,10 @@ def main(argv):
         sys.stdout.write("".join(x + "\n" for x in shards[k - 1]))
         return 0
     lines, why = check(keys, shards, weights)
+    if not why:
+        with open(parts) as fh:
+            more, why = check_parts(load_parts(fh), rungs, serial)
+        lines += more
     for line in lines:
         print(line)
     if why:

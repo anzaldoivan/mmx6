@@ -4,8 +4,8 @@
 #define NULL ((void*)0)
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);     /* extern */
-M2C_UNK silence_sound(M2C_UNK, M2C_UNK);         /* extern */
+s32 play_sound();                                /* extern */
+M2C_UNK stop_sound(M2C_UNK, M2C_UNK);            /* extern */
 s32 func_8002A47C(s32);                          /* extern */
 void* func_8002C32C();                           /* extern */
 struct X4_VisualObj* find_free_visual_obj(void); /* extern */
@@ -118,7 +118,7 @@ void func_800EE344(void* arg0) {
         }
         M2C_FIELD(arg0, u8*, 0x94) = 0;
         M2C_FIELD(arg0, u16*, 0xA6) = 0;
-        silence_sound(2, 8);
+        stop_sound(2, 8);
         break;
     }
 }

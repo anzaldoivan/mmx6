@@ -3,7 +3,7 @@
 #include "mmx6/globals.h"
 #define M2C_UNK s32
 
-M2C_UNK func_8002C9D4();
+s32 func_8002C9D4();
 
 void func_800EE158(struct X4_MainObj* self) {
     self->state = 1;

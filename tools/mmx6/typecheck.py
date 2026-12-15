@@ -361,7 +361,7 @@ def self_test():
     refusals, summary, d, s = check(real)
     assert not refusals, (refusals, summary)
     d_x4 = sum(1 for p in X4H for _ in defs_of(strip(real[p]), {}))
-    assert d - d_x4 == s == 25, summary  # was 22; +HitEntry, HitSelf, S5B (3.2 T16.c1); was 21; ours: 7 + object.h's 4 (2.5 T5) + player.h's 1 + projectile.h's 1 (2.5 T6) + state.h's 2 (2.5 T7) + task.h's 1 + class4.h's 1 (2.5 T9.c1) + engine.h's 1 (2.6 T16) + types.h's LoadingSprtRow (2.7 T1.c3) + types.h's FnTbl7, VisObj50 (3.2 T5.c1) + VabSlot (3.2 T7.c2); X4_ types never registered
+    assert d - d_x4 == s == 26, summary  # was 25; +Sign8 (3.5b T10, moved from src/main/func_jp_80012190_tail.c); was 22; +HitEntry, HitSelf, S5B (3.2 T16.c1); was 21; ours: 7 + object.h's 4 (2.5 T5) + player.h's 1 + projectile.h's 1 (2.5 T6) + state.h's 2 (2.5 T7) + task.h's 1 + class4.h's 1 (2.5 T9.c1) + engine.h's 1 (2.6 T16) + types.h's LoadingSprtRow (2.7 T1.c3) + types.h's FnTbl7, VisObj50 (3.2 T5.c1) + VabSlot (3.2 T7.c2); X4_ types never registered
     known = {}  # as check(): member types resolve across all files (player.h's, projectile.h's members come from x4.h)
     while True:
         before = len(known)

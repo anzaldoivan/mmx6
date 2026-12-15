@@ -1,0 +1,6 @@
+# symport: config/eu/main.manual.txt -- manual rows for config/eu/main.yaml, kept by tools/mmx6/symport.py port.
+# symport: One row per key: <key> TAB <US value> TAB <EU value or -> TAB # <why>.
+# symport: Fill an EU value only from evidence. Then run symport.py port again.
+options.gp_value	0x8008EAA4	0x8008EAF0	# EU gp: lui/addiu gp at EU 80054BA4, the port of the US __start pair (fill)
+main.bss_size	0x5A860	0x5A8A8	# EU bss 8008F000..800E98A8: __start clear end at EU 80054B2C, start = t_addr + t_size (fill)
+main.vram:0x8008F000	0x8008F000	0x8008F000	# EU header t_addr + t_size: bss starts at the image end (fill)

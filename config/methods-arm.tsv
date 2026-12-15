@@ -1,5 +1,7 @@
 # config/methods-arm.tsv -- the 3.1 T10 seeded arm: methods-sample.tsv rows whose prior-art lead carries C (x5 or x4 `c`;
 #   no proto/pc row): pilot 2, holdout 7. Read by `cards.py --wave W<n> --arm config/methods-arm.tsv` (+ host --x5-fetch).
+# Later waves append their rows under split = the wave name (W306, W318, W319 folded in 3.4 T3; W320 had none);
+#   `--wave W<n>` reads only split W<n> when present. Self-test (o) checks the pilot and holdout rows only.
 # protocol: independent coders, one per pack; neither sees the other arm's pack; same caps both arms (config/routing.txt:7-12
 #   band of the row's words); verdict on the holdout 7 only = diagnostic-grade (n<10); a tie goes to fresh.
 # arm: fresh = the plain pack <prog>_<func>; seeded = <prog>_<func>.seeded, the same pack plus sibling.c.
@@ -25,3 +27,27 @@ holdout	rock_15	0x800EB7E8	func_800EB7E8	fresh	-
 holdout	rock_15	0x800EB7E8	func_800EB7E8	seeded	x5:ovl11:0x800F17F0:func_800F17F0_ovl11
 holdout	SLUS_013.95	0x8003040C	func_8003040C	fresh	-
 holdout	SLUS_013.95	0x8003040C	func_8003040C	seeded	x5:slus:0x80030CBC:func_80030CBC
+W306	SLUS_013.95	0x80034830	func_80034830	fresh	-
+W306	SLUS_013.95	0x80034830	func_80034830	seeded	x5:slus:0x80034A04:func_80034A04
+W306	SLUS_013.95	0x80030628	func_80030628	fresh	-
+W306	SLUS_013.95	0x80030628	func_80030628	seeded	x5:slus:0x80030ED8:func_80030ED8
+W318	rock_02	0x800F53D0	func_800F53D0	fresh	-
+W318	rock_02	0x800F53D0	func_800F53D0	seeded	x5:ovl28:0x800F558C:func_800F558C_ovl28
+W318	rock_02	0x800EC11C	func_800EC11C	fresh	-
+W318	rock_02	0x800EC11C	func_800EC11C	seeded	x5:ovl01:0x800F0848:func_800F0848_ovl01
+W318	rock_02	0x800EC784	func_800EC784	fresh	-
+W318	rock_02	0x800EC784	func_800EC784	seeded	x5:ovl01:0x800F0FCC:func_800F0FCC_ovl01
+W318	rock_02	0x800ED5DC	func_800ED5DC	fresh	-
+W318	rock_02	0x800ED5DC	func_800ED5DC	seeded	x5:ovl01:0x800F1824:func_800F1824_ovl01
+W318	rock_02	0x800F6954	func_800F6954	fresh	-
+W318	rock_02	0x800F6954	func_800F6954	seeded	x5:ovl06:0x800F9E58:func_800F9E58_ovl06
+W318	rock_02	0x800F590C	func_800F590C	fresh	-
+W318	rock_02	0x800F590C	func_800F590C	seeded	x5:ovl10:0x800F61C8:func_800F61C8_ovl10
+W319	rock_04	0x800F3600	func_800F3600	seeded	x5:ovl06:0x800F9D90:func_800F9D90_ovl06
+W319	rock_04	0x800F3684	func_800F3684	seeded	x5:ovl11:0x800F0E34:func_800F0E34_ovl11
+W319	rock_06	0x800EE924	func_800EE924	seeded	x5:ovl06:0x800EF170:func_800EF170_ovl06
+W319	rock_07	0x800F5DA4	func_800F5DA4	seeded	x5:ovl00:0x800F2B5C:func_800F2B5C_ovl00
+W319	rock_07	0x800F6180	func_800F6180	seeded	x5:ovl00:0x800F2B5C:func_800F2B5C_ovl00
+W319	rock_07	0x800F61D4	func_800F61D4	seeded	x5:ovl06:0x800F9AD8:func_800F9AD8_ovl06
+W319	rock_11	0x800F7F70	func_800F7F70	seeded	x5:ovl01:0x800F9DB8:func_800F9DB8_ovl01
+W319	rock_17	0x800E9B68	func_800E9B68	seeded	x5:ovl21:0x800EF1AC:func_800EF1AC_ovl21

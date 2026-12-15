@@ -9,8 +9,8 @@
 
 #define M2C_UNK s32
 
-// 0x80037610 update_ladder_climb_up: ladder climb up: try_leave_ladder first; turns with LEFT/RIGHT presses; UP held moves and animates; DOWN switches to the climb-down state (player_enter_ladder_climb_down).
-// basis: xref derived.tsv:84; xref:caller=try_leave_ladder
+// 0x80037610 update_ladder_climb_up: ladder climb up: player_check_ladder_end first; turns with LEFT/RIGHT presses; UP held moves and animates; DOWN switches to the climb-down state (player_enter_ladder_climb_down).
+// basis: xref derived.tsv:84; xref:caller=player_check_ladder_end
 // callers: update_player
 // dispatch: player_action_handlers[action 15] in update_player
 void update_ladder_climb_up(void* arg0) {
@@ -19,7 +19,7 @@ void update_ladder_climb_up(void* arg0) {
     s8 temp_s0;
     u16 temp_v1;
 
-    if (try_leave_ladder() == 0) {
+    if (player_check_ladder_end() == 0) {
         if (self->character == 0) {
             var_v0 = try_shoot_on_ladder(arg0);
         } else if (func_801EA560(arg0) == 0) {
@@ -61,8 +61,8 @@ void update_ladder_climb_up(void* arg0) {
 
 #define M2C_UNK s32
 
-// 0x80037704 update_ladder_climb_down: ladder climb down: try_leave_ladder first; turns with LEFT/RIGHT presses; DOWN held moves and animates; UP switches to the climb-up state (player_enter_ladder_climb_up).
-// basis: xref derived.tsv:85; xref:caller=try_leave_ladder
+// 0x80037704 update_ladder_climb_down: ladder climb down: player_check_ladder_end first; turns with LEFT/RIGHT presses; DOWN held moves and animates; UP switches to the climb-up state (player_enter_ladder_climb_up).
+// basis: xref derived.tsv:85; xref:caller=player_check_ladder_end
 // callers: update_player
 // dispatch: player_action_handlers[action 16] in update_player
 void update_ladder_climb_down(void* arg0) {
@@ -71,7 +71,7 @@ void update_ladder_climb_down(void* arg0) {
     s8 temp_s0;
     u16 temp_v1;
 
-    if (try_leave_ladder() == 0) {
+    if (player_check_ladder_end() == 0) {
         if (self->character == 0) {
             var_v0 = try_shoot_on_ladder(arg0);
         } else if (func_801EA560(arg0) == 0) {

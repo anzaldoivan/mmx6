@@ -1,4 +1,4 @@
-/* Adapted from sozud/mmx4 @4e16dfc src/main/player.c:player_script_vanish, AGPL-3.0; proven shared with X6 by exact signature 8c272e77d29e (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/player.c:player_script_vanish, AGPL-3.0; proven shared with X6 by exact signature 8c272e77d29e (see THIRD_PARTY.md). */
 // prog main | system player | range 0x80037F70-0x80037FD0
 #include "common.h"
 #include "mmx6/x4.h"
@@ -10,7 +10,7 @@
 // callers: none known
 void player_script_vanish(struct X4_PlayerObj* self) {
     if (func_8003A628(self) == 0 && self->action_phase == 0) {
-        ((void (*)())animate_object)(ANIMATED_OBJECT(self));
+        animate_object(((struct X4_AnimatedObj*)(self)));
         if (self->animation_step.fields.relative_step == 0) {
             self->on_screen = 0;
             self->action_phase++;

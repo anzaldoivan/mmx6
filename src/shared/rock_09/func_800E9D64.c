@@ -20,7 +20,7 @@ s32 func_80030ECC();
 s32 check_enemy_hits(void*);
 M2C_UNK func_800477E4(M2C_UNK, M2C_UNK*, void*);
 M2C_UNK func_80049E50(void*);
-void func_8004E654(struct X4_BaseObj* arg0, s8 arg1);
+void func_8004E654();
 void func_800EA7CC(void*);
 extern M2C_UNK D_8007433C;
 extern s32 D_800970A8;

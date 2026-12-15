@@ -25,8 +25,8 @@
          adapted()), sorted by (path, line). Line `X4PORT CREDITS <n> rows`.
   x4port.py --repin
       -> every attribution header (adapted(): any header in a file of the units' closure, bound to the C definition
-         that follows it) naming a pin != PIN: the partner by the header's exact key (campaign/x4/partners.tsv; the
-         header's src:func first) re-ported at PIN for that function (build/us/corpus/functions.jsonl; prog and name: the
+         that follows it before any `#include "<x>.c"`: a header above an included body binds none, C0567) naming a
+         pin != PIN: the partner by the header's exact key (campaign/x4/partners.tsv; the header's src:func first) re-ported at PIN for that function (build/us/corpus/functions.jsonl; prog and name: the
          first unit whose closure brings the definition under its own name). The draft's definition == the file's (code
          only: comments and whitespace dropped) -> only that header is rewritten (`same`); different -> that definition
          is replaced by the draft's, the file's declarations kept (they are what its TU's other shared files and
@@ -43,7 +43,7 @@
   Homed tags (config/x4/homed.tsv, `x4_tag home x6_tag`): a block of tag X4_<name> is never emitted to x4.h; under
   its guard x4.h emits `#define X4_<name> <x6_tag>` and includes the hand-written home once at its end.
   x4port.py --self-test
-      -> planted control (C0054) in .run/x4port-selftest/: our banked func_8001E78C (body file by layout.locate, unit 120A0)
+      -> planted control (C0054) in .run/x4port-selftest/: our banked func_8001E78C (body file by layout.locate, object by corpus tu)
          as a fake mmx4 source and object, every D_8/func_8 name renamed (Q_8/fanc_8, the object's strtab patched in place, same
          length). (1) the port maps every name back by address arithmetic: draft body == our body, verbatim ok, its
          pack probes `match`; (2) one unmasked bit of the fake object flipped -> `not exact`; (3) one X6 relocation
@@ -53,7 +53,8 @@
          function reported on its own); (6) adapted() and the credit rows of today's tree are the same inside
          layout.role_tree of a unit that includes adapted files; (7) a homed tag's block stays out of x4.h (its alias
          and home include instead); (8) --repin --dry-run on the planted tree, no holds, reports x4.h and writes no
-         file. Ends `X4PORT CONTROL OK` | `X4PORT CONTROL FAIL <cases>`.
+         file; (9) a header above an `#include` of a shared body binds no later definition (C0567).
+         Ends `X4PORT CONTROL OK` | `X4PORT CONTROL FAIL <cases>`.
 
 Port (G54, spelling first): the mmx4 definition's own text (raw source lines; the preprocessed text when the body holds
 a preprocessor line), `static`/`inline` dropped from its head, then renamed: every mmx4 symbol the body relocates ->
@@ -100,6 +101,7 @@ CLASSES = f"{BUILD}/census/classes.jsonl"
 REGISTRY = CONFIG_V + "/dedup_registry.txt"
 C_UNITS = "config/c_units.txt"
 TRIPLE = "gcc2.95.2-psx-aspsx2.86"
+REBUILD = f"rebuild: bash tools/docker/mx.sh run python3 tools/mmx6/x4share.py --triple {TRIPLE} --partners"
 PIN = x4core.short(x4core.pin())  # the config/refs.toml mmx4 ref (was the literal "29b62af")
 OPEN = ("asm", "include_asm")
 SELFTEST = ".run/x4port-selftest"
@@ -606,6 +608,8 @@ def raw_body(ctx, it, name, defined=()):
 def port(ctx, prog, row, key, src, xf, tamper=None):
     """(draft text, notes) of mmx4 src:xf for X6 corpus row, or raise Skip."""
     obj = os.path.join(ctx.objroot, src + ".o")
+    if not os.path.isdir(ctx.objroot):  # no objects at all: every row would skip
+        sys.exit(f"x4port: {ctx.objroot} missing ({REBUILD})")
     if not os.path.isfile(obj):
         raise Skip(f"no object {obj}")
     fns = {n: (w, m) for n, w, m in x4share.functions(obj)}
@@ -874,7 +878,7 @@ def mmx4_ctx():
     head = subprocess.run(["git", "-C", x4share.CLONE, "rev-parse", "--short", "HEAD"], capture_output=True,
                           text=True).stdout.strip()
     if head != PIN:
-        sys.exit(f"x4port: {x4share.CLONE} at {head or 'absent'}, pinned {PIN} (run x4share.py --partners first)")
+        sys.exit(f"x4port: {x4share.CLONE} at {head or 'absent'}, pinned {PIN} ({REBUILD})")
     inc = os.path.abspath(f"{x4share.SCR}/inc")
     os.makedirs(inc, exist_ok=True)
     Path(f"{inc}/common.h").write_text(x4share.OVERRIDE)
@@ -1195,13 +1199,16 @@ TABLE = ("| Component | Upstream | Commit / version | License | Paths here | Bas
 ADAPTED = re.compile(r"/\* Adapted from sozud/mmx4 @(\w+) (.+?), AGPL-3\.0; proven shared with X6 by "
                      r"(?:exact signature (\w+)|the exact signature each including draft names)")
 ADAPTED_AT = re.compile(r"/\*\s*Adapted from sozud/mmx4\b")
+INC_C = re.compile(r'^[ \t]*#[ \t]*include[ \t]+"[^"]+\.c"', re.M)  # an #included C body (adapted(): ends a header's reach)
 Adapted = collections.namedtuple("Adapted", "path first last m prog tu name defname dfirst dlast")
 
 
 def adapted(root="."):
     """[Adapted] of every mmx4 attribution header (ADAPTED) anywhere in a file of the C units' #include closure
     (layout.py; root a repo-shaped dir or a layout.Tree), sorted by (path, first). first/last: the comment's lines;
-    dfirst/dlast, defname: the C definition that follows it in that file before any other header (None if none);
+    dfirst/dlast, defname: the C definition that follows it in that file before any other header and before any
+    `#include "<x>.c"` (a header just above an included body credits that body, never the next definition; C0567)
+    (None if none);
     prog, tu, name: the first unit (config/c_units.txt order) whose closure brings that definition under its own
     name, else the first under an alias (name = that unit's name for it). Lines 1-based, paths relative to root."""
     tree = root if isinstance(root, layout.Tree) else layout.Tree(os.path.abspath(str(root)))
@@ -1221,8 +1228,10 @@ def adapted(root="."):
             if m:
                 heads.append((text.count("\n", 0, h.start()), text.count("\n", 0, end), m))
         starts = sorted(defs.get(rel, {}))
+        incs = [text.count("\n", 0, i.start()) for i in INC_C.finditer(text)]
         for k, (h0, h1, m) in enumerate(heads):
             stop = heads[k + 1][0] if k + 1 < len(heads) else len(text)
+            stop = next((i for i in incs if h1 < i < stop), stop)  # C0567: an included body ends the header's reach
             d0 = next((d for d in starts if h1 < d < stop), None)
             if d0 is None:
                 out.append(Adapted(rel, h0 + 1, h1 + 1, m, None, None, None, None, None, None))
@@ -1294,8 +1303,11 @@ def self_test():
     Path(f"{clone}/{src}").write_text(fake)
     obj = f"{objroot}/{src}.o"
     os.makedirs(os.path.dirname(obj))
-    b = bytearray(Path(f"{BUILD}/src/{SELF_PROG}/{SELF_TU}.c.o").read_bytes())
-    e = Elf(f"{BUILD}/src/{SELF_PROG}/{SELF_TU}.c.o")
+    real = x4share.self_obj()  # the built unit holding SELF_VRAM, by corpus tu (3.4 T14.c4: W324 cut 120A0 -> 18774)
+    if real is None or not os.path.isfile(real):
+        sys.exit(f"x4port: self-test object missing ({SELF_PROG} {SELF_VRAM} in {x4share.CORPUS}, {real})")
+    b = bytearray(Path(real).read_bytes())
+    e = Elf(real)
     for i, s in enumerate(e.secs):
         if s[1] == 3 and i != struct.unpack_from("<H", b, 0x32)[0]:  # the symbol string table
             seg = bytes(b[s[4]:s[4] + s[5]]).replace(b"\0D_8", b"\0Q_8").replace(b"\0func_8", b"\0fanc_8")
@@ -1444,6 +1456,18 @@ def self_test():
     print(f"X4PORT self control: dry-run repin reports changes and writes no file {dry} ({last[0]})")
     if not dry:
         fails.append("dry-run")
+    # control (C0567): a header just above an `#include` of a shared body credits that body, not the next definition
+    mini2, unit2 = os.path.abspath(f"{SELFTEST}/tree2"), f"src/{SELF_PROG}/{SELF_TU}.c"
+    for rel, t in {"config/c_units.txt": f"{SELF_PROG} {SELF_TU}\n",
+                   unit2: hd + '#include "../shared/inc/body.c"\n\nvoid x4port_selftest_after(void) {\n}\n',
+                   "src/shared/inc/body.c": "void x4port_selftest_inc(void) {\n}\n"}.items():
+        os.makedirs(os.path.dirname(f"{mini2}/{rel}"), exist_ok=True)
+        Path(f"{mini2}/{rel}").write_text(t)
+    a2 = [(x.defname, x.dfirst) for x in adapted(mini2) if x.path == unit2]
+    inc = a2 == [(None, None)]
+    print(f"X4PORT self control: header above an #include binds no later definition {inc} ({a2})")
+    if not inc:
+        fails.append("include-header")
     # control: adapted() and the credit rows of today's tree are the same when a unit holding adapted files is a role tree
     a0, r0 = adapted("."), credit_rows()
     p6, t6 = next((x.prog, x.tu) for x in a0 if x.prog)

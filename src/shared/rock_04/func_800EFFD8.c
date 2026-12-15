@@ -21,7 +21,7 @@ extern s32 D_800F6A00;
 #define SPAD20 (*(s32**)0x1F800020)
 
 M2C_UNK start_pad_vibration(M2C_UNK);
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 s32 func_8002A47C(s32);
 void* enemy_slot_alloc();
 s32 random_byte();

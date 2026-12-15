@@ -1,4 +1,4 @@
-/* Adapted from sozud/mmx4 @4e16dfc src/main/player.c:player_hurt, AGPL-3.0; proven shared with X6 by exact signature 94a81587fc1f (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/player.c:player_hurt, AGPL-3.0; proven shared with X6 by exact signature 94a81587fc1f (see THIRD_PARTY.md). */
 // prog main | system player | range 0x80037838-0x8003787C
 // Shared file: included by src/main/32208.c, between player_ladder_let_go and update_hurt_knockback.
 #include "common.h"
@@ -6,7 +6,7 @@
 #include "mmx6/x4.h"
 // D_80073C30: the hurt handlers, one per hurt type, used by player_hurt (index X4_PlayerObj.hurt_type).
 extern void (*D_80073C30[])(struct X4_PlayerObj*);
-M2C_UNK animate_object();
+void animate_object();
 
 // 0x80037838 player_hurt: runs the hurt handler that the player's hurt type selects.
 // basis: x4 94a81587fc1f

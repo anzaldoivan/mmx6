@@ -56,6 +56,7 @@ sys.path.insert(0, HERE)
 import bank  # noqa: E402
 import probe  # noqa: E402
 import propagate  # noqa: E402
+from ledger import stage  # noqa: E402  (col 7 `<stage>[~<cause>]`, T20)
 from paths import BUILD, ASM, prog_key  # noqa: E402  (the version axis, 3.3 T37)
 
 LEDGER = "campaign/ledger.tsv"
@@ -354,7 +355,7 @@ def r5_evidence(prog, row, stop5, log, at):
 def member_rows(prog):
     with open(LEDGER) as f:
         rows = [ln.rstrip("\n").split("\t") for ln in f if ln.strip()]
-    return [r for r in rows if r[0] == prog and r[6] in CODES]
+    return [r[:6] + [stage(r[6])] + r[7:] for r in rows if r[0] == prog and stage(r[6]) in CODES]
 
 
 def holdout():
@@ -409,7 +410,7 @@ def run_member(prog, lrow, reg, ctxs, log):
         if k >= 0:  # switch rolefeed (3.1 T4), unitcut (T6): the ladder after the extraction; R1's log in the bank log
             text = text[k + 1:]
         elif stop[0] == 1:  # the probe wrapper's compile log (probe.compile_obj), when it failed to compile
-            hits = sorted(glob.glob(f".run/probe/*/*_{prog}/{lrow[2]}.c.log"))
+            hits = sorted(glob.glob(f"{probe.PROBE_DIR}/*/*_{prog}/{lrow[2]}.c.log"))  # 3.5b T1: I98 phase scratch
             text = "".join(open(h, errors="replace").read() for h in hits) if hits else text
         cause, detail = classify(dict(stop=stop, log=text))
         if stop[0] and f"R{stop[0]}" != lrow[6][len("plumbing:"):]:

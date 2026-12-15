@@ -1,0 +1,26 @@
+#include "common.h"
+#include "mmx6/globals.h"
+#define M2C_UNK s32
+
+#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
+
+s32 play_sound();
+s32 set_animation();
+extern s16 D_80090D5C;
+extern s16 D_80097430;
+extern s16 D_800CF854;
+
+void func_800F4C68(void* arg0) {
+    if (--M2C_FIELD(arg0, s16*, 0x7C) == -1) {
+        M2C_FIELD(arg0, s16*, 0x7C) = 3;
+        D_800CF854--;
+        D_80097430 -= 0x20;
+        D_80090D5C -= 0x400;
+        D_800C4560 |= 1;
+        if (!(D_800CF854 & 0xFFFF)) {
+            ((void (*)(s32, s32, void*))play_sound)(2, 0x10, arg0);
+            ((void (*)(void*, s32))set_animation)(arg0, 8);
+            M2C_FIELD(arg0, u8*, 6)++;
+        }
+    }
+}

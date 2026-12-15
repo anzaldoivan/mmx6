@@ -30,7 +30,8 @@ raise protected 1 2026-11-06 2.6 T31 mmx4 repin to 4e16dfc: campaign.md:556,563,
 raise protected 1 2026-11-22 3.3 T38 build.yml stages extracted per version, byte check at build/us
 raise protected 1 2026-12-02 RET-02: owner-authorized one-time transfer of tools/psxd_floor.py to repository-local governance
 raise protected 2 2026-12-02 CI-02: owner-authorized floor workflow and pinned compiler build workflow changes
-raise protected 1 2026-12-02 local-tool tools/psxd_publish.py 6afd75ac36914e537b79b3e106366cdebc18973bdcfccf081df5854d8bbe3eb0 BM-03: owner-authorized public ByteMatch publisher transition
+raise protected 1 2026-12-14 3.5b T4: floor cpp passes -DVERSION=VER_US like the Makefile (version.h #error)
+raise protected 2 2026-12-14 3.5b T8: build.yml matrix us eu jp (VERSION per job, byte check per version), no-rom.yml symport self-test
 raise placeholder 8 2026-11-02 T9: 8 movement asm bodies banked to C bring their func_ names into the count
 raise placeholder 3 2026-11-03 2.6 boot bank func_8001344C func_800139F4 func_800EDBA8
 raise placeholder 25 2026-11-06 2026-11-06 2.6 T26 front-end bank: 28 asm bodies banked to C bring their func_ names into the count
@@ -56,13 +57,23 @@ raise placeholder 1 2026-11-20 T9: W312 bank: 119 repair rows pin-free
 raise placeholder-use 37 2026-11-23 twin-form repair: shared bodies declare used program-local names as local extern lines (one per name per body)
 raise extern 37 2026-11-23 twin-form repair: shared bodies declare used program-local names as local extern lines (one per name per body)
 raise placeholder 8 2026-11-27 T6: NON_MATCHING drafts for main's 8 tier-1 functions; 3 walls carry their reason
-813 pin
-355 goto
-32968 offset
-2099 address
+raise placeholder 11 2026-11-28 T10: W316 bank: 63 rows (18 drafts, 45 live by 31 keys); playbook step price 1.4
+raise placeholder 1 2026-12-05 T13: W317 bank: 175 rows (declaration lane + pilot winners) by live key runs; V4 green
+raise placeholder 2 2026-12-05 T15: W318 bank: 77 rows (34 pin-free exemplars, 29-30 asm-to-C) by live key runs; 2 refused
+raise placeholder 5 2026-12-05 T19: W320 bank: 46 rows (39 targets, R4, R7, 3 drafts, 2 twins) by live key runs + bank.py; 6 held
+raise placeholder 10 2026-12-08 T7: W321 bank: 30 rows (plumbing, alias, R4, drafts) by live key runs + bank.py; 2 held
+raise placeholder 34 2026-12-09 W322 jtbl wave; 15 pinned-lane bodies, depin in W324
+raise pin 10 2026-12-09 W322 jtbl wave; 15 pinned-lane bodies, depin in W324
+raise goto 33 2026-12-09 W322 jtbl wave; 15 pinned-lane bodies, depin in W324
+raise placeholder 1 2026-12-11 W323 member wave; rock_10 0x800EADA8 leaves INCLUDE_ASM
+raise placeholder 17 2026-12-13 T14: W324: 18 banks, 2 lane rows; recheck green
+647 pin
+314 goto
+34812 offset
+2281 address
 74 cast
-5864 field
-4892 placeholder
-22632 placeholder-use
-15512 extern
-1351 filename
+6110 field
+4960 placeholder
+25102 placeholder-use
+17726 extern
+1686 filename

@@ -7,7 +7,7 @@
 
 #define SPAD (*(u8**)0x1F80004C)
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 s32 random_byte();
 void func_800EBC20(struct X4_MainObj* self);
 extern struct X4_BackgroundObj background_objects[3];

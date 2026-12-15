@@ -1,4 +1,5 @@
 #include "common.h"
+#include "mmx6/version_values.h"
 
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
@@ -17,6 +18,6 @@ void fire_charged_shot(struct PlayerObj* arg0) {
     temp_v1 = arg0->shot_type;
     if (((temp_v1 == 0x12) || (temp_v1 == 0x14) || (temp_v1 == 0x13)) &&
         (random_byte() & 1)) {
-        play_sound_unless_low_health(arg0, 6);
+        play_sound_unless_low_health(arg0, MAIN_8003FA8C_SOUND);
     }
 }

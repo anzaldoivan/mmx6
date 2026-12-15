@@ -5,8 +5,8 @@
 #define SPAD20_800F55EC (*(s32*)0x1F800020)
 #define SPAD4C_800F55EC (*(u8**)0x1F80004C)
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK animate_object();
+s32 play_sound();
+void animate_object();
 s32 func_8002A47C(s32);
 void* func_8002C458();
 

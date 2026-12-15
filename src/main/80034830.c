@@ -56,11 +56,11 @@ void func_800348B0(s8* arg0) {
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
 M2C_UNK func_800139F4(M2C_UNK); /* extern */
-void silence_sound(u8, u8);     /* extern */
+void stop_sound(u8, u8);        /* extern */
 M2C_UNK func_80025FB0();        /* extern */
 
 void func_800349D8(void* arg0) {
-    silence_sound(0xFF, 0);
+    stop_sound(0xFF, 0);
     func_800139F4(0x20);
     func_80025FB0();
     M2C_FIELD(arg0, s8*, 5) = 1;

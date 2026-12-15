@@ -3,16 +3,16 @@
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-s32 play_sound(s32 a0, s32 a1, void* arg2); /* extern */
-M2C_UNK start_jump(void*);                  /* extern */
-void player_spawn_dash_spark(void* arg0);   /* extern */
-s32 try_start_attack();                     /* extern */
-M2C_UNK func_8003F508(void*, M2C_UNK);      /* extern */
-s32 func_801EA560(void*);                   /* extern */
-s32 func_801EBE04(void*);                   /* extern */
-s32 func_801EBE54(void*);                   /* extern */
-s32 func_801EBEDC(void*);                   /* extern */
-s32 func_801EC86C(void*);                   /* extern */
+s32 play_sound();                         /* extern */
+M2C_UNK start_jump(void*);                /* extern */
+void player_spawn_dash_spark(void* arg0); /* extern */
+s32 try_start_attack();                   /* extern */
+M2C_UNK func_8003F508(void*, M2C_UNK);    /* extern */
+s32 func_801EA560(void*);                 /* extern */
+s32 func_801EBE04(void*);                 /* extern */
+s32 func_801EBE54(void*);                 /* extern */
+s32 func_801EBEDC(void*);                 /* extern */
+s32 func_801EC86C(void*);                 /* extern */
 
 void func_800357A8(void* arg0) {
     u8 temp_v1;
@@ -56,7 +56,7 @@ M2C_UNK func_8003B218(void*);              /* extern */
 void spawn_dash_tile24_visual(void* arg0); /* extern */
 void set_pose_size();                      /* extern */
 void func_8003CD00(void* arg0);            /* extern */
-void func_8003D26C(void*);                 /* extern */
+void player_spawn_dash_dust(void*);        /* extern */
 s32 try_start_attack(void*);               /* extern */
 M2C_UNK func_8003F508(void*, M2C_UNK);     /* extern */
 s32 func_801EA254(void*);                  /* extern */
@@ -88,7 +88,7 @@ void update_dash_phase1(void* arg0) {
             temp_v1 = M2C_FIELD(arg0, u8*, 0x45);
             if (temp_v1 & 0x40) {
                 M2C_FIELD(arg0, u8*, 0x45) = (u8)(temp_v1 & 0xF);
-                func_8003D26C(arg0);
+                player_spawn_dash_dust(arg0);
             }
             if (!(M2C_FIELD(arg0, u8*, 0x85) & 3)) {
                 spawn_dash_tile24_visual(arg0);
@@ -170,9 +170,9 @@ void func_80035BDC(void* arg0) {
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-s32 play_sound(s32 a0, s32 a1, void* arg2);             /* extern */
-M2C_UNK animate_object();                               /* extern */
-s32 func_80039C40(struct X4_PlayerObj*);                /* extern */
+s32 play_sound();                                       /* extern */
+void animate_object();                                  /* extern */
+s32 player_check_dash_jump(struct X4_PlayerObj*);       /* extern */
 s32 check_walk_start_input(void*);                      /* extern */
 s32 func_8003A628(void*);                               /* extern */
 void func_8003AD18(void* arg0);                         /* extern */
@@ -203,7 +203,7 @@ void func_80035D38(void* arg0) {
         M2C_FIELD(arg0, u8*, 0x15) = 0x40;
     }
     if ((func_8003A628(arg0) == 0) && (try_start_shot_attack(arg0) == 0)) {
-        if (func_80039C40(arg0) != 0) {
+        if (player_check_dash_jump(arg0) != 0) {
             if (M2C_FIELD(arg0, s8*, 5) == 0xC) {
                 func_8003CD00(arg0);
                 if (M2C_FIELD(arg0, s8*, 0x8E) != 0) {
@@ -274,8 +274,8 @@ void func_80035D38(void* arg0) {
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-s32 play_sound(s32 a0, s32 a1, void* arg2);             /* extern */
-M2C_UNK animate_object();                               /* extern */
+s32 play_sound();                                       /* extern */
+void animate_object();                                  /* extern */
 void func_800389B4(void* arg0);                         /* extern */
 s32 func_80038BA8(void* arg0);                          /* extern */
 s32 func_8003A764(void*);                               /* extern */
@@ -336,8 +336,8 @@ void func_8003605C(void* arg0) {
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-s32 play_sound(s32 a0, s32 a1, void* arg2);             /* extern */
-M2C_UNK animate_object();                               /* extern */
+s32 play_sound();                                       /* extern */
+void animate_object();                                  /* extern */
 s32 get_tile_attr_above(void*);                         /* extern */
 void func_80038CD0(void* arg0);                         /* extern */
 s32 func_80038F64(void* arg0);                          /* extern */
@@ -403,8 +403,8 @@ void func_800361D4(void* arg0) {
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-s32 play_sound(s32 a0, s32 a1, void* arg2);   /* extern */
-M2C_UNK animate_object();                     /* extern */
+s32 play_sound();                             /* extern */
+void animate_object();                        /* extern */
 s32 apply_player_motion(void* arg);           /* extern */
 s32 func_8003A628(void*);                     /* extern */
 M2C_UNK player_set_animation(void*, M2C_UNK); /* extern */

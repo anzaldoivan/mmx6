@@ -1,7 +1,7 @@
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK animate_object();
+void animate_object();
 
 void func_800F5EEC(u8* arg0) {
     if (*(u16*)(arg0 + 0x7C) & 1) {

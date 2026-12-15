@@ -6,8 +6,8 @@
 #include "mmx6/weapon.h"
 
 // 0x8003B6B4 reach_ladder_top: enters action 14 phase 1: snaps y to the tile and clears the attack.
-// basis: xref derived.tsv:113; xref:callee=try_leave_ladder
-// callers: try_leave_ladder
+// basis: xref derived.tsv:113; xref:callee=player_check_ladder_end
+// callers: player_check_ladder_end
 void reach_ladder_top(void* arg0) {
     struct X4_PlayerObj* self = arg0;
     ((void (*)(void*, s32))player_set_animation)(arg0, 0x1C);

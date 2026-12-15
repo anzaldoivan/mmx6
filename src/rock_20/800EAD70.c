@@ -1,9 +1,10 @@
 #include "common.h"
+#include "mmx6/version_values.h"
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, M2C_UNK);
+s32 play_sound();
 #include "mmx6/state.h"
 
 void func_800EAD70(u8* arg0) {
@@ -30,7 +31,7 @@ void func_800EAD70(u8* arg0) {
             D_80097420.transition.selection = cur + 1;
         }
     }
-    if (g_pad1_buttons[2] & 0x40) {
+    if (g_pad1_buttons[2] & BUTTON_CONFIRM) {
         play_sound(0, 0x22, 0);
         switch (D_80097420.transition.selection) {
         case 0:
@@ -57,7 +58,7 @@ void func_8001D218();
 void func_80025F34();
 s32 func_800280F4();
 void init_checkpoint_positions(void);
-void func_800F02A0(u8, s8, s32, s16);
+void func_800F02A0(s32, s32, s32, s32);
 void func_800F0784(s32);
 extern struct X4_EngineObj g_playthrough_state;
 #define ENG ((u8*)&g_playthrough_state)
@@ -70,20 +71,22 @@ void func_800EAE98(u8* arg0) {
     func_800280F4();
     func_80025F34();
     eng[0x28] = 1;
-    func_800F02A0(0x91, 1, 0x187, 0x18);
+    func_800F02A0((u8)(0x91), (s8)(1), (s32)(0x187), (s16)(0x18));
     arg0[3] = 4;
     func_800F0784(4);
-    func_800F02A0(0x8C, 1, 0x108, 0x9E);
-    func_800F02A0(0x8D, 1, 0x108, 0xB0);
-    func_800F02A0(0xDB, 1, 0x1F2, 0xB0);
-    func_800F02A0(0x8E, 1, 0x108, 0xBE);
-    func_800F02A0(0x8F, 1, 0x108, 0xCC);
-    func_800F02A0(0x90, 1, 0, 0);
+    func_800F02A0((u8)(0x8C), (s8)(1), (s32)(0x108), (s16)(0x9E));
+    func_800F02A0((u8)(0x8D), (s8)(1), (s32)(0x108), (s16)(0xB0));
+#if !(VERSION < VER_US)
+    func_800F02A0((u8)(0xDB), (s8)(1), (s32)(0x1F2), (s16)(0xB0));
+#endif
+    func_800F02A0((u8)(0x8E), (s8)(1), (s32)(0x108), (s16)(0xBE));
+    func_800F02A0((u8)(0x8F), (s8)(1), (s32)(0x108), (s16)(0xCC));
+    func_800F02A0((u8)(0x90), (s8)(1), (s32)(0), (s16)(0));
     D_80097420.transition.selection = 0;
     if ((u32)(eng[0x26] - 1) < 8U) {
-        func_800F02A0(0xF8, 1, 0x140, 0x3C);
+        func_800F02A0((u8)(0xF8), (s8)(1), (s32)(0x140), (s16)(0x3C));
     } else {
-        func_800F02A0(0xF9, 1, 0x140, 0x3C);
+        func_800F02A0((u8)(0xF9), (s8)(1), (s32)(0x140), (s16)(0x3C));
     }
     arg0[2]++;
 }
@@ -94,7 +97,7 @@ void func_800EAE98(u8* arg0) {
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, M2C_UNK);
+s32 play_sound();
 
 void func_800EAFD4(u8* arg0) {
     u8 cur;
@@ -122,7 +125,7 @@ void func_800EAFD4(u8* arg0) {
             eng->transition.selection = cur + 1;
         }
     }
-    if (g_pad1_buttons[2] & 0x40) {
+    if (g_pad1_buttons[2] & BUTTON_CONFIRM) {
         play_sound(0, 0x22, 0);
         arg0[2]++;
     }
@@ -134,7 +137,7 @@ void func_800EAFD4(u8* arg0) {
 #include "mmx6/globals.h"
 
 M2C_UNK func_800139F4(M2C_UNK);
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, M2C_UNK);
+s32 play_sound();
 
 void func_800EB0CC(u8* arg0) {
     u8 cur;
@@ -162,7 +165,7 @@ void func_800EB0CC(u8* arg0) {
             eng->transition.selection = cur + 1;
         }
     }
-    if (g_pad1_buttons[2] & 0x40) {
+    if (g_pad1_buttons[2] & BUTTON_CONFIRM) {
         play_sound(0, 0x22, 0);
         func_800139F4(8);
         {
@@ -182,7 +185,7 @@ void func_80013BD0(s32, s32);
 M2C_UNK reset_level();
 void* alloc_sprite_slot();
 struct X4_QuadObj* alloc_class6_slot(void);
-M2C_UNK func_800F03B8(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK);
+void func_800F03B8(u8, s8, s16, s16);
 extern struct X4_BackgroundObj background_objects[3];
 extern M2C_UNK* D_800B91B8;
 
@@ -216,7 +219,7 @@ void func_800EB1CC(u8* arg0) {
     }
     obj = alloc_sprite_slot();
     if (obj != 0) {
-        *(s16*)(obj + 0xA) = 0xE0;
+        *(s16*)(obj + 0xA) = ROCK_18_800EA9D0_SPRITE_X;
         *(s16*)(obj + 0xE) = 0x58;
         obj[0] = 1;
         obj[1] = 0x2E;
@@ -241,9 +244,9 @@ s32 func_8001C8C4(void*);
 M2C_UNK reset_level();
 void* alloc_sprite_slot();
 void func_800ED45C();
-void func_800F02A0(u8, s8, s32, s16);
-M2C_UNK func_800F0324(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, s32);
-void func_800F07B4(void*);
+void func_800F02A0(s32, s32, s32, s32);
+void func_800F0324(u8, s8, s16, s16, u8);
+void func_800F07B4(s32);
 extern u8 D_800E9860[];
 
 #define F8(p, o) (*(u8*)((u8*)(p) + (o)))
@@ -358,10 +361,11 @@ void func_800EB2D4(u8* arg0) {
                 ((void (*)())reset_level)();
                 F16(arg0, 4) = 1;
                 do {
-                    func_800F07B4(arg0);
+                    func_800F07B4((s32)arg0);
                 } while (0);
                 do {
-                    func_800F02A0(0x9F, 0, 0x130, 0x1B);
+                    func_800F02A0((u8)(0x9F), (s8)(0), (s32)(0x130),
+                                  (s16)(0x1B));
                 } while (0);
                 i = 0;
                 do {
@@ -372,7 +376,7 @@ void func_800EB2D4(u8* arg0) {
                 obj = alloc_sprite_slot();
                 if (obj != 0) {
                     obj[0] = 1;
-                    F16(obj, 0xA) = 0xE0;
+                    F16(obj, 0xA) = ROCK_18_800EA9D0_SPRITE_X;
                     F16(obj, 0xE) = 0xC8;
                     obj[1] = 0x2E;
                     ((s8*)obj)[2] = -0x10;
@@ -402,7 +406,7 @@ void func_800EB2D4(u8* arg0) {
 #include "mmx6/globals.h"
 #include "mmx6/rock_20.h"
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, M2C_UNK);
+s32 play_sound();
 s32 func_8001C5EC(u8);
 void* alloc_sprite_slot();
 extern u16 D_800C4570;
@@ -435,7 +439,7 @@ void func_800EB69C(u8* arg0) {
     if (done != 0) {
         return;
     }
-    if (D_800C4570 & 0x40) {
+    if (D_800C4570 & BUTTON_CONFIRM) {
         play_sound(0, 0x22, 0);
         arg0[3] = 7;
         obj = alloc_sprite_slot();
@@ -444,7 +448,7 @@ void func_800EB69C(u8* arg0) {
             obj[1] = 0x2D;
             ((s8*)obj)[2] = -0x42;
         }
-        *(u8**)(D_800F366C + 0x1290) = obj;
+        *(u8**)(D_800F366C + ROCK_20_800F366C_VARS + 0x10) = obj;
         *(s16*)(arg0 + 0xA) = 1;
         arg0[2] = arg0[2] + 1;
     }
@@ -456,12 +460,12 @@ void func_800EB69C(u8* arg0) {
 #include "mmx6/globals.h"
 #include "mmx6/rock_20.h"
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, M2C_UNK);
+s32 play_sound();
 s32 func_8001C5EC(u8);
 M2C_UNK reset_level();
 void* alloc_sprite_slot();
 struct X4_QuadObj* alloc_class6_slot(void);
-M2C_UNK func_800F03B8(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK);
+void func_800F03B8(u8, s8, s16, s16);
 extern struct X4_EngineObj g_playthrough_state;
 
 void func_800EB78C(u8* arg0) {
@@ -499,9 +503,9 @@ void func_800EB78C(u8* arg0) {
         play_sound(0, 0xC, 0);
         g_playthrough_state.unkA ^= 1;
     }
-    if (g_pad1_buttons[2] & 0x40) {
+    if (g_pad1_buttons[2] & BUTTON_CONFIRM) {
         play_sound(0, 0x22, 0);
-        p = *(u8**)(D_800F366C + 0x1290);
+        p = *(u8**)(D_800F366C + ROCK_20_800F366C_VARS + 0x10);
         n = 0x5F;
         do {
             *p = 0;
@@ -521,7 +525,7 @@ void func_800EB78C(u8* arg0) {
             obj = alloc_sprite_slot();
             if (obj != 0) {
                 obj[0] = 1;
-                *(s16*)(obj + 0xA) = 0xE0;
+                *(s16*)(obj + 0xA) = ROCK_18_800EA9D0_SPRITE_X;
                 *(s16*)(obj + 0xE) = 0x58;
                 obj[1] = 0x2E;
                 ((s8*)obj)[2] = -0x10;

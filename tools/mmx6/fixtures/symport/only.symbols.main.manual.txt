@@ -1,0 +1,2 @@
+# planted version-only symbol (<v> is the target version)
+func_<v>_80010250	-	0x80010250	# planted: run 2, this version alone

@@ -1,4 +1,7 @@
+/* JP compiles this file twice: unit 21BF4 to func_80022F1C, unit 21BF4_jp_tail (UNIT_21BF4_JP_TAIL) from func_800239CC */
+#ifndef UNIT_21BF4_JP_TAIL
 #include "common.h"
+#include "mmx6/version_values.h"
 #define M2C_UNK s32
 
 M2C_UNK load_palette(M2C_UNK, M2C_UNK*, M2C_UNK);
@@ -154,7 +157,7 @@ void func_80022960(void) {
 }
 #undef g_Player
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/14A60.c:func_80024260, AGPL-3.0; proven shared with X6 by exact signature ce7e7513ad74 (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/14A60.c:func_80024260, AGPL-3.0; proven shared with X6 by exact signature ce7e7513ad74 (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
@@ -312,7 +315,13 @@ void func_80022F1C(u8* arg0) {
 }
 
 // clang-format off
+#if VERSION < VER_US
+/* JP: func_800232D4 is asm via config/jp/main.yaml; tail in src/main/21BF4_jp_tail.c (T5, C0637) */
+#else
 #include "../shared/main/func_800232D4.c"
+#endif
+#endif
+#if !(VERSION < VER_US) || defined(UNIT_21BF4_JP_TAIL)
 
 #include "../shared/main/func_800239CC.c"
 // clang-format on
@@ -512,7 +521,7 @@ void func_800244C0(void) {
             func_80024CC0(0xA, 0);
         }
         if (S16(p, 0x148) != 0) {
-            if (S16(p, 0x148) >= 0x3D) {
+            if (S16(p, 0x148) >= MAIN_800244C0_TIMER_BLINK) {
                 func_80024CC0(0x12, U8(p, 0x144) + 0x1A);
             } else if (D_80097420.frame_counter & 1) {
                 func_80024CC0(0x12, U8(p, 0x144) + 0x1A);
@@ -1019,7 +1028,7 @@ void func_800253AC(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s32 arg4, u32 arg5,
 #include "../shared/main/func_80025E1C.c"
 // clang-format on
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/144A4.c:func_80023CE0, AGPL-3.0; proven shared with X6 by exact signature 6affe00825b4 (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/144A4.c:func_80023CE0, AGPL-3.0; proven shared with X6 by exact signature 6affe00825b4 (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 extern struct X4_EngineObj g_playthrough_state;
@@ -1055,3 +1064,4 @@ void func_80025FB0(void) {
     func_80026D44();
     func_80022960();
 }
+#endif

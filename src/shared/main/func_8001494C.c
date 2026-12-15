@@ -7,7 +7,7 @@
 
 void task_yield(s32);
 void func_80014E60(s32, s32);
-u8 func_80016570(void);
+u8 get_cd_status(void);
 s32 func_80064894(s32, s32);
 X4_CdlCB func_800648B4(X4_CdlCB func);
 extern M2C_UNK* D_800B91B8;
@@ -18,7 +18,7 @@ static inline s32 func_8001494C_lookup(u8 idx, s32* out) {
     return ((s32(*)[2])rock_bin_file_table)[idx][1];
 }
 
-void func_8001494C(void) {
+void wait_rock_bin_read(void) {
     u8 sp10;
     u8 idx;
     s32 p;
@@ -41,7 +41,7 @@ void func_8001494C(void) {
             D_800E0379 = idx;
             D_800E037C = p;
             do {
-            } while (func_80016570() & 0x40);
+            } while (get_cd_status() & 0x40);
             D_800E01C0 = 0;
             D_800E01B0 = func_8001494C_lookup(idx, &D_800E01B4);
             D_800E01AC = (u8*)p;

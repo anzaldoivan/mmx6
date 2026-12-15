@@ -1,0 +1,15 @@
+# symport self-test overlay yaml (invented rows, no game data)
+name: rock_01
+sha1: 0000000000000000000000000000000000000000
+options:
+  target_path: extracted/us/rock/01.bin
+  gp_value: 0x80010080
+segments:
+  - name: rock_01
+    type: code
+    start: 0x0
+    vram: 0x801EA000
+    subsegments:
+      - [0x0, rodata, 1EA000_rodata]
+      - [0x40, c, 1EA040]
+  - [0x400]

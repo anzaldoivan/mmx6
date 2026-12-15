@@ -1,6 +1,87 @@
+#ifdef NON_MATCHING
+#include "common.h"
+
+s32 play_sound();
+void func_8002ABA8();
+s32 random_byte();
+s32 player_set_animation(void*, s32);
+extern s32 D_80090C90[];
+extern s8 D_80090D56;
+extern s8 D_80090D57;
+extern s16 D_80090D5C;
+extern s16 D_80090D5E;
+extern s8 D_8009742C;
+extern s8 D_8009742D;
+extern s16 D_80097430;
+extern s16 D_80097432;
+extern s8 D_800CF850;
+extern s8 D_800CF851;
+extern s16 D_800CF854;
+extern s8 D_801F4DD8;
+extern u8 D_801F4DD9;
+extern s32 D_801F4DE8[];
+
+void func_801EA0C4(u8* arg0) {
+    s32 i;
+    u16 t;
+    u16* q0;
+
+    if (arg0[0xE1] == 0) {
+        func_8002ABA8();
+        q0 = (u16*)&D_800CF854;
+        q0[1] = 0;
+        D_80090D5E = 0;
+        D_80097432 = 0;
+        D_80090D57 = 1;
+        D_8009742D = 1;
+        D_800CF851 = 1;
+        arg0[0xE4] |= 1;
+        D_801F4DD9 = 0;
+    }
+    if (++arg0[0xE1] >= 0x33) {
+        if (arg0[0x17] >= 0xB1) {
+            player_set_animation(arg0, 0xB2);
+        } else {
+            player_set_animation(arg0, 0xAF);
+        }
+        arg0[0xE1] = (random_byte() % 3) + 3;
+        arg0[7] = 0;
+        arg0[6]++;
+        D_801F4DD8 = 0;
+        play_sound(1, 0x12, arg0);
+        for (i = 0; i < 16; i++) {
+            D_801F4DE8[i] = D_80090C90[i + 16];
+            D_80090C90[i + 16] = -1;
+        }
+        {
+            s8* p0 = &D_80090D56;
+            s8* p1 = &D_8009742C;
+            s8* p2 = &D_800CF850;
+            p0[1] = 0;
+            p1[1] = 0;
+            p2[1] = 0;
+        }
+    }
+    q0 = (u16*)&D_800CF854;
+    t = q0[1];
+    if (t < 0x1F) {
+        u16* q1 = (u16*)&D_80097430;
+        u16* q2 = (u16*)&D_80090D5C;
+        q0[1] = t + 2;
+        q1[1] += 0x40;
+        q2[1] += 0x800;
+        if ((u16)(t + 2) >= 0x1F) {
+            q0[1] = 0x1F;
+            q1[1] = 0x3E0;
+            q2[1] = 0x7C00;
+        }
+    }
+}
+#else
 // clang-format off
 INCLUDE_ASM("rock_00/nonmatchings/1EA000", func_801EA0C4);
 // clang-format on
+#endif
 
 #include "common.h"
 #define M2C_UNK s32
@@ -125,9 +206,88 @@ void func_801EA2B8(u8* arg0) {
 }
 #undef g_Player
 
+#ifdef NON_MATCHING
+#include "common.h"
+
+#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
+
+void func_8002ABA8();
+extern s32 D_80090C90[];
+extern s8 D_80090D56;
+extern s8 D_80090D57;
+extern s16 D_80090D5C;
+extern s16 D_80090D5E;
+extern s8 D_8009742C;
+extern s8 D_8009742D;
+extern s16 D_80097430;
+extern s16 D_80097432;
+extern s8 D_800CF850;
+extern s8 D_800CF851;
+extern s16 D_800CF854;
+extern u8 D_801F4DD9;
+extern s32 D_801F4DE8[];
+
+void func_801EA5A0(void* arg0) {
+    s32 i;
+    s32 v;
+    u32 t;
+    s16* a;
+    s16* b;
+    s16* c;
+
+    if (M2C_FIELD(arg0, u8*, 0xE1) == 0) {
+        func_8002ABA8();
+        a = &D_800CF854;
+        a[1] = 0;
+        D_80090D5E = 0;
+        D_80097432 = 0;
+        D_80090D57 = 1;
+        D_8009742D = 1;
+        D_800CF851 = 1;
+        M2C_FIELD(arg0, u8*, 0xE4) |= 1;
+    }
+    if (++M2C_FIELD(arg0, u8*, 0xE1) >= 0x33) {
+        D_801F4DD9 = 2;
+        M2C_FIELD(arg0, u8*, 0xE1) = 0;
+        M2C_FIELD(arg0, u8*, 6)++;
+        for (i = 0; i < 16; i++) {
+            v = D_80090C90[i + 16];
+            D_80090C90[i + 16] = -1;
+            D_801F4DE8[i] = v;
+        }
+        {
+            s8* x = &D_80090D56;
+            s8* y = &D_8009742C;
+            s8* z = &D_800CF850;
+            x[1] = 0;
+            y[1] = 0;
+            z[1] = 0;
+        }
+    }
+    a = &D_800CF854;
+    t = (u16)a[1];
+    if (t < 0x1F) {
+        t += 2;
+        b = &D_80097430;
+        c = &D_80090D5C;
+        a[1] = t;
+        {
+            s32 k = (t & 0xFFFF) < 0x1F;
+            b[1] += 0x40;
+            c[1] += 0x800;
+            if (k == 0) {
+                a[1] = 0x1F;
+                b[1] = 0x3E0;
+                c[1] = 0x7C00;
+            }
+        }
+    }
+}
+#else
 // clang-format off
 INCLUDE_ASM("rock_00/nonmatchings/1EA000", func_801EA5A0);
 // clang-format on
+#endif
 
 #include "common.h"
 #include "mmx6/x4.h"
@@ -135,7 +295,7 @@ INCLUDE_ASM("rock_00/nonmatchings/1EA000", func_801EA5A0);
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 void* func_8002C32C();
 struct X4_VisualObj* find_free_visual_obj(void);
 void func_801EC6D0(void*, s32);
@@ -263,7 +423,7 @@ void func_801EA724(u8* arg0) {
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 void* func_8002C32C();
 s32 select_air_dash(void*);
 s32 try_enter_wall_cling(void*);
@@ -370,7 +530,7 @@ void func_801EAA38(u8* arg0) {
 #include "mmx6/x4.h"
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 void* func_8002C32C();
 M2C_UNK end_dash(s32);
 M2C_UNK player_set_animation(void*, M2C_UNK);
@@ -459,7 +619,7 @@ void func_801EACA0(u8* arg0) {
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 M2C_UNK player_set_animation(void*, M2C_UNK);
 M2C_UNK player_spawn_visual(M2C_UNK, M2C_UNK, s8, M2C_UNK);
 
@@ -518,7 +678,7 @@ void func_801EAECC(u8* arg0) {
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 void* func_8002C32C();
 M2C_UNK end_dash(s32);
 M2C_UNK player_set_animation(void*, M2C_UNK);
@@ -580,9 +740,89 @@ void func_801EB02C(u8* arg0) {
     }
 }
 
+#ifdef NON_MATCHING
+#include "common.h"
+
+void func_8002ABA8();
+extern s32 D_80090C90[];
+extern s8 D_80090D56;
+extern s8 D_80090D57;
+extern s16 D_80090D5C;
+extern s16 D_80090D5E;
+extern s8 D_8009742C;
+extern s8 D_8009742D;
+extern s16 D_80097430;
+extern s16 D_80097432;
+extern s8 D_800CF850;
+extern s8 D_800CF851;
+extern s16 D_800CF854;
+extern u8 D_801F4DD9;
+extern s32 D_801F4DE8[];
+
+void func_801EB188(u8* arg0) {
+    u16* p;
+    u16* pt;
+    s32 i;
+    s32 t;
+    u32 n;
+
+    if (arg0[0xE1] == 0) {
+        func_8002ABA8();
+        {
+            u16* p3 = (u16*)&D_800CF854;
+            p3[1] = 0;
+        }
+        D_80090D5E = 0;
+        D_80097432 = 0;
+        D_80090D57 = 1;
+        D_8009742D = 1;
+        D_800CF851 = 1;
+        arg0[0xE4] |= 1;
+    }
+    arg0[0xE1] = arg0[0xE1] + 1;
+    t = arg0[0xE1];
+    pt = (u16*)&D_800CF854;
+    if (pt[1] == 0x1F && arg0[0xE1] >= 0x33) {
+        D_801F4DD9 = 2;
+        arg0[0xE1] = 0;
+        arg0[6]++;
+        for (i = 0; i < 16; i++) {
+            D_801F4DE8[i] = D_80090C90[i + 16];
+            D_80090C90[i + 16] = -1;
+        }
+        {
+            s8* p0 = &D_80090D56;
+            s8* p1 = &D_8009742C;
+            s8* p2 = &D_800CF850;
+            p0[1] = 0;
+            p1[1] = 0;
+            p2[1] = 0;
+        }
+    }
+    p = (u16*)&D_800CF854;
+    n = p[1];
+    if (n < 0x1F) {
+        s16* q1 = &D_80097430;
+        s16* q2 = &D_80090D5C;
+        n += 2;
+        p[1] = n;
+        {
+            s32 c = (u16)n < 0x1F;
+            q1[1] += 0x40;
+            q2[1] += 0x800;
+            if (c == 0) {
+                p[1] = 0x1F;
+                q1[1] = 0x3E0;
+                q2[1] = 0x7C00;
+            }
+        }
+    }
+}
+#else
 // clang-format off
 INCLUDE_ASM("rock_00/nonmatchings/1EA000", func_801EB188);
 // clang-format on
+#endif
 
 #include "common.h"
 #include "mmx6/x4.h"
@@ -590,7 +830,7 @@ INCLUDE_ASM("rock_00/nonmatchings/1EA000", func_801EB188);
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 void* func_8002C32C();
 struct X4_VisualObj* find_free_visual_obj(void);
 extern s32 D_80090C90[];

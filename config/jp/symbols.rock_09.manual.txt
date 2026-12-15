@@ -1,0 +1,5 @@
+# symport: config/jp/symbols.rock_09.manual.txt -- manual rows for config/jp/symbols.rock_09.txt, kept by tools/mmx6/symport.py port.
+# symport: One row per key: <key> TAB <US value> TAB <JP value or -> TAB # <why>.
+# symport: Fill a JP value only from evidence. Then run symport.py port again.
+func_800F45C0	0x800F45C0	-	# rock_09 800F45C0 in no run (a run's last word or end; its offset changes)
+func_800F45F8	0x800F45F8	-	# rock_09 800F45F8 in no run

@@ -7,10 +7,10 @@
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 M2C_UNK func_8002943C(M2C_UNK, M2C_UNK, M2C_UNK);
-M2C_UNK apply_object_motion(void*);
-s32 func_8002F288();
+M2C_UNK apply_object_motion();
+void func_8002F288();
 M2C_UNK collide_solid_object();
 s32 func_800ECAB8(struct X4_PlayerObj*, s16, s16);
 extern struct X4_PlayerObj g_Player;

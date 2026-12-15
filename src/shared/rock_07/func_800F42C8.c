@@ -4,9 +4,9 @@
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK silence_sound(M2C_UNK, M2C_UNK);
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 play_sound();
+M2C_UNK stop_sound(M2C_UNK, M2C_UNK);
+s32 set_animation();
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
 M2C_UNK func_8003D308(M2C_UNK, M2C_UNK);
 extern struct X4_PlayerObj g_Player;
@@ -14,7 +14,7 @@ extern struct X4_PlayerObj g_Player;
 void func_800F42C8(void* arg0) {
     struct X4_PlayerObj* g;
 
-    silence_sound(2, 0x14);
+    stop_sound(2, 0x14);
     play_sound(2, 0x20, arg0);
     g = &g_Player;
     M2C_FIELD(g, u8*, 0xCA) = 0;

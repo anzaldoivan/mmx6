@@ -1,0 +1,9 @@
+# symport: config/jp/rock_20.manual.txt -- manual rows for config/jp/rock_20.yaml, kept by tools/mmx6/symport.py port.
+# symport: One row per key: <key> TAB <US value> TAB <JP value or -> TAB # <why>.
+# symport: Fill a JP value only from evidence. Then run symport.py port again.
+options.gp_value	0x8008EAA4	0x80090158	# JP gp: lui/addiu gp at JP 8005615C, the port of the US __start pair (fill)
+rock_20.row:0x44	0x44	0x54	# E9860 .rodata: US D_800E9890 (Shift-JIS string) is 0x14 bytes, JP D_jp_800EAEC0 0x24 (ends 800EAEE0); JP C jtbl_jp_800EAEE4 (labels in C text 800F20F8..) opens the C .rodata at 0x54 (T6.c1)
+rock_20.row:0x80	0x80	0x15D0	# unit E9860 (c) resumes at JP 800EC460 = func_800EAB54 (table word 800F5054); parts 1-3 are JP-only units before it (T6.c1)
+rock_20.only:c:E9860_jp_a	-	0xE0	# E9860 part 1 (func_800E98E0, func_800E9B58, then JP func_800EEDAC 800EB2DC..800EB3D8 in C, T7.c2), src/rock_20/E9860_jp_a.c (T6.c1)
+rock_20.only:c:E9860_jp_b	-	0x548	# E9860 part 2 (func_800E9C4C at JP 800EB3D8, table word 800F4FF8; then JP func_800EEF84 800EB4CC in C, T7.c2), src/rock_20/E9860_jp_b.c (T6.c1)
+rock_20.only:c:E9860_jp_c	-	0x724	# E9860 part 3 (func_800E9D40 at JP 800EB5B4, table word 800F500C, to func_800EAA80; then JP func_800EF3D8 800EC32C in C, T7.c2), src/rock_20/E9860_jp_c.c (T6.c1)

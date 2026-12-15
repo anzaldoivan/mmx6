@@ -1,4 +1,5 @@
 #include "common.h"
+#include "mmx6/version_values.h"
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 #include "mmx6/engine_state.h"
@@ -6,7 +7,7 @@
 
 void* alloc_sprite_slot();
 M2C_UNK load_palette(M2C_UNK, M2C_UNK*, M2C_UNK);
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 s32 func_80021AF0(s32 arg0);
 void func_8002234C();
 extern u32* D_80071C58[];
@@ -179,13 +180,15 @@ void update_text_box(struct X4_AbcObj* arg0) {
                 D_800E33C8 = 0;
                 arg0->unkC = 1;
                 if (g_wide_mode == 0) {
-                    arg0->unk6 = -0x80;
+                    arg0->unk6 = TEXT_BOX_Y;
                 } else {
-                    arg0->unk6 = -0xE0;
+                    arg0->unk6 = TEXT_BOX_Y_WIDE;
                 }
+#if VERSION >= VER_US
                 if (D_800CCEDC == 0xD) {
                     arg0->unk6 += 0x30;
                 }
+#endif
                 arg0->unk8 = 0x1D;
                 arg0->unkE++;
                 func_8002234C(arg0);

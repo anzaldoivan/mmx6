@@ -37,7 +37,7 @@ void func_80037130(void* arg0) {
             return;
         }
     }
-    animate_object(arg0);
+    ((s32(*)())animate_object)(arg0);
     (*(void (**)(void*))((self->action_phase << 2) + (s32)D_80073C10))(arg0);
 }
 
@@ -48,7 +48,7 @@ void func_80037130(void* arg0) {
 
 #define M2C_UNK s32
 
-// 0x80037220 func_80037220: action 13 phase 0: stops all motion when func_801EC028 holds (not X); animation event 0x40 runs func_8003D26C, event 0x80 plays sound 1/5, sets afterimage and goes to phase 1.
+// 0x80037220 func_80037220: action 13 phase 0: stops all motion when func_801EC028 holds (not X); animation event 0x40 runs player_spawn_dash_dust, event 0x80 plays sound 1/5, sets afterimage and goes to phase 1.
 // basis: none
 // callers: none known
 // dispatch: D_80073C10[0] in func_80037130
@@ -68,7 +68,7 @@ void func_80037220(void* arg0) {
     temp_v1 = *(u8*)&self->animation_step.fields.event;
     if (temp_v1 & 0x40) {
         self->animation_step.fields.event = (u8)(temp_v1 & 0x3F);
-        func_8003D26C(arg0);
+        player_spawn_dash_dust(arg0);
     }
     if ((s8) * (u8*)&self->animation_step.fields.event & 0x80) {
         self->animation_step.fields.event =
@@ -86,7 +86,7 @@ void func_80037220(void* arg0) {
 
 #define M2C_UNK s32
 
-// 0x800372DC func_800372DC: action 13 phase 1: stops all motion when func_801EC028 holds (not X); check_dash_end leads to func_8003B30C; animation event 0x40 runs func_8003D26C.
+// 0x800372DC func_800372DC: action 13 phase 1: stops all motion when func_801EC028 holds (not X); check_dash_end leads to func_8003B30C; animation event 0x40 runs player_spawn_dash_dust.
 // basis: none
 // callers: none known
 // dispatch: D_80073C10[1] in func_80037130
@@ -110,6 +110,6 @@ void func_800372DC(void* arg0) {
     temp_v1 = *(u8*)&self->animation_step.fields.event;
     if (temp_v1 & 0x40) {
         self->animation_step.fields.event = (u8)(temp_v1 & 0x3F);
-        func_8003D26C(arg0);
+        player_spawn_dash_dust(arg0);
     }
 }

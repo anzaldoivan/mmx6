@@ -1,0 +1,12 @@
+# tools/mmx6/carve_selftest.py fixture (3.4 T21): planted config/us/boundaries.txt jtbl rows, inserted into the scratch
+# copy right after each `# program <prog>` header line. `program <prog>` starts a program's rows; `#` lines are notes.
+program main
+jtbl 0x80011E00 0x80011E10 - scan planted
+jtbl 0x80011E40 0x80011E50 0x800328b0 scan label-inside-scan-table
+jtbl 0x80012090 0x800120B0 0x800328b0 both planted-straddle
+jtbl 0x80011380 0x80011390 0x800328b0 both planted-overlap
+# hi `unknown` in a prog with jtbl carves (T45)
+jtbl 0x80011E80 unknown - ghidra label-inside-scan-table
+program rock_04
+# hi `unknown`, in rock_04 (record, no jtbl carve)
+jtbl 0x800E9B04 unknown - ghidra label-inside-scan-table

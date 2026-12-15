@@ -6,6 +6,10 @@
 # OUT is phase scratch (.run/<phase>/<task>); outputs stay in .run/redux/{boot,movement}/.
 OUT=${1:?usage: resweep.sh OUT}; TAG=${MMX6_RUN_TAG:-t18}
 R=tools/mmx6/redux
+for f in $R/inputs/mv_*.lua; do  # a missing baseline would read as DIFFERS: stop before any run
+  s=$(basename $f .lua)
+  [ -f .run/redux/movement/$s.jsonl ] || { echo "resweep: .run/redux/movement/$s.jsonl missing (rebuild: MMX6_INPUTS=$f bash $R/run.sh $R/movement.lua --timeout 240)" >&2; exit 2; }
+done
 mkdir -p "$OUT/mv-before"
 cp .run/redux/movement/*.jsonl .run/redux/movement/*.summary.txt "$OUT/mv-before/" 2>/dev/null
 for s in intro_stage boot_menu menu_options menu_start; do

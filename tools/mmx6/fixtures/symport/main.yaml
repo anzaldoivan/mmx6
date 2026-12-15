@@ -1,0 +1,25 @@
+# symport self-test yaml (invented rows, no game data)
+# invented: kept verbatim 0x80010000
+name: main
+sha1: 0000000000000000000000000000000000000000
+options:
+  base_path: ../..
+  target_path: extracted/us/iso/FIXTURE.EXE
+  asm_path: asm/us/main
+  symbol_addrs_path:
+    - config/us/symbols.main.txt
+  gp_value: 0x80010080
+segments:
+  - [0x0, header]
+  - name: main
+    type: code
+    start: 0x800
+    vram: 0x80010000
+    bss_size: 0x1000
+    subsegments:
+      - [0x800, asm, 10000]
+      - [0x900, c, 10100]
+      - [0xA00, asm, 10200]
+      - [0xB00, data, 10300]
+      - { start: 0x2000, type: bss, vram: 0x80011800, name: 11800 }
+  - [0x2000]

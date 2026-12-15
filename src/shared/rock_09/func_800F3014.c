@@ -3,12 +3,12 @@
 #include "mmx6/x4.h"
 
 M2C_UNK start_pad_vibration(M2C_UNK);
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK animate_object();
+s32 play_sound();
+void animate_object();
 M2C_UNK open_text_box(M2C_UNK, M2C_UNK, M2C_UNK);
 M2C_UNK func_80029478(M2C_UNK, M2C_UNK, M2C_UNK);
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
-M2C_UNK apply_object_motion(void*);
+M2C_UNK apply_object_motion();
 extern struct X4_EngineObj g_playthrough_state;
 
 void func_800F3014(struct X4_MainObj* self) {

@@ -7,7 +7,7 @@
 #include "mmx6/x4.h"
 
 M2C_UNK start_pad_vibration(M2C_UNK);
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 M2C_UNK func_80029478(M2C_UNK, M2C_UNK, M2C_UNK);
 extern struct X4_BackgroundObj background_objects[3];
 
@@ -15,8 +15,8 @@ extern struct X4_BackgroundObj background_objects[3];
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 play_sound();
+s32 set_animation();
 void func_800F6E48(struct X4_MainObj*);
 
 void func_800F55F8(struct X4_MainObj* arg0) {

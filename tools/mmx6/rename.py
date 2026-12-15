@@ -426,6 +426,8 @@ def from_tsv(path):
 
 # ---- self-test -------------------------------------------------------------------------------------------------------
 
+# fixture text: @6a6b455 is a frozen sample pin (the 2.1-era names pin), not the live one; the import pin is
+# config/refs.toml mmx4 (4e16dfc7) and the discovery head is docs/ops/strategy-reset/refs.tsv (4010f6d3).
 HDR = "/* Adapted from sozud/mmx4 @6a6b455 src/main/a.c:dust_end, AGPL-3.0; proven shared with X6 by exact signature " \
       "abcdef123456 (see THIRD_PARTY.md). */\n"
 TP = "| mmx4 port | [sozud/mmx4](https://github.com/sozud/mmx4) | `6a6b455` | AGPL-3.0 | `{}` | " \

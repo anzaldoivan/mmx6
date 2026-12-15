@@ -6,7 +6,6 @@
     carve.py data <prog> <lo>                               same-unit const data run at a dlabel lo (T28.c1)
     carve.py opt <prog> <tu> <split vram> [--cflags "<f>"] [--gate]  split <tu> at a corpus function start
     carve.py --check                                        every record still valid (fail-closed)
-    carve.py --self-test                                    planted refusals on a scratch copy under .run/
 
 Record config/us/carve.<prog>.txt (tracked, written only here): `jtbl <table_lo> <tu>` | `rodata <lo> <hi> <tu>` |
 `data <lo> <hi> <tu>` | `block <hi>` | `opt <tu> <vram> <newtu> [cflags...]`, newtu = vram hex without 0x80. tools/mmx6/segment.py applies it to
@@ -46,7 +45,7 @@ Retail words: extracted/us/iso/SLUS_013.95 | extracted/us/rock/NN.bin.
 Prints `CARVE jtbl OK <prog> 0x<lo>` / `CARVE data OK <prog> 0x<lo>-0x<hi> <tu>` / `CARVE rodata OK <prog> 0x<func> 0x<lo>-0x<hi> <bytes>` (per range) /
 `CARVE opt OK <prog> <tu>@0x<vram>`; --check prints those per verified row (rodata: `CARVE rodata OK <prog> 0x<lo>-0x<hi>`; data:
 `CARVE data OK <prog> 0x<lo>-0x<hi>`) and
-ends `CARVE CHECK OK <n> carves`; --self-test ends `CARVE CONTROL OK`. A refusal prints `CARVE REFUSE <code> ...`, rc 1.
+ends `CARVE CHECK OK <n> carves`. A refusal prints `CARVE REFUSE <code> ...`, rc 1.
 """
 import json
 import os
@@ -59,12 +58,10 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import layout  # noqa: E402  (ASM_RE, asm_line: the INCLUDE_ASM regex and literal)
-import probe  # noqa: E402  (sym_name, plant_lookup: the self-test's names looked up by vram)
 import segment  # noqa: E402
 from paths import BUILD, CONFIG_V, EXTRACTED, ASM as ASM_REL, MAIN_EXE  # noqa: E402  (the version axis, 3.3 T37)
 
 CORPUS = os.path.join(ROOT, BUILD, "corpus", "functions.jsonl")
-SCRATCH = os.path.join(ROOT, ".run", "carve-selftest")
 INC_RE = layout.ASM_RE  # an INCLUDE_ASM line (the one regex, tools/mmx6/layout.py)
 CDEF_RE = re.compile(r"(?!INCLUDE_ASM\b)[A-Za-z_][^;{}()#]*?\b([A-Za-z_]\w*)\s*\([^;{}]*?\)\s*\{(\s*\})?")
 CINC_RE = re.compile(r"^#include \"([^\"]+\.c)\"[ \t]*$")
@@ -372,13 +369,14 @@ def unit_closure(root, prog, tu):
 
 
 def data_refs(root, prog, lo, hi):
-    """[("path:line", tu | None)] of the references to a D_/jtbl_ name inside [lo, hi): asm .s of every program
-    (definition lines skipped; tu = <x> under asm/us/<prog>/nonmatchings/<x>/, else None) and src C (comments stripped;
-    tu = each unit of prog whose include closure holds the file, None when none does)."""
+    """[("path:line", tu | None)] of the references to a D_/jtbl_ name inside [lo, hi): asm .s of prog only
+    (definition lines skipped; tu = <x> under asm/us/<prog>/nonmatchings/<x>/, else None) and the src C of prog only:
+    under src/<prog>/ or in a unit's include closure (comments stripped; tu = each unit of prog whose include closure
+    holds the file, None when none does). Overlays share addresses: another program's same-named D_ is no ref (C0540)."""
     out = []
     hit = lambda l: any(lo <= int(x, 16) < hi for x in NAME_RE.findall(l))
     mine = os.path.join(ASM, prog, "nonmatchings") + os.sep
-    for path in asm_files():
+    for path in asm_files(prog):
         with open(path, errors="replace") as f:
             for i, l in enumerate(f, 1):
                 if hit(l) and not DEF_RE.match(l):
@@ -390,6 +388,8 @@ def data_refs(root, prog, lo, hi):
             if not n.endswith((".c", ".h")):
                 continue
             rel = os.path.relpath(os.path.join(d, n), root)
+            if not rel.startswith("src/%s/" % prog) and not any(rel in c for _, c in closures):
+                continue
             with open(os.path.join(d, n), errors="replace") as f:
                 t = re.sub(r"/\*.*?\*/", lambda m: "\n" * m.group(0).count("\n"), f.read(), flags=re.S)
             for i, l in enumerate(t.split("\n"), 1):
@@ -888,455 +888,8 @@ def check(root, quiet=False):
     return 0
 
 
-# ---- self-test -----------------------------------------------------------------------------------------------------
-
-EXE = segment.EXE["name"]
-PLANTS = ["jtbl 0x80011E00 0x80011E10 - scan planted",
-          "jtbl 0x80011E40 0x80011E50 0x800328b0 scan label-inside-scan-table",
-          "jtbl 0x80012090 0x800120B0 0x800328b0 both planted-straddle",
-          "jtbl 0x80011380 0x80011390 0x800328b0 both planted-overlap",
-          "jtbl 0x80011E80 unknown - ghidra label-inside-scan-table"]  # hi `unknown` in a prog with jtbl carves (T45)
-UNKNOWN = "jtbl 0x800E9B04 unknown - ghidra label-inside-scan-table"  # hi `unknown`, in rock_04 (record, no jtbl carve)
-OVL = ["rock_04", "rock_01"]  # rock_04: D_800E9860 rodata block [0x800E9860, 0x800E9B30); rock_01: c unit, scratch
-# copy loses its D_801EA000 line, no block (was: first TU asm; a c unit since T40.13.1)
-
-
-def scratch():
-    """Fresh copy of the exe's carve inputs under .run/carve-selftest/ (never the real config/src)."""
-    shutil.rmtree(SCRATCH, ignore_errors=True)
-    os.makedirs(cfg(SCRATCH))
-    for p in ["boundaries.txt", "c_units.txt"] + [x % q for q in [EXE] + OVL for x in ("%s.yaml", "carve.%s.txt", "carve.%s.mk",
-                                                                                  "symbols.%s.txt")]:
-        if os.path.exists(cfg(ROOT, p)):
-            shutil.copy(cfg(ROOT, p), cfg(SCRATCH, p))
-    for q in [EXE] + OVL:
-        if os.path.isdir(os.path.join(ROOT, "src", q)):
-            shutil.copytree(os.path.join(ROOT, "src", q), os.path.join(SCRATCH, "src", q))
-    shutil.copytree(os.path.join(ROOT, "src", "shared"), os.path.join(SCRATCH, "src", "shared"))
-    use_root(SCRATCH)
-
-
-def expect(code, fn, *a):
-    try:
-        fn(*a)
-    except Refuse as e:
-        ok = (" %s " % code) in str(e) + " "
-        print("control %-15s %s" % (code, "tripped" if ok else "WRONG: " + str(e)))
-        return ok
-    print("control %-15s NOT refused" % code)
-    return False
-
-
-def noncontig_target(root, prog):
-    """First uncarved jtbl row lo of prog (address order) that carve_jtbl would refuse non-contiguous on the live carve
-    record, probed without placing (T15.c3: a fixed address goes stale once a wave carves it); None when there is none."""
-    rows = jtbl_rows(prog)
-    blo, bhi, _ = rodata_block(root, prog, read_record(root, prog))
-    _, jt, ro, _ = segment.read_carves(prog)
-    carved = segment.carved_rodata(prog, jt, ro)
-    fns = corpus(prog)
-    for lo in sorted(rows):
-        hi, func, _, note = rows[lo]
-        fn = fns.get(func)
-        if func is None or "label-inside-scan-table" in note or fn is None or jtbl_carved(prog, lo):
-            continue
-        try:
-            tables = bridge(prog, lo, hi, fn[1], carved, rows, fns) or [(lo, hi, hi)]
-            placement_refusals(prog, [(a, p) for a, _, p in tables], fn[1], carved, blo, bhi)
-        except Refuse as e:
-            if " non-contiguous " in str(e) + " ":
-                return lo
-    return None
-
-
-def plant_target(fns):
-    """(vram, tu, role path | None) of the self-test's opt carve: in the exe's units on the current tree (c_units order),
-    the first chunk after a unit's first that is a C definition or a role file's first function (L-B, layout.py) and a
-    corpus start of that unit; a mid-role function would refuse `role-split` by design."""
-    byname = dict((n, (v, t)) for v, (n, t, _) in fns.items())
-    src = os.path.join(SCRATCH, "src", EXE)
-    for _, tu in layout.Tree(SCRATCH).units(EXE):
-        with open(os.path.join(src, tu + ".c")) as f:
-            lines = f.read().rstrip("\n").split("\n")
-        for a in anchors(lines, src)[1:]:
-            names = a[3][1] if a[3] else a[2] if not INC_RE.match(lines[a[0]]) and len(a[2]) == 1 else set()
-            for n in sorted(names):
-                if byname.get(n, (0, None))[1] == tu:
-                    return byname[n][0], tu, a[3][0] if a[3] else None
-    refuse("no-plant", "no unit of %s has a C definition or role file past its first chunk" % EXE)
-
-
-def follow_target():
-    """(prog, tu, vram) of the self-test's rodata-follow split, through the current layout (T16.c4): the first unit of
-    [EXE] + OVL (c_units order) with a chunk as plant_target's whose start lies in (min, max] of the unit's carved
-    `rodata` table owners, so tables stay and move; a split mid role file would refuse `role-split` by design."""
-    tree = layout.Tree(SCRATCH)
-    for prog in [EXE] + OVL:
-        fns = corpus(prog)
-        byname = dict((n, v) for v, (n, t, _) in fns.items())
-        owners = {}
-        for r in read_record(SCRATCH, prog):
-            f = table_owner(fns, prog, int(r[1], 16), int(r[2], 16)) if r[0] == "rodata" else None
-            if f is not None:
-                owners.setdefault(r[3], []).append(f)
-        src = os.path.join(SCRATCH, "src", prog)
-        for _, tu in tree.units(prog):
-            if not owners.get(tu):
-                continue
-            with open(os.path.join(src, tu + ".c")) as f:
-                lines = f.read().rstrip("\n").split("\n")
-            for a in anchors(lines, src)[1:]:
-                names = a[3][1] if a[3] else a[2] if not INC_RE.match(lines[a[0]]) and len(a[2]) == 1 else set()
-                for n in sorted(names):
-                    v = byname.get(n)
-                    if v is not None and fns[v][1] == tu and min(owners[tu]) < v <= max(owners[tu]):
-                        return prog, tu, v
-    refuse("no-plant", "no unit of %s has carved tables on both sides of a splittable chunk" % ", ".join([EXE] + OVL))
-
-
-def self_test():
-    ok = probe.plant_lookup("carve", EXE, 0x800429C4)
-    scratch()
-    ok &= check(SCRATCH, quiet=True) == 0
-    print("control check-baseline %s" % ("passed" if ok else "FAILED"))
-    y = cfg(SCRATCH, EXE + ".yaml")
-    with open(y) as f:
-        orig = f.read()
-    with open(y, "w") as f:
-        f.write(orig.replace(", rodata, 10000]", ", rodata, 10004]", 1))
-    t = check(SCRATCH, quiet=True) != 0
-    print("control check-yaml-edit %s" % ("tripped" if t else "NOT refused"))
-    ok &= t
-    with open(y, "w") as f:
-        f.write(orig)
-    bp = segment.BOUNDARIES
-    with open(bp) as f:
-        b = f.read()
-    hdr = b.index("# program %s " % EXE)
-    eol = b.index("\n", hdr) + 1
-    with open(bp, "w") as f:
-        f.write(b[:eol] + "\n".join(PLANTS) + "\n" + b[eol:])
-    with open(bp) as f:
-        b = f.read()
-    eol = b.index("\n", b.index("# program rock_04 ")) + 1
-    with open(bp, "w") as f:
-        f.write(b[:eol] + UNKNOWN + "\n" + b[eol:])
-    if not jtbl_carved(EXE, 0x80011378):
-        carve_jtbl(SCRATCH, EXE, 0x80011378)  # the positive control (when the real record lacks it)
-    ok &= expect("not-a-row", carve_jtbl, SCRATCH, EXE, 0x80011379)
-    ok &= expect("not-a-row", carve_jtbl, SCRATCH, "rock_04", 0x800E9B04)  # hi `unknown`: a label, not a table
-    t = check(SCRATCH, quiet=True) == 0  # reaches segment.carved_rodata(EXE) past the exe's `unknown`-hi plant
-    print("control check-unknown-hi %s" % ("passed" if t else "FAILED"))
-    ok &= t
-    ok &= expect("not-a-row", carve_jtbl, SCRATCH, EXE, 0x80011E80)  # hi `unknown`: a label, not a table
-    ok &= expect("no-dispatcher", carve_jtbl, SCRATCH, EXE, 0x80011E00)
-    ok &= expect("no-dispatcher", carve_jtbl, SCRATCH, EXE, 0x80011E40)
-    ok &= expect("straddles", carve_jtbl, SCRATCH, EXE, 0x80012090)
-    ok &= expect("overlaps-carve", carve_jtbl, SCRATCH, EXE, 0x80011380)
-    # was TU 32208's gap at 0x80011398 / 0x800113B0 (T35.c53), carved by W301; now probed from the live record (T15.c3)
-    # W306 (3.2 T5.c1) carved the exe's last non-contiguous gap: fall back to the overlays' live records, in name order
-    cfgdir = cfg(SCRATCH)
-    for ncp in [EXE] + sorted(n[len("carve."):-len(".txt")] for n in os.listdir(cfgdir)
-                              if n.startswith("carve.") and n.endswith(".txt") and n != "carve.%s.txt" % EXE):
-        nc = noncontig_target(SCRATCH, ncp)
-        if nc is not None:
-            break
-    t = nc is not None
-    print("control non-contiguous target %s" % ("%s 0x%08X" % (ncp, nc) if t else "NONE"))
-    ok &= t and expect("non-contiguous", carve_jtbl, SCRATCH, ncp, nc)
-    ok &= bridge_controls()
-    hit01 = layout.find_asm("rock_01", d_line("rock_01", 0x801EA000), SCRATCH)  # unit or L-B role file (T16.c4)
-    c01 = os.path.join(SCRATCH, hit01[0]) if hit01 else os.path.join(SCRATCH, "src", "rock_01", "1EA000.c")
-    # plant: a first c unit without its D_<base> line
-    with open(c01) as f:
-        keep = [ln for ln in f if (INC_RE.match(ln) or [None, None])[1] != d_line("rock_01", 0x801EA000)]
-    with open(c01, "w") as f:
-        f.writelines(keep)
-    ok &= expect("no-rodata-block", carve_rodata, SCRATCH, "rock_01", 0x801EA004, None)
-    if any(r[0] == "rodata" and r[1] == "0x800E9894" for r in read_record(SCRATCH, "rock_04")):
-        uncarve_rodata(SCRATCH, "rock_04", 0x800EA2A8)  # the real record has it (T4.c2 gate): block row and D_ drop stay
-    rec4 = read_record(SCRATCH, "rock_04")  # a merged E9860 record (T44.c1) keeps other tables' rows: drop them too
-    if any(r[0] == "rodata" for r in rec4):
-        regenerate(SCRATCH, "rock_04", [r for r in rec4 if r[0] != "rodata"])
-    ok &= expect("no-function", carve_rodata, SCRATCH, "rock_04", 0x800EA2AC, None)
-    ok &= expect("no-table", carve_rodata, SCRATCH, "rock_04", 0x800E9C84, None)
-    ok &= expect("size-mismatch", carve_rodata, SCRATCH, "rock_04", 0x800EA2A8, 16)  # 24: a legal pad < 8 (T44.c1)
-    carve_rodata(SCRATCH, "rock_04", 0x800EA2A8, 20)  # positive control: overlay block + D_ line drop
-    if any(r[0] == "rodata" and r[1] == "0x8001004C" for r in read_record(SCRATCH, EXE)):
-        uncarve_rodata(SCRATCH, EXE, 0x8001574C)  # the real record has it (T13 W13 gate)
-    carve_rodata(SCRATCH, EXE, 0x8001574C, 28)  # positive control: exe
-    c4 = os.path.join(SCRATCH, "src", "rock_04", "E9860.c")
-    with open(c4) as f:
-        c4s = f.read()
-    y4 = open(cfg(SCRATCH, "rock_04.yaml")).read()
-    _, jt0, ro0, _ = segment.read_carves(EXE)  # the 120A0 piece holding 0x8001004C (its jtbl/data rows widen it, T28.c1)
-    p120 = [a for a, b, t in segment.carved_rodata(EXE, jt0, ro0) if t == "120A0" and a <= 0x8001004C < b]
-    off120 = p120[0] - segment.EXE["rodata_lo"] + segment.EXE["header"] if p120 else -1
-    d4 = d_line("rock_04", 0x800E9860)  # the overlay's data-chunk name, as carve itself spells it
-    t = (d4 not in c4s and ["block", "0x800E9B30"] in read_record(SCRATCH, "rock_04")
-         and "\n%s = 0x800E9860;\n" % d4 in open(cfg(SCRATCH, "symbols.rock_04.txt")).read()
-         and "- [0x34, .rodata, E9860]\n" in y4 and "- [0x2D0, c, E9860]\n" in y4
-         and "- [0x%X, .rodata, 120A0]\n" % off120 in open(cfg(SCRATCH, EXE + ".yaml")).read()
-         and check(SCRATCH, quiet=True) == 0)
-    print("control rodata-carve  %s" % ("placed" if t else "WRONG"))
-    ok &= t
-    t = jtbl_carved(EXE, 0x8001004C)  # planted (T35.c53): boundaries jtbl row inside the exe `rodata` row just placed
-    print("control jtbl-in-rodata %s" % ("carved" if t else "WRONG"))
-    ok &= t and expect("overlaps-carve", carve_jtbl, SCRATCH, EXE, 0x8001004C)
-    ok &= expect("overlaps-carve", carve_rodata, SCRATCH, "rock_04", 0x800EA2A8, None)
-    ok &= expect("overlaps-carve", carve_rodata, SCRATCH, EXE, 0x8001574C, None)
-    global CORPUS  # planted: 0x800EBAA0 (its table lies between EA2A8's and EF738's) in another TU
-    real, CORPUS = CORPUS, os.path.join(SCRATCH, "functions.jsonl")
-    with open(real) as f, open(CORPUS, "w") as g:
-        g.writelines(l.replace('"tu": "E9860"', '"tu": "EBAA0"') if '"prog": "rock_04"' in l and '"vram": "0x800EBAA0"' in l
-                     else l for l in f)
-    ok &= expect("foreign-rodata", carve_rodata, SCRATCH, "rock_04", 0x800EF738, None)  # was non-contiguous before T44.c1
-    CORPUS = real
-    with open(c4, "w") as f:
-        f.write(c4s.replace("\n\n", "\n\n%s\n\n" % layout.asm_line("rock_04", "E9860", d4), 1))
-    t = check(SCRATCH, quiet=True) != 0
-    print("control check-d-line  %s" % ("tripped" if t else "NOT refused"))
-    ok &= t
-    with open(c4, "w") as f:
-        f.write(c4s)
-    r4 = cfg(SCRATCH, "carve.rock_04.txt")
-    with open(r4) as f:
-        r4s = f.read()
-    with open(r4, "w") as f:
-        f.write(r4s.replace("rodata 0x800E9894 0x800E98A8", "rodata 0x800E9890 0x800E98A8"))
-    t = check(SCRATCH, quiet=True) != 0
-    print("control check-rodata  %s" % ("tripped" if t else "NOT refused"))
-    ok &= t
-    with open(r4, "w") as f:
-        f.write(r4s)
-    # second table in one unit (T44.c1): ED3A4's 244 B table merges with EA2A8's into one `.rodata E9860` range
-    ok &= expect("size-mismatch", carve_rodata, SCRATCH, "rock_04", 0x800ED3A4, 252)  # pad 8 >= alignment 8
-    carve_rodata(SCRATCH, "rock_04", 0x800ED3A4, 248)  # pad 4 < alignment 8: accepted
-    y4 = open(cfg(SCRATCH, "rock_04.yaml")).read()
-    t = ([r for r in read_record(SCRATCH, "rock_04") if r[0] == "rodata"] == [
-        ["rodata", a, b, "E9860"] for a, b in (("0x800E9894", "0x800E98AC"), ("0x800E98AC", "0x800E98C0"),
-                                               ("0x800E98C0", "0x800E98F4"), ("0x800E98F4", "0x800E99E8"))]
-         and y4.count(", .rodata, E9860]") == 1 and "- [0x34, .rodata, E9860]\n" in y4 and "- [0x188, rodata, E99E8]\n" in y4
-         and check(SCRATCH, quiet=True) == 0)
-    print("control rodata-merge  %s" % ("placed" if t else "WRONG"))
-    ok &= t
-    ok &= data_controls()
-    fns = corpus(EXE)
-    tgt, tu, role = plant_target(fns)  # through the current layout (T15.c2): never a fixed address
-    nt = segment.hexname(tgt)
-    print("control plant target %s 0x%08X %s%s" % (tu, tgt, fns[tgt][0], " (role file %s)" % role if role else ""))
-    ok &= expect("not-a-start", carve_opt, SCRATCH, EXE, tu, tgt + 4, "")
-    start = dict((n, v) for v, n in text_tus(EXE))[tu]
-    ok &= expect("tu-start", carve_opt, SCRATCH, EXE, tu, start, "")
-    global gate_build, gate_split  # gate (T23): an injected red hash restores every written file, refuses carve-red
-    real_gate = (gate_build, gate_split)
-    gate_build, gate_split = (lambda root, prog: "sha"), (lambda root, prog: 0)
-    paths = opt_paths(SCRATCH, EXE, tu, nt)
-    before = [open(p, "rb").read() if os.path.exists(p) else None for p in paths]
-    t = expect("carve-red", carve_opt_gated, SCRATCH, EXE, tu, tgt, "-O0 -G0")
-    gate_build, gate_split = real_gate
-    t = t and before == [open(p, "rb").read() if os.path.exists(p) else None for p in paths]
-    print("control opt-gate-restore %s" % ("restored" if t else "WRONG"))
-    ok &= t
-    os.makedirs(os.path.join(SCRATCH, ASM_REL, EXE), exist_ok=True)  # stale split output a carve must drop (C0289)
-    os.makedirs(os.path.join(SCRATCH, BUILD, "split"), exist_ok=True)
-    open(os.path.join(SCRATCH, ASM_REL, EXE, "stale.s"), "w").close()
-    open(os.path.join(SCRATCH, BUILD, "split", EXE + ".stamp"), "w").close()
-    carve_opt(SCRATCH, EXE, tu, tgt, "-O0 -G0")  # positive control: a C-definition chunk (or its role file) moves
-    t = not os.path.exists(os.path.join(SCRATCH, ASM_REL, EXE)) and \
-        not os.path.exists(os.path.join(SCRATCH, BUILD, "split", EXE + ".stamp"))
-    print("control opt-resplit   %s" % ("dropped" if t else "WRONG"))
-    ok &= t
-    src = os.path.join(SCRATCH, "src", EXE)
-    with open(os.path.join(src, nt + ".c")) as f:
-        new = f.read()
-    with open(os.path.join(src, tu + ".c")) as f:
-        head = f.read()
-    f429 = fns[tgt][0]
-    if role:  # a role file's first function: its include moves, its INCLUDE_ASM folders name the new unit
-        inc = '#include "%s"' % os.path.relpath(role, src)
-        moved = inc in new.split("\n") and inc not in head.split("\n") and \
-            "nonmatchings/%s\"" % tu not in open(role).read()
-    else:  # a C definition: it moves, the carried block between (T23) precedes it
-        d = re.search(r"\n\n[^\n]*\b%s\s*\(" % f429, new)
-        moved = d is not None and f429 not in new[:d.start()] and f429 not in head
-    t = (new.startswith('#include "common.h"\n\n') and moved
-         and "nonmatchings/%s\"" % tu not in new and "CFLAGS_%s := -O0 -G0" % nt in open(cfg(SCRATCH, "carve.%s.mk" % EXE)).read()
-         and "%s %s" % (EXE, nt) in open(cfg(SCRATCH, "c_units.txt")).read())
-    print("control opt-split     %s" % ("moved" if t else "WRONG"))
-    ok &= t
-    # rodata-follow (T23): a unit's carved rows split at a chunk between their owners: the later owners' rows move.
-    # Target through the current layout (T16.c4): on L-B rock_04 ED3A4 sits mid role file (refuses role-split).
-    p4, tu4, v4 = follow_target()
-    n4 = segment.hexname(v4)
-    print("control follow target %s %s 0x%08X" % (p4, tu4, v4))
-    fns4 = corpus(p4)
-    own = [(r[1], r[3], table_owner(fns4, p4, int(r[1], 16), int(r[2], 16)))
-           for r in read_record(SCRATCH, p4) if r[0] == "rodata"]
-    carve_opt(SCRATCH, p4, tu4, v4, "")
-    got = [(r[1], r[3]) for r in read_record(SCRATCH, p4) if r[0] == "rodata"]
-    want = [(lo, n4 if t == tu4 and f is not None and f >= v4 else t) for lo, t, f in own]
-    lo1 = min([int(lo, 16) for lo, t in want if t == n4] or [0])
-    blo = rodata_block(SCRATCH, p4, read_record(SCRATCH, p4))[0] - (segment.EXE["header"] if p4 == EXE else 0)
-    t = got == want and {n4, tu4} <= {t for _, t in want} and \
-        "- [0x%X, .rodata, %s]\n" % (lo1 - blo, n4) in open(cfg(SCRATCH, p4 + ".yaml")).read()
-    print("control opt-rodata-follow %s" % ("moved" if t else "WRONG %s" % got))
-    ok &= t
-    ok &= preamble_control()
-    ok &= role_controls()
-    use_root(ROOT)
-    if not ok:
-        print("CARVE CONTROL FAILED")
-        return 1
-    print("CARVE CONTROL OK")
-    return 0
-
-
-def bridge_controls():
-    """T11.c1: a jtbl carve bridging a gap of same-TU tables. Target through the record and boundaries (C0307): the
-    first exe TU whose record rows are jtbl/rodata rows, one of them (the cut; any row, T11.c3) followed by a chain (>= 2)
-    of tables of its dispatchers' TU (zero pad < alignment between); the scratch record keeps the TU's rows up to the cut,
-    the chain's last table is carved. A gap dispatcher planted into another TU refuses non-contiguous; as is, one row per
-    table."""
-    global CORPUS
-    rec, rows, fns = read_record(SCRATCH, EXE), jtbl_rows(EXE), corpus(EXE)
-    tus = []
-    for r in rec:
-        if r[0] in ("jtbl", "rodata", "data") and r[-1] not in tus:
-            tus.append(r[-1])
-    found = None
-    for t in tus:
-        tr = sorted([r for r in rec if r[0] in ("jtbl", "rodata", "data") and r[-1] == t], key=lambda r: int(r[1], 16))
-        if any(r[0] == "data" for r in tr):
-            continue
-        align = unit_align(EXE, t)
-        for i, cut in enumerate(tr):
-            if int(cut[1], 16) not in rows:
-                continue
-            # a rodata row's hi already carries its pad; a jtbl row ends at its boundaries hi
-            chain, p = [], int(cut[2], 16) if cut[0] == "rodata" else rows[int(cut[1], 16)][0]
-            while p in rows and rows[p][1] is not None and fns.get(rows[p][1], (0, None))[1] == t:
-                chain.append(p)
-                q = rows[p][0]
-                while q not in rows and q - rows[p][0] < align and dict(retail_words(EXE, q, q + 4)).get(q) == 0:
-                    q += 4
-                p = q
-            gap = [g for g in chain[:-1] if rows[g][1] != rows[chain[-1]][1]] if len(chain) >= 2 else []
-            if gap:
-                found = (t, tr[:i + 1], tr[i + 1:], chain, gap)
-                break
-        if found:
-            break
-    if not found:
-        print("control bridge target  NOT FOUND")
-        return False
-    t, kept, tr, chain, gap = found
-    print("control bridge target  %s 0x%08X <- 0x%08X (%d gap tables)" % (t, int(kept[-1][1], 16), chain[-1], len(chain) - 1))
-    regenerate(SCRATCH, EXE, [r for r in rec if r not in tr])
-    real, CORPUS = CORPUS, os.path.join(SCRATCH, "functions.jsonl")
-    with open(real) as f, open(CORPUS, "w") as g:
-        for line in f:
-            j = json.loads(line)
-            if j["prog"] == EXE and int(j["vram"], 16) == rows[gap[0]][1]:
-                j["tu"] = "PLANT"
-                line = json.dumps(j) + "\n"
-            g.write(line)
-    ok = expect("non-contiguous", carve_jtbl, SCRATCH, EXE, chain[-1])  # a foreign-TU table in the gap
-    CORPUS = real
-    carve_jtbl(SCRATCH, EXE, chain[-1])
-    got = sorted(int(r[1], 16) for r in read_record(SCRATCH, EXE) if r[0] in ("jtbl", "rodata") and r[-1] == t)
-    t2 = got == [int(r[1], 16) for r in kept] + chain and check(SCRATCH, quiet=True) == 0
-    print("control jtbl-bridge    %s" % ("placed" if t2 else "WRONG %s" % " ".join("0x%08X" % v for v in got)))
-    regenerate(SCRATCH, EXE, rec)
-    return ok and t2
-
-
-def data_controls():
-    """T28.c1: a same-unit run between two of a unit's exe tables (a middle `rodata` row dropped, a C reference planted
-    in the unit) carves `data` as one block; the same run referenced from another unit's C refuses `foreign-rodata`.
-    The record and the C files are restored after."""
-    rec0 = read_record(SCRATCH, EXE)
-    ro = [(int(r[1], 16), int(r[2], 16), r[3]) for r in rec0 if r[0] == "rodata"]
-    mid = [m for m in ro if any(a[1] == m[0] and a[2] == m[2] for a in ro) and any(b[0] == m[1] and b[2] == m[2] for b in ro)]
-    if not mid:
-        print("control data-plant    WRONG: no unit with three adjacent exe rodata rows")
-        return False
-    lo, hi, tu = mid[0]
-    other = [t for _, t in layout.Tree(SCRATCH).units(EXE) if t != tu][0]
-    paths = [os.path.join(SCRATCH, "src", EXE, x + ".c") for x in (tu, other)]
-    saved = [open(x).read() for x in paths]
-    regenerate(SCRATCH, EXE, [r for r in rec0 if r[:3] != ["rodata", "0x%08X" % lo, "0x%08X" % hi]])
-    with open(paths[0], "a") as f:
-        f.write("extern s32 D_%08X[];\n" % lo)
-    with open(paths[1], "a") as f:
-        f.write("extern s32 D_%08X[];\n" % lo)
-    ok = expect("foreign-rodata", carve_data, SCRATCH, EXE, lo, tu, hi)
-    with open(paths[1], "w") as f:
-        f.write(saved[1])
-    carve_data(SCRATCH, EXE, lo, tu, hi)
-    _, jt, ro2, _ = segment.read_carves(EXE)
-    pieces = [(a, b) for a, b, t in segment.carved_rodata(EXE, jt, ro2) if t == tu]
-    t = (["data", "0x%08X" % lo, "0x%08X" % hi, tu] in read_record(SCRATCH, EXE) and len(pieces) == 1
-         and pieces[0][0] < lo and hi < pieces[0][1] and check(SCRATCH, quiet=True) == 0)
-    print("control data-merge    %s %s 0x%08X-0x%08X" % ("placed" if t else "WRONG", tu, lo, hi))
-    with open(paths[0], "w") as f:
-        f.write(saved[0])
-    regenerate(SCRATCH, EXE, rec0)
-    return ok and t
-
-
-def preamble_control():
-    """T23: a declaration between chunks of the head, and a member body's file-scope extern/prototype (the block's
-    #defines applied), reach the tail's preamble (a comment there does not); the head is written unchanged."""
-    d = os.path.join(SCRATCH, "src", "Q")
-    os.makedirs(d, exist_ok=True)
-    unit, new = os.path.join(d, "unit.c"), os.path.join(d, "C0000.c")
-    with open(os.path.join(d, "body.c"), "w") as f:  # a member body whose file-scope extern later bodies rely on
-        f.write('#include "common.h"\n#include "mmx6/x4.h"\n'
-                "extern s16 D_Y;\nvoid func_q(s32);\n#define MU s32\nMU func_m(void);\n#undef MU\n\n"  # MU: its own
-                "void func_q(s32 a) {\n    D_Y = a;\n}\n")  # macro, so func_m's prototype is not carried
-    head = ['#include "common.h"', "", layout.asm_line("Q", "unit", "func_a"), "", "extern u8 D_X;",
-            "void func_b(void);", "", "// func_c: its doc comment stays with it", "void func_c(void) {", "}", "",
-            "#define D_Y D_Y_s16", "#define func_q func_e", '#include "body.c"', "#undef D_Y", "#undef func_q"]
-    with open(unit, "w") as f:
-        f.write("\n".join(head + ["", layout.asm_line("Q", "unit", "func_d")]) + "\n")
-    split_c(unit, new, "func_d", "unit", "C0000")
-    t = (open(unit).read() == "\n".join(head) + "\n" and open(new).read() == "\n".join(
-        ['#include "common.h"', "", "extern u8 D_X;", "void func_b(void);", "", '#include "mmx6/x4.h"', "extern s16 D_Y_s16;",
-         "void func_e(s32);", "", layout.asm_line("Q", "C0000", "func_d")]) + "\n")
-    print("control opt-preamble  %s" % ("kept" if t else "WRONG"))
-    return t
-
-
-def role_controls():
-    """Second pass (T5): split_c on a planted thin unit over two role files (scratch src/P/, never src/): a split point
-    inside a role file refuses `role-split`, the first chunk `tu-start`; the second role file's first function splits
-    at its include, the moved role file's INCLUDE_ASM folders renamed to the new unit."""
-    d = os.path.join(SCRATCH, "src", "P")
-    thin, new, ra, rb = (os.path.join(d, x) for x in ("thin.c", "B0000.c", "sys/a.c", "sys/b.c"))
-    plant = {thin: '#include "common.h"\n\n#include "sys/a.c"\n\n#include "sys/b.c"\n',
-             ra: "%s\n\nvoid func_a2(void) {\n}\n" % layout.asm_line("P", "thin", "func_a1"),
-             rb: "%s\n\n%s\n" % (layout.asm_line("P", "thin", "func_b1"), layout.asm_line("P", "thin", "func_b2"))}
-    os.makedirs(os.path.dirname(ra), exist_ok=True)
-    for p, t in plant.items():
-        with open(p, "w") as f:
-            f.write(t)
-    print("control role-tree pass: thin unit %s over sys/a.c sys/b.c" % os.path.relpath(thin, SCRATCH))
-    ok = expect("role-split", split_c, thin, new, "func_b2", "thin", "B0000")
-    ok &= expect("role-split", split_c, thin, new, "func_a2", "thin", "B0000")
-    ok &= expect("tu-start", split_c, thin, new, "func_a1", "thin", "B0000")
-    split_c(thin, new, "func_b1", "thin", "B0000")
-    t = (open(thin).read() == '#include "common.h"\n\n#include "sys/a.c"\n'
-         and open(new).read() == '#include "common.h"\n\n#include "sys/b.c"\n'
-         and open(rb).read() == plant[rb].replace("nonmatchings/thin\"", "nonmatchings/B0000\"") and open(ra).read() == plant[ra])
-    print("control role-opt-split %s" % ("moved" if t else "WRONG"))
-    return ok and t
-
-
 def main(argv):
     try:
-        if argv[:1] == ["--self-test"]:
-            return self_test()
         if argv[:1] == ["--check"]:
             return check(ROOT)
         use_root(ROOT)

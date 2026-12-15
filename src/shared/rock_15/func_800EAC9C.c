@@ -7,7 +7,7 @@
 
 #define FX(p, type, off) (*(type*)((u8*)(p) + (off)))
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 extern M2C_UNK D_8007433C;
 extern struct X4_PlayerObj g_Player;
 extern M2C_UNK D_800F5EA0;

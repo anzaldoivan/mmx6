@@ -9,7 +9,9 @@
          symbol with no basis, a src extern with no basis, an x4 row with a wrong name and an sdk row of tier `lead`
          are each refused with the right why; an sdk row of tier `proven-at-gate` passes; the src extern case again
          in a body under src/shared/<system>/ (no prog in its path) that a rock_01 unit includes through a role file
-         is reported under rock_01. Ends `RENAMECOV CONTROL OK` rc 0, or `RENAMECOV CONTROL FAIL <case>` rc 1.
+         is reported under rock_01; on a two-program dedup class a hand row citing no anchor is refused
+         `shared-body`, rows citing a member define target or an exemplar define source pass, a `community` row
+         without `code:` is DEFER and an `x4` row is not checked. Ends `RENAMECOV CONTROL OK` rc 0, or `RENAMECOV CONTROL FAIL <case>` rc 1.
 
 Inputs
   symbols   config/us/symbols.<prog>.txt (prog = the filename middle): lines `name = 0xADDR; ...`; `//` lines skipped.
@@ -25,8 +27,8 @@ Inputs
   pin       config/refs.toml, the `[[ref]]` named "mmx4": `ref`[:7].
 
 Rules
-  Exempt (neither counted nor refused): placeholders `(func|D)_<8 hex>[_tag]` (the `_tag` form is a link-only
-  second name, e.g. func_800139A0_2p) and segment symbols `<prog>_<UPPER>_(START|END|SIZE|VRAM)`.
+  Exempt (neither counted nor refused): placeholders `(func|D)_[<v>_]<8 hex>[_tag]` (`<v>` a version id us|eu|jp,
+  e.g. func_jp_80012D08; the `_tag` form is a link-only second name, e.g. func_800139A0_2p) and segment symbols `<prog>_<UPPER>_(START|END|SIZE|VRAM)`.
   Every other symbol (distinct prog, vram, name) counts and needs a basis row with the same prog and name (and the
   same vram for a symbols-file symbol; for a src symbol a row of its prog or main is enough): else `no basis`.
   Each `x4` basis row, against the names.tsv row at its (prog, vram) (docs/naming.md, the mirror of
@@ -40,9 +42,16 @@ Rules
     name <n> not <alias>       without a role clause the name is the names alias (col 5)
     role name equals alias <a> with a role clause the name differs from the alias
   Each `sdk` basis row (a PsyQ SDK library match): tier must be `proven-at-gate`, else `tier <t>`; counted as other.
+  Shared body (R575 (2), mmx5 M22): a basis row of any kind but `x4`/`sdk` whose (prog, vram) is the exemplar or a
+  member of a <symdir>/dedup_registry.txt class spanning >= 2 programs must cite (word-bounded) a site anchor other
+  than its own name, else `shared-body`. Anchors: a member's own `define a=b` targets `b`; for the exemplar, every
+  member's sources `a`; for prog != main also any symbol inside that overlay's image (a name of symbols.<prog>.txt or
+  a `func_|D_<hex>` token; image = <symdir>/<prog>.yaml segment `vram:` + the closing `- [0xSIZE]`). A failing
+  `community` row without a `code:` ref is a Tweaks-only name kept until 3.5d (R610): DEFER, not a refusal.
 
 Lines (sorted, stable)
   RENAMECOV REFUSE <prog> <vram> <name> <why>     one per fault
+  RENAMECOV DEFER <prog> <vram> <name> shared-body (R610)   not counted
   RENAMES x4 <k> role <r> other <o>                basis rows: x4 without role, x4 with role, other kinds (not a gate)
   RENAMECOV OK <n> symbols                         rc 0
   RENAMECOV FAIL <m> refusals                      rc 1 (RENAMES still printed)
@@ -74,7 +83,7 @@ def phase_scratch(root):
 
 EXE = "main"
 SELFTEST = phase_scratch(ROOT) / "renamecov-selftest"
-PLACEHOLDER = re.compile(r"^(func|D)_[0-9A-Fa-f]{8}(_\w+)?$")
+PLACEHOLDER = re.compile(r"^(func|D)_(?:(?:us|eu|jp)_)?[0-9A-Fa-f]{8}(_\w+)?$")  # infix: version ids
 SYMLINE = re.compile(r"^\s*([A-Za-z_]\w*)\s*=\s*0x([0-9A-Fa-f]+)\s*;")
 # a column-0 declaration or definition: type words, then the name (or `(*name)`), then ( [ = ; or ,
 DECL = re.compile(r"^(?:extern\s+)?(?:const\s+|volatile\s+|signed\s+|unsigned\s+)*[A-Za-z_]\w*(?:[\w \*]*?)"
@@ -204,6 +213,69 @@ def read_pin(refs):
     return rows[0]["ref"][:7] if rows else "-"
 
 
+def read_image(symdir, prog):
+    """(lo, hi) of an overlay's image from <symdir>/<prog>.yaml: the segment `vram:` and the closing `- [0xSIZE]`."""
+    p = Path(symdir) / f"{prog}.yaml"
+    if not p.is_file():
+        return None
+    text = p.read_text()
+    v = re.search(r"^\s+vram:\s*0x([0-9A-Fa-f]+)", text, re.M)
+    ends = re.findall(r"^\s*- \[0x([0-9A-Fa-f]+)\]\s*$", text, re.M)
+    if not v or not ends:
+        return None
+    lo = int(v.group(1), 16)
+    return lo, lo + int(ends[-1], 16)
+
+
+def read_classes(symdir):
+    """{(prog, vram): set of site anchors} for every exemplar or member of a dedup_registry class that spans >= 2
+    programs. member: the `b` of its own `define a=b` pairs; exemplar: the `a` of every member's pairs."""
+    classes = {}
+    p = Path(symdir) / "dedup_registry.txt"
+    for line in (p.read_text().splitlines() if p.is_file() else []):
+        f = line.split(None, 5)
+        if len(f) < 5 or line.startswith("#"):
+            continue
+        words = f[5].split() if len(f) > 5 else []
+        after = words[words.index("define") + 1:] if "define" in words else []
+        pairs = [x.split("=", 1) for x in after if "=" in x]
+        c = classes.setdefault(f[0], {"ex": f[1], "rows": {}})
+        c["rows"].setdefault(f[3], []).extend(pairs)
+    out = {}
+    for c in classes.values():
+        sites = set(c["rows"]) | {c["ex"]}
+        if len({s.split(":", 1)[0] for s in sites}) < 2:
+            continue
+        for s in sites:
+            anchors = out.setdefault(tuple(s.split(":", 1)), set())
+            if s == c["ex"]:
+                anchors.update(a for m in c["rows"].values() for a, _ in m)
+            else:
+                anchors.update(b for _, b in c["rows"][s])
+    return out
+
+
+IDENT = re.compile(r"\b[A-Za-z_]\w*")
+HEXSYM = re.compile(r"^(?:func|D)_([0-9A-Fa-f]{8})$")
+
+
+def shared_body_ok(row, anchors, syms, image):
+    """A row on a multi-program class cites a site anchor other than its own name (R575 (2))."""
+    prog, _, name, _, ref = (row + [""] * 5)[:5]
+    toks = set(IDENT.findall(ref)) - {name}
+    if toks & anchors:
+        return True
+    if prog == EXE or image is None:
+        return False
+    lo, hi = image
+    for t in toks:
+        m = HEXSYM.match(t)
+        a = int(m.group(1), 16) if m else (int(syms[t], 16) if t in syms else None)
+        if a is not None and lo <= a < hi:
+            return True
+    return False
+
+
 def check_x4(row, names, pin7):
     """The faults of one x4 basis row (list of why strings)."""
     prog, vram, name, _, ref, tier = (row + [""] * 6)[:6]
@@ -234,8 +306,12 @@ def check_x4(row, names, pin7):
 
 
 def scan(symdir, srcdir, basis_path, names_path, refs_path):
-    """Run every check; returns (refuse lines, renames line, n symbols)."""
+    """Run every check; returns (refuse lines, defer lines, renames line, n symbols)."""
     basis = read_tsv(basis_path)
+    classes = read_classes(symdir)
+    syms = read_symbols(symdir)
+    images = {}
+    defer = set()
     names = {(r[0], r[1]): r for r in read_tsv(names_path) if len(r) >= 2}
     pin7 = read_pin(refs_path)
     have = {(r[0], r[2]) for r in basis if len(r) >= 3}
@@ -251,6 +327,15 @@ def scan(symdir, srcdir, basis_path, names_path, refs_path):
             refuse.add(f"RENAMECOV REFUSE {prog} {vram} {name} no basis")
     k = r = o = 0
     for row in basis:
+        site = tuple(row[:2])
+        if len(row) >= 4 and row[3] not in ("x4", "sdk") and site in classes:
+            if site[0] not in images:
+                images[site[0]] = read_image(symdir, site[0])
+            if not shared_body_ok(row, classes[site], syms.get(site[0], {}), images[site[0]]):
+                if row[3] == "community" and "code:" not in (row + [""] * 5)[4]:
+                    defer.add(f"RENAMECOV DEFER {row[0]} {row[1]} {row[2]} shared-body (R610)")
+                else:
+                    refuse.add(f"RENAMECOV REFUSE {row[0]} {row[1]} {row[2]} shared-body")
         if len(row) < 4 or row[3] != "x4":
             o += 1
             if len(row) >= 4 and row[3] == "sdk" and (row + [""] * 6)[5] != "proven-at-gate":
@@ -263,11 +348,11 @@ def scan(symdir, srcdir, basis_path, names_path, refs_path):
         for why in check_x4(row, names, pin7):
             refuse.add(f"RENAMECOV REFUSE {row[0]} {row[1]} {row[2]} {why}")
     n = len({(p, v, nm) for p, v, nm, _ in found})
-    return sorted(refuse), f"RENAMES x4 {k} role {r} other {o}", n
+    return sorted(refuse), sorted(defer), f"RENAMES x4 {k} role {r} other {o}", n
 
 
-def report(refuse, renames, n):
-    for line in refuse:
+def report(refuse, defer, renames, n):
+    for line in refuse + defer:
         print(line)
     print(renames)
     if refuse:
@@ -288,7 +373,7 @@ PIN_FULL = "abcdef0123456789abcdef0123456789abcdef01"
 NB = "x4 exact 0123456789ab sozud/mmx4@abcdef0 src/main/a.c:do_thing"
 
 
-def plant(base, extra_sym="", extra_src="", alias="do_thing", extra_basis="", role=""):
+def plant(base, extra_sym="", extra_src="", alias="do_thing", extra_basis="", role="", dedup=False):
     if base.exists():
         shutil.rmtree(base)
     (base / "config/symbols").mkdir(parents=True)
@@ -314,6 +399,14 @@ def plant(base, extra_sym="", extra_src="", alias="do_thing", extra_basis="", ro
                           ("src/shared/stage/s.c", role)):
             (base / rel).parent.mkdir(parents=True, exist_ok=True)
             (base / rel).write_text(text)
+    if dedup:                                        # a two-program class: exemplar rock_01, members on main
+        k = "k1 rock_01:0x801E0004 src/shared/b.c"
+        (base / CONFIG_V / "dedup_registry.txt").write_text(
+            "# header\n" f"{k} rock_01:0x801E0004 gated exemplar\n"
+            f"{k} main:0x80010010 gated define ex_body=do_thing\n"
+            f"{k} main:0x80010020 gated define ex_body=mem_body D_80030000=D_80030010\n")
+        (base / CONFIG_V / "rock_01.yaml").write_text("segments:\n  - name: rock_01\n    vram: 0x801E0000\n"
+                                                      "  - [0x1000]\n")
     (base / "refs.toml").write_text(f'[[ref]]\nname = "other"\nref = "1111111"\n\n[[ref]]\nname = "mmx4"\n'
                                     f'ref = "{PIN_FULL}"\n')
 
@@ -325,6 +418,9 @@ def selftest():
          "RENAMECOV REFUSE main 0x80020000 g_Planted no basis"),
         ("src-no-basis", {"extra_src": "extern s32 planted_extern;\n"},
          "RENAMECOV REFUSE rock_01 - planted_extern no basis"),
+        ("src-version-placeholder", {"extra_src": "extern s32 func_jp_80012D08;\n"}, None),
+        ("src-version-non-placeholder", {"extra_src": "extern s32 func_jp_foo;\n"},
+         "RENAMECOV REFUSE rock_01 - func_jp_foo no basis"),
         ("role-src-no-basis", {"role": "extern s32 planted_extern;\n"},
          "RENAMECOV REFUSE rock_01 - planted_extern no basis"),
         ("x4-wrong-name", {"alias": "other_thing"},
@@ -333,18 +429,30 @@ def selftest():
          None),
         ("sdk-lead", {"extra_basis": "main\t0x80050000\tCdInit\tsdk\tLIBCD CDINIT.OBJ\tlead\n"},
          "RENAMECOV REFUSE main 0x80050000 CdInit tier lead"),
+        ("shared-x4-unchecked", {"dedup": True}, None),
+        ("shared-no-anchor", {"dedup": True, "extra_basis": "main\t0x80010020\tmem_body\tcode\tsrc/b.c:3 mem_body\t-\n"},
+         "RENAMECOV REFUSE main 0x80010020 mem_body shared-body"),
+        ("shared-member-define", {"dedup": True,
+                                  "extra_basis": "main\t0x80010020\tmem_body\tcode\tsrc/b.c:3 D_80030010\t-\n"}, None),
+        ("shared-exemplar-define", {"dedup": True,
+                                    "extra_basis": "rock_01\t0x801E0004\tex_body\tcode\tsrc/b.c:3 D_80030000\t-\n"},
+         None),
+        ("shared-community-defer", {"dedup": True,
+                                    "extra_basis": "main\t0x80010020\tmem_body\tcommunity\ttweaks.tsv:1 mem_body\t-\n"},
+         "RENAMECOV DEFER main 0x80010020 mem_body shared-body (R610)"),
     ]
     rc = 0
     try:
         for case, kw, want in cases:
             plant(SELFTEST, **kw)
-            refuse, renames, n = scan(SELFTEST / CONFIG_V, SELFTEST / "src", SELFTEST / "config/symbols/basis.tsv",
-                                      SELFTEST / "names.tsv", SELFTEST / "refs.toml")
+            refuse, defer, renames, n = scan(SELFTEST / CONFIG_V, SELFTEST / "src",
+                                             SELFTEST / "config/symbols/basis.tsv", SELFTEST / "names.tsv",
+                                             SELFTEST / "refs.toml")
             ok = renames == f"RENAMES x4 1 role 0 other {1 + ('extra_basis' in kw)}"
-            ok = ok and (refuse == [] and n == 2 if want is None else refuse == [want])
+            ok = ok and (refuse + defer == [] and n == 2 if want is None else refuse + defer == [want])
             if not ok:
                 print(f"RENAMECOV CONTROL FAIL {case}")
-                for line in refuse + [renames, f"n {n}"]:
+                for line in refuse + defer + [renames, f"n {n}"]:
                     print(f"  {line}")
                 rc = 1
     finally:

@@ -1,0 +1,9 @@
+// config/us/identity.rock_17.txt -- symport identity (3.5b T3.c3): the C units' address-spelled names US splat must not see (D_, jtbl_, suffixed or second names, func_ off a US function start, rows outside the segment), each at the US address it spells. US splat never reads this file; port carries it to config/<v>/ and the version link reads it there (T4). Written by tools/mmx6/symport.py identity.
+D_800EA564 = 0x800EA564;
+D_800EA578 = 0x800EA578;
+D_800EA588 = 0x800EA588;
+D_800EAACC = 0x800EAACC;
+func_801EA454 = 0x801EA454; // type:func
+func_801EA560 = 0x801EA560; // type:func
+func_801EBF94 = 0x801EBF94; // type:func
+func_801EC178 = 0x801EC178; // type:func

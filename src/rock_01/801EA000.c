@@ -6,7 +6,7 @@ INCLUDE_ASM("rock_01/nonmatchings/1EA000", D_801EA000);
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 s32 random_byte();
 s32 get_tile_attr_above(void*);
 M2C_UNK start_jump(void*);
@@ -63,7 +63,7 @@ s32 func_801EA004(void* arg0) {
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 s32 random_byte();
 s32 get_tile_attr_above(void*);
 s32 func_8003A814(void*, s32);
@@ -174,7 +174,7 @@ M2C_UNK check_yammar_option_input(void* arg0) {
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 M2C_UNK player_set_animation(void*, M2C_UNK);
 M2C_UNK play_sound_unless_low_health(void*, M2C_UNK);
 M2C_UNK func_801EC440(void*);
@@ -223,7 +223,7 @@ s32 func_801EA34C(void* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 M2C_UNK player_set_animation(void*, M2C_UNK);
 void player_load_weapon_palette(struct X4_PlayerObj* self);
 M2C_UNK play_sound_unless_low_health(void*, M2C_UNK);
@@ -272,7 +272,7 @@ s32 check_sentsuizan_input(void* arg0) {
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 M2C_UNK player_set_animation(void*, M2C_UNK);
 void player_load_weapon_palette(struct X4_PlayerObj* self);
 M2C_UNK player_clear_dash();

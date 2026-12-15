@@ -1,4 +1,5 @@
 #include "common.h"
+#include "mmx6/version_values.h"
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
@@ -25,7 +26,7 @@ struct X4_QuadObj* alloc_class6_slot(void);
 
 // 0x80021760 open_text_box: text box first page.
 // basis: community tweaks-index.tsv:362
-// callers: run_text_box, func_80051AC8, func_80053274, func_800EA394 and others
+// callers: update_dialogue, func_80051AC8, func_80053274, func_800EA394 and others
 void open_text_box(u16 arg0, u8 arg1, u8 arg2) {
     struct X4_AbcObj* abc = &D_8008EAF0;
     struct X4_QuadObj* q;
@@ -110,13 +111,15 @@ void open_text_box(u16 arg0, u8 arg1, u8 arg2) {
     D_800E33C6 = *abc->unk0++;
     abc->unk4 = *abc->unk0;
     if (g_wide_mode == 0) {
-        abc->unk6 = -0x80;
+        abc->unk6 = TEXT_BOX_Y;
     } else {
-        abc->unk6 = -0xE0;
+        abc->unk6 = TEXT_BOX_Y_WIDE;
     }
+#if VERSION >= VER_US
     if (g_playthrough_state.stage == 0xD) {
         abc->unk6 += 0x30;
     }
+#endif
     abc->unk8 = 0x1D;
     abc->unkF = 1;
     ((s16*)abc)[9] = v = (abc->unk4 >> 9) & 3;

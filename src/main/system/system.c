@@ -7,6 +7,7 @@
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
+#include "mmx6/version_values.h"
 
 void func_80012FA0(void* arg0);
 void func_80013008(void);
@@ -35,6 +36,10 @@ void init_system(void) {
     void* a;
     void* b;
 
+    /* JP: T5 */
+#if VERSION > VER_US
+    SetVideoMode(1); // MODE_PAL
+#endif
     g_wide_mode = 0;
     g_screen_width = 0x140;
     ResetCallback();
@@ -87,6 +92,6 @@ void init_system(void) {
     load_rock_bin_file_table();
     func_80013008();
     D_8008EC0C = 0;
-    D_8009741A = 0x3C;
+    D_8009741A = FRAMES_PER_SECOND;
     create_task(0, (M2C_UNK*)func_8001CB3C);
 }

@@ -6,7 +6,8 @@
 **mmx6** is a matching decompilation of ***Mega Man X6*** (PlayStation, Capcom, 2001), USA release v1.1. It
 reconstructs C source. Compiled with the original era's toolchain and linked in the original order, that source
 rebuilds every code binary on the disc byte for byte. These binaries are the boot executable `SLUS_013.95` and the
-code overlays inside `ROCK_X6.BIN`. Every build checks each binary's hash.
+code overlays inside `ROCK_X6.BIN`. Every build checks each binary's hash. The same C source also rebuilds the
+European release (SLES-03778) and the Japanese release (SLPM-86959) byte for byte.
 
 Readable, evidenced source is the first step towards understanding the game's engine and the code it shares with
 *Mega Man X4*. It is also the first step towards tools, documentation and ports built on it. Anyone with their own
@@ -20,6 +21,8 @@ dump can rebuild the binaries from this README alone.
 | Disc | Serial | Executable | SHA-1 of the data track |
 |---|---|---|---|
 | USA v1.1 | SLUS-01395 | `SLUS_013.95` | `d4f7e08371027a87a3bf13311db5a4c56733f4ea` (Redump) |
+| Europe | SLES-03778 | `SLES_037.78` | not recorded yet |
+| Japan | SLPM-86959 | `SLPM_869.59` | not recorded yet |
 
 The target `SLUS_013.95` has SHA-1 `667ce8f792cfaa69abe6e999a87513f798bbcac4` (`config/check.SLUS_013.95.sha`). Every build checks its rebuild against it.
 <!-- psxdecomp:disc:end -->
@@ -129,7 +132,7 @@ executable loads at a fixed address when it needs them. Because of this, only pa
 memory at once.
 
 X6 packs the overlays as numbered entries of one archive, `ROCK_X6.BIN`. Of its 59 entries, 56 are code, one is
-data and two are empty (snapshot 2026-10-24: the `class` column of [`config/us/loadmap.txt`](config/us/loadmap.txt), written
+data and two are empty (checked 2026-12-14: the `class` column of [`config/us/loadmap.txt`](config/us/loadmap.txt), written
 by `make loadmap`). Once progress is published, each code entry
 gets its own category (`rock.rock_NN`) on ByteMatch. The category has the name "Rock NN" until evidence identifies
 the stage or system that the entry serves.
@@ -157,8 +160,30 @@ bash tools/docker/mx.sh run make extract       # verify the dump against config/
 bash tools/docker/mx.sh run make -j8 build     # split, assemble/compile, link, hash-check every binary
 ```
 
-A successful build prints one `OK` line per binary: `build/us/SLUS_013.95: OK` and `build/us/rock/NN.bin: OK` for each code
-overlay, 57 in all. A fresh clone of this repository printed all 57 on 2026-10-24.
+A successful build prints one `OK` line per binary, 57 in all: `build/us/SLUS_013.95: OK` and `build/us/rock/NN.bin: OK`
+for each code overlay. A fresh clone of this repository printed all 57 on 2026-11-08.
+
+### Europe and Japan
+
+The same source also builds the European release (SLES-03778) and the Japanese release (SLPM-86959). Each release
+needs its own Redump dump, with the Redump file names: *Mega Man X6 (Europe)* and *Rockman X6 (Japan)*. The steps
+below use the image and the build volume from the US build above. The command `mx.sh disc <dir> <v>` copies a dump to
+`/disc/<v>/` in the disc volume. It keeps the dumps of the other versions.
+
+```sh
+bash tools/docker/mx.sh disc /path/to/eu-dump eu          # the folder holding the Europe .cue and .bin
+bash tools/docker/mx.sh run make extract VERSION=eu        # verify the dump against config/eu/medium.sha1, extract
+bash tools/docker/mx.sh run make -j8 build VERSION=eu      # split, compile, link, hash-check into build/eu/
+bash tools/docker/mx.sh disc /path/to/jp-dump jp          # the folder holding the Japan .cue and .bin
+bash tools/docker/mx.sh run make extract VERSION=jp        # verify the dump against config/jp/medium.sha1, extract
+bash tools/docker/mx.sh run make -j8 build VERSION=jp      # split, compile, link, hash-check into build/jp/
+bash tools/docker/mx.sh run make check-all                 # hash-check the built binaries of all three versions
+```
+
+Each build prints 57 `OK` lines, for example `build/eu/SLES_037.78: OK` and `build/jp/SLPM_869.59: OK`. The last
+line of `make check-all` is `check-all: 3 of 3 versions green (us, eu, jp)`. If you build only one version, run
+`make check VERSION=<v>`. Its last line is `check: 57 of 57 green`.
+
 The tool self-test ladder (`make fleet`) needs development-side inputs that are not published. It runs in the private
 contract run.
 

@@ -261,10 +261,14 @@ def census(root=ROOT):
 
 
 def retail_strings(root=ROOT):
-    """build_strings() of retail, with the census when present."""
+    """build_strings() of retail, with the census (required: without it the starts would silently be scans)."""
+    fns = census(root)
+    if fns is None:
+        die(f"{root / FUNCTIONS} missing (rebuild: python3 tools/mmx6/imgadapter.py functions "
+            f"--functions build/us/corpus/functions.jsonl)")
     (unit, file), vrams = retail_vrams(root)
     iso = kit.retail_dir(root, None)
-    return build_strings(programs((iso / file).read_bytes(), unit, (iso / OVL).read_bytes(), vrams), census(root))
+    return build_strings(programs((iso / file).read_bytes(), unit, (iso / OVL).read_bytes(), vrams), fns)
 
 
 def cmd_strings(a):

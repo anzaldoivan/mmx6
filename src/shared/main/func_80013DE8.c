@@ -3,7 +3,7 @@
 #include "mmx6/x4.h"
 #include "psyq/libgpu.h"
 
-void func_8001494C(void);
+void wait_rock_bin_read(void);
 M2C_UNK func_80014F70(M2C_UNK, M2C_UNK, M2C_UNK);
 void wait_for_file_load(s32, s32);
 void pump_file_loads(void);
@@ -68,10 +68,10 @@ M2C_UNK func_80013DE8(void) {
 
     if (e->stage == 0xB) {
         read_rock_bin_member(D_8006DC50[e->checkpoint], 0x800FA000);
-        func_8001494C();
+        wait_rock_bin_read();
     }
     read_rock_bin_member(D_8006DB78[e->stage][e->substage], D_80010000);
-    func_8001494C();
+    wait_rock_bin_read();
     SCR_80[0] = D_8006DC6C[e->stage][e->substage];
     SCR_80[1] = D_8006DD24[e->stage][e->substage];
     SCR_80[2] = D_8006DDDC[e->stage][e->substage];

@@ -1,0 +1,20 @@
+#include "common.h"
+#include "mmx6/globals.h"
+#define M2C_UNK s32
+
+#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
+
+s32 set_animation();
+s32 func_80040498();
+
+void func_800F4BEC(void* arg0) {
+    if (func_80040498() == 0) {
+        D_80090C98 = 0xFF;
+        D_800C4560 |= 1;
+        M2C_FIELD(arg0, s16*, 0xA) -= 6;
+        M2C_FIELD(arg0, s16*, 0xE) += 0x18;
+        ((void (*)(void*, s32))set_animation)(arg0, 0);
+        M2C_FIELD(arg0, s16*, 0x7C) = 3;
+        M2C_FIELD(arg0, u8*, 6)++;
+    }
+}

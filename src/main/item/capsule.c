@@ -6,12 +6,12 @@
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 #define SPAD20 (*(s32**)0x1F800020)
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 s32 func_8002A47C(s32);
 void* alloc_class4_slot();
-M2C_UNK func_8002CA14();
+s32 despawn_object();
 void func_8002CCB0(struct X4_BaseObj* arg0, s32 arg1, s32 arg2);
-s32 func_8002F288();
+void func_8002F288();
 void func_80051828(struct X4_PlayerObj* arg0, s8 arg1, s8 arg2);
 extern s32 D_80078DF8;
 extern s32 D_80078E00;
@@ -69,7 +69,7 @@ void init_capsule(struct X4_MainObj* self) {
         }
     }
     if (f != 0) {
-        func_8002CA14(self);
+        despawn_object(self);
         return;
     }
     M2C_FIELD(self, u8*, 0xA2) = 1;

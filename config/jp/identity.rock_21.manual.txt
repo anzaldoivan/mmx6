@@ -1,0 +1,20 @@
+# symport: config/jp/identity.rock_21.manual.txt -- manual rows for config/jp/identity.rock_21.txt, kept by tools/mmx6/symport.py port.
+# symport: One row per key: <key> TAB <US value> TAB <JP value or -> TAB # <why>.
+# symport: Fill a JP value only from evidence. Then run symport.py port again.
+D_800ED230	0x800ED230	0x800EE860	# JP from 1 reference sites (fill)
+D_800ED240	0x800ED240	0x800EE870	# JP from 4 reference sites (fill)
+D_800ED440	0x800ED440	0x800EEA70	# JP from 3 reference sites (fill)
+D_800ED640	0x800ED640	0x800EEC70	# JP from 7 reference sites (fill)
+D_800EE840	0x800EE840	0x800EFE70	# JP from 6 reference sites (fill)
+D_800EFA40	0x800EFA40	0x800F1070	# JP from 6 reference sites (fill)
+D_800F0C40	0x800F0C40	0x800F2270	# JP from 7 reference sites (fill)
+D_800F1E40	0x800F1E40	0x800F3470	# JP from 2 reference sites (fill)
+D_800F2040	0x800F2040	0x800F3670	# JP from 3 reference sites (fill)
+D_800F2240	0x800F2240	0x800F3870	# JP from 3 reference sites (fill)
+D_800F2242	0x800F2242	0x800F3872	# JP from 8 reference sites (fill)
+D_800F2244	0x800F2244	0x800F3874	# JP from 6 reference sites (fill)
+D_800F2246	0x800F2246	0x800F3876	# JP from 1 reference sites (fill)
+func_801EA454	0x801EA454	-	# rock_21 801EA454 in no run
+func_801EA560	0x801EA560	-	# rock_21 801EA560 in no run
+func_801EBF94	0x801EBF94	-	# rock_21 801EBF94 in no run
+func_801EC178	0x801EC178	-	# rock_21 801EC178 in no run

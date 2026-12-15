@@ -31,7 +31,7 @@ void start_hurt(void* arg0) {
         self->dash_momentum = 0;
         self->afterimage = 0;
         player_clear_attack(arg0);
-        clear_flash_palette(arg0);
+        player_clear_flash(arg0);
         i = self->hurt_type;
         self->facing = *(u8*)&self->hit_facing;
         ((void (*)(void*, s32))player_set_animation)(arg0, D_80073C70[i]);

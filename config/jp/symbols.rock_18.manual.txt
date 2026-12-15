@@ -1,0 +1,6 @@
+# symport: config/jp/symbols.rock_18.manual.txt -- manual rows for config/jp/symbols.rock_18.txt, kept by tools/mmx6/symport.py port.
+# symport: One row per key: <key> TAB <US value> TAB <JP value or -> TAB # <why>.
+# symport: Fill a JP value only from evidence. Then run symport.py port again.
+func_jp_800F18F8	-	0x800F18F8	# JP version-only (jp.diff.tsv, jp.version-only.tsv, 3.5b T2)
+func_jp_800F1904	-	0x800F1904	# JP version-only (jp.diff.tsv, jp.version-only.tsv, 3.5b T2)
+func_jp_800F1910	-	0x800F1910	# JP version-only (jp.diff.tsv, jp.version-only.tsv, 3.5b T2)

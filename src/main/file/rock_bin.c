@@ -4,7 +4,7 @@
 #define M2C_UNK s32
 
 void func_80014E60(s32, s32);
-u8 func_80016570(void);
+u8 get_cd_status(void);
 s32 func_80064894(s32, s32);
 extern M2C_UNK* D_800B91B8;
 
@@ -27,7 +27,7 @@ void read_rock_bin_member(s32 arg0, s32 arg1) {
     D_800E0379 = arg0;
     D_800E037C = arg1;
     do {
-    } while (func_80016570() & 0x40);
+    } while (get_cd_status() & 0x40);
     {
         // !FAKE: pin the table word for the second call arg
         register s32 b asm("$5") = *(s32*)(off + rock_bin_file_table);

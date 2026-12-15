@@ -5,8 +5,8 @@
 #define FX(p, type, off) (*(type*)((u8*)(p) + (off)))
 #define SCRATCH_1C (*(u8**)0x1F80001C)
 
-M2C_UNK set_animation(void*, M2C_UNK);
-s32 func_8002CB50();
+s32 set_animation();
+void func_8002CB50();
 s32 random_byte();
 
 void func_800ECC78(void* arg0) {

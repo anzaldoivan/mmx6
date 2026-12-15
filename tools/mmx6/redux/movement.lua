@@ -47,11 +47,11 @@ local MEMBERS = {
     {'start_falcon_dash', 0x8003F28C}, {'start_hover', 0x8003F200}, {'try_enter_wall_cling', 0x8003A2CC},
     {'player_enter_wall_cling', 0x8003B3B8}, {'check_ceiling_jump', 0x8003A870},
     {'perform_ceiling_jump', 0x8003649C}, {'move_ceiling', 0x80047460}, {'clamp_player_to_ceiling', 0x80046E14},
-    {'end_ceiling_dash', 0x8003737C}, {'try_enter_ladder', 0x8003A3DC}, {'try_leave_ladder', 0x8003A514},
+    {'end_ceiling_dash', 0x8003737C}, {'try_enter_ladder', 0x8003A3DC}, {'player_check_ladder_end', 0x8003A514},
     {'player_enter_ladder_climb_on_top', 0x8003B708}, {'player_enter_ladder_step_off_bottom', 0x8003B774},
     {'player_ladder_climb_on_top', 0x80037548}, {'player_ladder_let_go', 0x800377FC},
     {'player_ladder_step_off_bottom', 0x800375D0}, {'check_low_health', 0x8003D014},
-    {'player_check_dash_jump_walk', 0x80039BC4}, {'player_spawn_dash_spark', 0x8003C6A4}, {'spawn_dust', 0x8003D2BC},
+    {'player_check_dash_jump_walk', 0x80039BC4}, {'player_spawn_dash_spark', 0x8003C6A4}, {'player_spawn_wall_slide_dust', 0x8003D2BC},
     {'player_hurt', 0x80037838},
 }
 -- T6.c2 probes (sites from main bytes): name, pc, register. Armed only when the schedule lists them

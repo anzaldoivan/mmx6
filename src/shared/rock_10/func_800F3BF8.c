@@ -3,7 +3,7 @@
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK func_8002CA14(void*);                            /* extern */
+s32 despawn_object();                                    /* extern */
 s32 func_80030ECC();                                     /* extern */
 M2C_UNK func_800477E4(M2C_UNK, M2C_UNK*, void*);         /* extern */
 M2C_UNK func_80049EBC(void*, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
@@ -27,5 +27,5 @@ void func_800F3BF8(void* arg0) {
             return;
         }
     }
-    func_8002CA14(arg0);
+    despawn_object(arg0);
 }

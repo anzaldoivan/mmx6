@@ -10,6 +10,7 @@
                         same-class run in vram order (first = first function's start vram, last = last function's
                         last instruction vram; TU = nonmatchings/<TU>/ dir, else the .s file stem)
          coverage (G28): N(p) = rows of build/us/corpus/functions.jsonl (corpus.py --all) with state asm|include_asm;
+                        a .s for a function the corpus marks C (splat ignores #if, C0637) is skipped, not counted;
                         each n != N printed `optscan: <p> scanned <n> of <N>`
          last line:     `SCANNED <n> of <N> functions in <m> of <P> programs` (m = programs with n = N, P = programs
                         asked); rc 1 if the corpus file is absent, a program is missing from it, any n != N (incl.
@@ -22,7 +23,8 @@
          2 functions (O0, O2, first named by its dlabel) and 1 dropped word; `SELF-TEST OK` or `SELF-TEST FAIL`;
          planted narrowing: the same coverage over .run/optscan/selftest/narrow/ (symlinks to every real asm/us/<p> but
          one, no make) must be refused naming that program; planted coverage under .../cover/: FULLC (empty, N 0)
-         accepted and counted, EMPTYN (empty, N 3), NOROOT (no dir), NOCORPUS (not in corpus) refused; last line `OPTSCAN CONTROL OK` (rc 0) or
+         accepted and counted, EMPTYN (empty, N 3), NOROOT (no dir), NOCORPUS (not in corpus) refused, CSKIP (one asm
+         .s + one corpus-C .s, N 1) accepted as 1 of 1; last line `OPTSCAN CONTROL OK` (rc 0) or
          `OPTSCAN CONTROL FAIL` (rc 1)
 
 Functions: `glabel <f>` .. `endlabel <f>` or the next glabel, under asm/us/<p>/ (incl. nonmatchings/); words from the
@@ -197,11 +199,12 @@ def classify(words):
             "expand": expand, "bare": bare, "fponly": fp and not o0}
 
 
-def scan(prog, root, out):
-    """Print function, summary and RUN lines; return the function count."""
+def scan(prog, root, out, skip=()):
+    """Print function, summary and RUN lines; return the function count (vrams in skip, corpus-C, left out)."""
     funcs, dropped, unsplit = parse_dir(root), 0, False
     if not funcs:
         (funcs, dropped), unsplit = carve_dir(root), True
+    funcs = {v: f for v, f in funcs.items() if v not in skip}
     recs = []
     for v in sorted(funcs):
         name, tu, words = funcs[v]
@@ -241,14 +244,28 @@ def corpus_counts(path=CORPUS):
     return counts
 
 
-def coverage(base, progs, expected, out, make=True):
-    """Scan base/<p> for every p; return (rc, lines) where lines name each n != N and end with the SCANNED line."""
+def corpus_c(path=CORPUS):
+    """{prog: {vram}} of the corpus rows that are C (state not asm|include_asm); {} if the corpus file is absent."""
+    cf = {}
+    if os.path.isfile(path):
+        with open(path) as f:
+            for line in f:
+                if line.strip():
+                    r = json.loads(line)
+                    if r["state"] not in ("asm", "include_asm"):
+                        cf.setdefault(r["prog"], set()).add(int(r["vram"], 16))
+    return cf
+
+
+def coverage(base, progs, expected, out, make=True, cfuncs=None):
+    """Scan base/<p> for every p; return (rc, lines) where lines name each n != N and end with the SCANNED line.
+    A .s whose function the corpus marks C (cfuncs[p], C0637: splat ignores #if) is skipped, never counted."""
     lines, total, want, m, rc = [], 0, 0, 0, 0
     for p in progs:
         root = os.path.join(base, p)
         if make and not os.path.isdir(root):
             subprocess.run(["make", "-s", f"{BUILD}/split/{p}.stamp"], check=False, stdout=subprocess.DEVNULL)
-        n = scan(p, root, out) if os.path.isdir(root) else 0
+        n = scan(p, root, out, (cfuncs or {}).get(p, ())) if os.path.isdir(root) else 0
         if not os.path.isdir(root):
             lines.append(f"optscan: no {root}/")
             rc = 1
@@ -341,7 +358,7 @@ def self_test():
         for p in progs:
             if p != hidden and os.path.isdir(os.path.join(ASM, p)):
                 os.symlink(os.path.abspath(os.path.join(ASM, p)), os.path.join(nroot, p))
-        nrc, nlines = coverage(nroot, progs, expected, lambda s: None, make=False)
+        nrc, nlines = coverage(nroot, progs, expected, lambda s: None, make=False, cfuncs=corpus_c())
         print(f"narrowing: hid {hidden}; {nlines[-1]}")
         control = hidden is not None and nrc == 1 and f"optscan: {hidden} scanned 0 of {expected[hidden]}" in nlines \
             and sum(1 for l in nlines if " scanned " in l) == 1
@@ -352,12 +369,25 @@ def self_test():
         os.makedirs(os.path.join(croot, p))
     cexp = {"FULLC": 0, "EMPTYN": 3, "NOROOT": 0}
     crun = {p: coverage(croot, [p], cexp, lambda s: None, make=False) for p in ("FULLC", "EMPTYN", "NOROOT", "NOCORPUS")}
+    # planted corpus-C .s (C0637: splat writes a .s for an INCLUDE_ASM under a false #if): CSKIP has one corpus asm
+    # function and one .s for a function the corpus marks C; the C one is skipped, never counted (1 of 1, rc 0)
+    sroot = os.path.join(croot, "CSKIP", "nonmatchings", "cskip")
+    os.makedirs(sroot)
+    for name, v in (("cskip_asm", 0x80030000), ("cskip_c", 0x80030100)):
+        with open(os.path.join(sroot, f"{name}.s"), "w") as f:
+            f.write(f"glabel {name}\n")
+            for k, w in enumerate(o2):
+                f.write(f"  /* {k * 4:X} {v + 4 * k:08X} {w.to_bytes(4, 'little').hex().upper()} */  insn\n")
+            f.write(f"endlabel {name}\n")
+    crun["CSKIP"] = coverage(croot, ["CSKIP"], {"CSKIP": 1}, lambda s: None, make=False,
+                             cfuncs={"CSKIP": {0x80030100}})
     for p, (crc, clines) in crun.items():
         print(f"cover {p}: rc {crc}; {clines[-1]}")
     cover = (crun["FULLC"][0] == 0 and "optscan: FULLC fully C (0 asm functions)" in crun["FULLC"][1]
              and crun["FULLC"][1][-1] == "SCANNED 0 of 0 functions in 1 of 1 programs"
              and crun["EMPTYN"][0] == 1 and "optscan: EMPTYN scanned 0 of 3" in crun["EMPTYN"][1]
-             and crun["NOROOT"][0] == 1 and crun["NOCORPUS"][0] == 1)
+             and crun["NOROOT"][0] == 1 and crun["NOCORPUS"][0] == 1
+             and crun["CSKIP"][0] == 0 and crun["CSKIP"][1][-1] == "SCANNED 1 of 1 functions in 1 of 1 programs")
     ok = ok and control and cover
     print("OPTSCAN CONTROL OK" if ok else "OPTSCAN CONTROL FAIL")
     return 0 if ok else 1
@@ -381,7 +411,7 @@ def main():
     if expected is None:
         print(f"optscan: no {CORPUS}; run `make extract build` and corpus.py --all first")
         return 1
-    rc, lines = coverage(ASM, progs, expected, print)
+    rc, lines = coverage(ASM, progs, expected, print, cfuncs=corpus_c())
     for line in lines:
         print(line)
     return rc

@@ -4,7 +4,7 @@
 
 #define F(type, off) (*(type*)((u8*)arg0 + (off)))
 
-void func_800EADA8(void*, s32);
+void func_800EADA8(void*, s8);
 
 void func_800ECDF4(void* arg0) {
     u8 v = F(u8, 0x89);

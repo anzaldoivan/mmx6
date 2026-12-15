@@ -7,7 +7,8 @@
 #   push <path>... copy named waves/ paths from the clone to /work (same relpath, no wipe; firewall paths refused)
 #   pull <path>... copy named relative paths from /work back into the clone (firewall paths refused; no *.s under
 #                  waves/: game asm never reaches the clone, G12)
-#   disc <dir>     load <dir>'s top-level *.cue/*.bin into the disc volume at /disc
+#   disc <dir> [<v>] load <dir>'s top-level *.cue/*.bin into the disc volume: with <v> at /disc/<v>/ (only that
+#                  subfolder wiped), without at /disc/ (only top-level files wiped; version subfolders survive)
 #   sdk <dir>      load <dir>'s whole tree (the PsyQ SDK, tools/psyq) into the sdk volume at /sdk (vendor bytes
 #                  stay in the volume, never in git or the image)
 #   run <cmd...>   run a command in /work with /disc and /sdk mounted read-only (--init, named mx6-run-<pid>-<epoch>,
@@ -90,13 +91,17 @@ case "$cmd" in
     for p in "$@"; do check_path "$p"; done
     docker run --rm "${PLAT[@]}" -v "$VOL:/work" "$IMAGE" tar -cf - -C /work --exclude='waves/*.s' "$@" | tar -xf - ;;
   disc)
-    [[ $# -eq 1 && -d "$1" ]] || die "usage: mx.sh disc <dir>"
+    [[ ($# -eq 1 || $# -eq 2) && -d "$1" ]] || die "usage: mx.sh disc <dir> [<version>]"
+    sub="${2:-}"
+    [[ -z "$sub" || "$sub" =~ ^[a-z0-9_-]+$ ]] || die "bad version name: $sub"
     files=()
     for f in "$1"/*.cue "$1"/*.bin; do [[ -f "$f" ]] && files+=("$(basename "$f")"); done
     [[ ${#files[@]} -gt 0 ]] || die "no *.cue/*.bin in $1"
     COPYFILE_DISABLE=1 tar --no-xattrs --no-mac-metadata -cf - -C "$1" "${files[@]}" \
       | docker run -i --rm "${PLAT[@]}" -v "$DISC:/disc" "$IMAGE" \
-          sh -c 'find /disc -mindepth 1 -maxdepth 1 -exec rm -rf {} + && tar -xf - -C /disc && ls -l /disc' ;;
+          sh -c 'set -e; d=/disc${1:+/$1}; if [ -n "$1" ]; then rm -rf "$d" && mkdir -p "$d";
+                 else find /disc -mindepth 1 -maxdepth 1 -type f -exec rm -f {} +; fi
+                 tar -xf - -C "$d" && ls -l "$d"' sh "$sub" ;;
   sdk)
     [[ $# -eq 1 && -d "$1" ]] || die "usage: mx.sh sdk <dir>"
     COPYFILE_DISABLE=1 tar --no-xattrs --no-mac-metadata --exclude=.DS_Store -cf - -C "$1" . \

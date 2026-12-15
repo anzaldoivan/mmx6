@@ -54,7 +54,7 @@ void func_800EB5C0(struct X4_MainObj* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK clear_object_slot();
+s32 ZeroObjectState();
 M2C_UNK func_8003D330();
 
 void func_800EB62C(struct X4_MainObj* arg0) {
@@ -69,7 +69,7 @@ void func_800EB62C(struct X4_MainObj* arg0) {
         }
     } else {
         func_8003D330();
-        clear_object_slot(arg0);
+        ZeroObjectState(arg0);
     }
 }
 
@@ -116,10 +116,10 @@ void func_800EB6B8(s8* arg0) {
 
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_800EB770(void) {
-    clear_object_slot();
+    ZeroObjectState();
 }
 
 #define func_8003744C func_800EB790

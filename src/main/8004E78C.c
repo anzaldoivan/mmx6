@@ -35,10 +35,10 @@ void func_8004E7C0(struct ObjectHeader* arg0) {
 
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_8004E7E0(void) {
-    ((M2C_UNK(*)())clear_object_slot)();
+    ((M2C_UNK(*)())ZeroObjectState)();
 }
 
 #include "common.h"
@@ -49,9 +49,9 @@ void func_8004E7E0(void) {
 #define SPAD20_8004E800 (*(s32**)0x1F800020)
 #define F(type, off) M2C_FIELD(arg0, type*, off)
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 s32 func_8002A47C(s32);
-s32 func_8002F288();
+void func_8002F288();
 M2C_UNK func_8004FE8C();
 s32 get_reploid_status(s32);
 extern s32 D_80078910;
@@ -133,8 +133,8 @@ void func_8004E800(void* arg0) {
 #include "psyq/libgte.h"
 #define M2C_UNK s32
 
-M2C_UNK set_animation(void*, M2C_UNK);
-M2C_UNK animate_object();
+s32 set_animation();
+void animate_object();
 s32 is_off_screen(struct X4_AnimatedObj* arg0, s32 arg1, s32 arg2);
 void func_8002CCB0(struct X4_BaseObj* arg0, s32 arg1, s32 arg2);
 s32 rescue_reploid(void*);
@@ -202,8 +202,8 @@ void func_8004EA78(u8* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-s32 play_sound(s32 a0, s32 a1, void* arg2);
-M2C_UNK animate_object();
+s32 play_sound();
+void animate_object();
 #define animate_object ((M2C_UNK(*)())animate_object)
 void func_8004FE58(s32, s8);
 extern struct X4_PlayerObj g_Player;
@@ -264,7 +264,7 @@ void func_8004EC30(u8* arg0) {
 
 extern struct X4_PlayerObj g_Player;
 extern struct X4_EngineObj g_playthrough_state;
-s32 play_sound(s32 a0, s32 a1, void* arg2);
+s32 play_sound();
 void func_8004FE58(s32, s8);
 
 #define ENG ((u8*)&g_playthrough_state)

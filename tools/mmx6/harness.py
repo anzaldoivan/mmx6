@@ -25,7 +25,8 @@ Pairs (A vs B; each side calls an existing instrument, never re-implements it, G
                  relocation mask (both trimmed by probe.trim).
   P3 fleet?      sha1 of every BINS output now vs after `touch` of src/main/120A0.c and one asm unit and
                  `make -s build`; NOT-RUN if either unit's .o was not rebuilt (mtime).
-  P4 coverage?   optscan.parse_dir (carve_dir fallback, as optscan.scan) per-program count vs optscan.corpus_counts.
+  P4 coverage?   optscan.parse_dir (carve_dir fallback, as optscan.scan) per-program count vs optscan.corpus_counts
+                 (a .s for a corpus-C function skipped, as optscan.scan).
   P5 boundaries? build/us/corpus (bound2.load_inputs) vs build/us/bound2/<p>.jsonl through bound2.account with the ledger;
                  AGREE iff phantoms = truncations = 0.
   P6 programs?   config/us/*.yaml stems (corpus.programs) vs config/us/loadmap.txt `N = <k>` vs config/ghidra/*.jsonl stems.
@@ -88,13 +89,15 @@ _parsed = {}
 
 
 def parsed(p):
-    """optscan's own parser over asm/us/<p> (carve_dir fallback, as optscan.scan)."""
+    """optscan's own parser over asm/us/<p> (carve_dir fallback, as optscan.scan; corpus-C .s skipped, C0637)."""
     if p not in _parsed:
         root = f"{ASM}/{p}"
         if not os.path.isdir(root):
             raise NotRun(f"no {root}/")
         funcs = optscan.parse_dir(root)
-        _parsed[p] = funcs if funcs else optscan.carve_dir(root)[0]
+        funcs = funcs if funcs else optscan.carve_dir(root)[0]
+        skip = optscan.corpus_c().get(p, ())
+        _parsed[p] = {v: f for v, f in funcs.items() if v not in skip}
     return _parsed[p]
 
 

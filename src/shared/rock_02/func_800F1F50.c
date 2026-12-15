@@ -5,7 +5,7 @@
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 #define SPAD4C (*(u8**)0x1F80004C)
 
-M2C_UNK clear_object_slot();
+s32 ZeroObjectState();
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
 extern struct X4_BackgroundObj background_objects[3];
 extern struct X4_EngineObj g_playthrough_state;
@@ -39,7 +39,7 @@ void func_800F1F50(void* arg0) {
             g_playthrough_state.boss_ptr = 0;
             t3 = background_objects[0].y_pos.u.hi;
             background_objects[0].unk2A = t3;
-            clear_object_slot(arg0, t3);
+            ZeroObjectState(arg0, t3);
         }
     }
 }

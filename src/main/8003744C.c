@@ -5,7 +5,7 @@
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK animate_object();                     /* extern */
+void animate_object();                        /* extern */
 M2C_UNK move_by_velocity(void*);              /* extern */
 M2C_UNK player_enter_ladder_climb_up(void*);  /* extern */
 M2C_UNK player_set_animation(void*, M2C_UNK); /* extern */
@@ -24,7 +24,7 @@ void func_80037488(void* arg0) {
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK animate_object();       /* extern */
+void animate_object();          /* extern */
 void func_8003ADB4(void* arg0); /* extern */
 void set_pose_size();           /* extern */
 

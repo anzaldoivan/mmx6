@@ -132,7 +132,7 @@ M2C_UNK func_800305F4(s32 arg0) {
 #include "../shared/main/func_80030690.c"
 // clang-format on
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/1CF60.c:func_8002CC98, AGPL-3.0; proven shared with X6 by exact signature 8fa4d2d2edd1 (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/1CF60.c:func_8002CC98, AGPL-3.0; proven shared with X6 by exact signature 8fa4d2d2edd1 (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 extern s16 D_800E4192;
@@ -185,7 +185,7 @@ s32 func_80030834(struct X4_PlayerObj* arg0, s16 arg1, s16 arg2, s32 arg3) {
 #include "../shared/main/func_8003091C.c"
 // clang-format on
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/1CF60.c:func_8002D32C, AGPL-3.0; proven shared with X6 by exact signature 42673ebd7e4e (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/1CF60.c:func_8002D32C, AGPL-3.0; proven shared with X6 by exact signature 42673ebd7e4e (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 extern s16 D_800E4192;
@@ -212,7 +212,7 @@ s32 func_800309F8(struct X4_PlayerObj* arg0, s16 arg1, s32 arg2) {
 #include "../shared/main/func_80030AE8.c"
 // clang-format on
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/1CF60.c:func_8002D5E4, AGPL-3.0; proven shared with X6 by exact signature ca45eff14472 (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/1CF60.c:func_8002D5E4, AGPL-3.0; proven shared with X6 by exact signature ca45eff14472 (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 extern s16 D_800E4194;

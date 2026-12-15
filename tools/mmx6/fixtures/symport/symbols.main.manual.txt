@@ -1,0 +1,5 @@
+# symport: header (rewritten)
+# hand note: kept
+D_80010190	0x80010190	0x800101D0	# hand value
+D_8001FFF0	0x8001FFF0	0x8002FFF0	# filled, no longer needed
+D_8001FFF4	0x8001FFF4	-	# unfilled, no longer needed

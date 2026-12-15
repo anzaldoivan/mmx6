@@ -1,0 +1,32 @@
+# symport: config/jp/identity.rock_20.manual.txt -- manual rows for config/jp/identity.rock_20.txt, kept by tools/mmx6/symport.py port.
+# symport: One row per key: <key> TAB <US value> TAB <JP value or -> TAB # <why>.
+# symport: Fill a JP value only from evidence. Then run symport.py port again.
+func_800EA3F0	0x800EA3F0	-	# rock_20 800EA3F0 in no run
+func_800EA470	0x800EA470	-	# rock_20 800EA470 in no run
+D_800F38C4	0x800F38C4	0x800F4FC0	# JP from 1 reference sites (fill)
+D_800F38D4	0x800F38D4	0x800F4FD0	# JP from 1 reference sites (fill)
+D_800F38F0	0x800F38F0	0x800F4FEC	# JP from 1 reference sites (fill)
+D_800F3920	0x800F3920	0x800F501C	# JP from 1 reference sites (fill)
+D_800F392C	0x800F392C	0x800F5028	# JP from 1 reference sites (fill)
+D_800F3940	0x800F3940	0x800F503C	# JP from 1 reference sites (fill)
+D_800F3964	0x800F3964	0x800F5060	# JP from 1 reference sites (fill)
+D_800F3970	0x800F3970	0x800F506C	# JP from 1 reference sites (fill)
+D_800F3988	0x800F3988	0x800F5084	# JP from 1 reference sites (fill)
+D_800F39A4	0x800F39A4	0x800F50A0	# JP from 1 reference sites (fill)
+D_800F39B8	0x800F39B8	0x800F50B4	# JP from 1 reference sites (fill)
+D_800F39C0	0x800F39C0	0x800F50BC	# JP from 33 reference sites (fill)
+D_800F4120	0x800F4120	0x800F581C	# func_800F2670: lui a1 0x800F at JP 800F3D7C, addiu a1 0x581C at 800F3D8C (+0x16FC, the table shift of 800F4FF0) (T6.c1)
+D_800F42C0	0x800F42C0	0x800F59B8	# func_800F3364: lui a2 0x800F at JP 800F4AC0, addiu a2 0x59B8 at 800F4AD4 (+0x16F8) (T6.c1)
+D_800F48EE	0x800F48EE	0x800F5FE2	# JP from 8 reference sites (fill)
+D_800F48F0	0x800F48F0	0x800F5FE4	# JP from 20 reference sites (fill)
+D_800F48F2	0x800F48F2	0x800F5FE6	# JP from 9 reference sites (fill)
+D_800F48F3	0x800F48F3	0x800F5FE7	# JP from 12 reference sites (fill)
+D_800F48F4	0x800F48F4	0x800F5FE8	# JP from 3 reference sites (fill)
+D_800F48F5	0x800F48F5	0x800F5FE9	# JP from 10 reference sites (fill)
+D_800F48F7	0x800F48F7	0x800F5FEB	# JP from 3 reference sites (fill)
+D_800F48F8	0x800F48F8	0x800F5FEC	# JP from 2 reference sites (fill)
+D_800F48F9	0x800F48F9	0x800F5FED	# JP func_800EF3D8 (0x800EC32C) lbu %lo(D_800F366C + 0x1285) x3; US D_800F48F0 + 9 as JP 0x800F5FE4 + 9 (T7.c2)
+func_801EA454	0x801EA454	-	# rock_20 801EA454 in no run
+func_801EA560	0x801EA560	-	# rock_20 801EA560 in no run
+func_801EBF94	0x801EBF94	-	# rock_20 801EBF94 in no run
+func_801EC178	0x801EC178	-	# rock_20 801EC178 in no run

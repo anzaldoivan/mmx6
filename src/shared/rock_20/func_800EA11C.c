@@ -2,7 +2,7 @@
 #include "mmx6/x4.h"
 
 extern u16 D_800C4570;
-extern s8 D_800CCEF8;
+extern u8 D_800CCEF8;
 extern u16 D_800F36CC;
 extern u16 D_800F48EC;
 extern s16 D_800F48EE;

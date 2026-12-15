@@ -11,6 +11,6 @@ void grab_ladder(void*);
 void player_enter_ladder_climb_on_top(void*);
 void player_enter_ladder_step_off_bottom(void*);
 s32 try_enter_ladder(void*);
-s32 try_leave_ladder();
+s32 player_check_ladder_end();
 
 #endif /* MMX6_LADDER_H */

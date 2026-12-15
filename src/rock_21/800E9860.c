@@ -3,6 +3,7 @@ INCLUDE_ASM("rock_21/nonmatchings/E9860", D_800E9860);
 // clang-format on
 
 #include "common.h"
+#include "mmx6/version_values.h"
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 #define SPAD28 (*(s32*)0x1F800028)
@@ -32,16 +33,20 @@ void func_800E9864(u8* arg0) {
         }
         __builtin_memcpy((u8*)&D_800EFA40, (u8*)(SPAD28 + 0x1000), 0x200);
         __builtin_memcpy((u8*)&D_800F1E40, (u8*)(SPAD28 + 0xC20), 0x20);
-        D_800F2240 = 0x60;
-        D_800F2242 = 0x60;
-        D_800F2244 = 0x60;
-        func_8002B410(&D_800ED440, &D_800ED240, 0x10, 0x60, 0x60);
+        D_800F2240 = ROCK_21_800E9864_FADE_LEVEL;
+        D_800F2242 = ROCK_21_800E9864_FADE_LEVEL;
+        D_800F2244 = ROCK_21_800E9864_FADE_LEVEL;
+        func_8002B410(&D_800ED440, &D_800ED240, 0x10,
+                      ROCK_21_800E9864_FADE_LEVEL, ROCK_21_800E9864_FADE_LEVEL);
         load_palette(0x60, &D_800ED440, 1);
-        func_8002B410(&D_800EE840, &D_800ED640, 0x100, D_800F2242, 0x60);
+        func_8002B410(&D_800EE840, &D_800ED640, 0x100, D_800F2242,
+                      ROCK_21_800E9864_FADE_LEVEL);
         load_palette(0x70, &D_800EE840, 0x10);
-        func_8002B410(&D_800F0C40, &D_800EFA40, 0x100, D_800F2244, 0x60);
+        func_8002B410(&D_800F0C40, &D_800EFA40, 0x100, D_800F2244,
+                      ROCK_21_800E9864_FADE_LEVEL);
         load_palette(0x80, &D_800F0C40, 0x10);
-        func_8002B410(&D_800F2040, &D_800F1E40, 0x10, D_800F2240, 0x60);
+        func_8002B410(&D_800F2040, &D_800F1E40, 0x10, D_800F2240,
+                      ROCK_21_800E9864_FADE_LEVEL);
         load_palette(0x61, &D_800F2040, 1);
         background_objects[0].x_pos.u.hi = 0;
         background_objects[0].y_pos.u.hi = 0;
@@ -73,7 +78,7 @@ extern s16 D_800F2240;
 void func_800E9C9C(u8* arg0) {
     s32 flag;
 
-    if ((*(s16*)(arg0 + 4))++ >= 0x1E) {
+    if ((*(s16*)(arg0 + 4))++ >= FRAMES_PER_SECOND / 2) {
         *(s16*)(arg0 + 4) = 0;
         flag = 1;
     } else {
@@ -83,7 +88,8 @@ void func_800E9C9C(u8* arg0) {
         s32 i;
 
         D_800F2240 = 0;
-        func_8002B410(&D_800ED440, &D_800ED240, 0x10, 0, 0x60);
+        func_8002B410(&D_800ED440, &D_800ED240, 0x10, 0,
+                      ROCK_21_800E9864_FADE_LEVEL);
         load_palette(0x60, &D_800ED440, 0x10);
         for (i = 0; i < 0x10; i++) {
             ((u16*)&D_800ED440)[i] = ((u16*)&D_800ED240)[i] & 0x7FFF;
@@ -112,13 +118,16 @@ extern s16 D_800F2242;
 extern s16 D_800F2244;
 
 void func_800E9DA8(u8* arg0) {
-    func_8002B410(&D_800EE840, &D_800ED640, 0x100, ++D_800F2242, 0x60);
+    func_8002B410(&D_800EE840, &D_800ED640, 0x100, ++D_800F2242,
+                  ROCK_21_800E9864_FADE_LEVEL);
     load_palette(0x70, &D_800EE840, 0x10);
-    func_8002B410(&D_800F0C40, &D_800EFA40, 0x100, --D_800F2244, 0x60);
+    func_8002B410(&D_800F0C40, &D_800EFA40, 0x100, --D_800F2244,
+                  ROCK_21_800E9864_FADE_LEVEL);
     load_palette(0x80, &D_800F0C40, 0x10);
     if (D_800F2244 == 0) {
         __builtin_memcpy((u8*)&D_800ED640, (u8*)(SPAD28 + 0x1200), 0x200);
-        func_8002B410(&D_800EE840, &D_800ED640, 0x100, D_800F2242, 0x60);
+        func_8002B410(&D_800EE840, &D_800ED640, 0x100, D_800F2242,
+                      ROCK_21_800E9864_FADE_LEVEL);
         load_palette(0x90, &D_800EE840, 0x10);
         background_objects[1].x_pos.u.hi = 0x600;
         background_objects[1].unk4C = 1;
@@ -142,13 +151,16 @@ extern s16 D_800F2242;
 extern s16 D_800F2244;
 
 void func_800E9FA4(u8* arg0) {
-    func_8002B410(&D_800F0C40, &D_800EFA40, 0x100, ++D_800F2244, 0x60);
+    func_8002B410(&D_800F0C40, &D_800EFA40, 0x100, ++D_800F2244,
+                  ROCK_21_800E9864_FADE_LEVEL);
     load_palette(0x80, &D_800F0C40, 0x10);
-    func_8002B410(&D_800EE840, &D_800ED640, 0x100, --D_800F2242, 0x60);
+    func_8002B410(&D_800EE840, &D_800ED640, 0x100, --D_800F2242,
+                  ROCK_21_800E9864_FADE_LEVEL);
     load_palette(0x90, &D_800EE840, 0x10);
     if (D_800F2242 == 0) {
         __builtin_memcpy((u8*)&D_800EFA40, (u8*)(SPAD28 + 0x1400), 0x200);
-        func_8002B410(&D_800F0C40, &D_800EFA40, 0x100, D_800F2244, 0x60);
+        func_8002B410(&D_800F0C40, &D_800EFA40, 0x100, D_800F2244,
+                      ROCK_21_800E9864_FADE_LEVEL);
         load_palette(0xA0, &D_800F0C40, 0x10);
         background_objects[2].x_pos.u.hi = 0x800;
         background_objects[2].unk4C = 1;
@@ -173,13 +185,16 @@ extern s16 D_800F2242;
 extern s16 D_800F2244;
 
 void func_800EA1A0(u8* arg0) {
-    func_8002B410(&D_800EE840, &D_800ED640, 0x100, ++D_800F2242, 0x60);
+    func_8002B410(&D_800EE840, &D_800ED640, 0x100, ++D_800F2242,
+                  ROCK_21_800E9864_FADE_LEVEL);
     load_palette(0x90, &D_800EE840, 0x10);
-    func_8002B410(&D_800F0C40, &D_800EFA40, 0x100, --D_800F2244, 0x60);
+    func_8002B410(&D_800F0C40, &D_800EFA40, 0x100, --D_800F2244,
+                  ROCK_21_800E9864_FADE_LEVEL);
     load_palette(0xA0, &D_800F0C40, 0x10);
     if (D_800F2244 == 0) {
         __builtin_memcpy((u8*)&D_800ED640, (u8*)(SPAD28 + 0x1600), 0x200);
-        func_8002B410(&D_800EE840, &D_800ED640, 0x100, D_800F2242, 0x60);
+        func_8002B410(&D_800EE840, &D_800ED640, 0x100, D_800F2242,
+                      ROCK_21_800E9864_FADE_LEVEL);
         load_palette(0xB0, &D_800EE840, 0x10);
         background_objects[1].x_pos.u.hi = 0xA00;
         background_objects[1].unk4C = 1;
@@ -204,13 +219,16 @@ extern s16 D_800F2242;
 extern s16 D_800F2244;
 
 void func_800EA3A8(u8* arg0) {
-    func_8002B410(&D_800F0C40, &D_800EFA40, 0x100, ++D_800F2244, 0x60);
+    func_8002B410(&D_800F0C40, &D_800EFA40, 0x100, ++D_800F2244,
+                  ROCK_21_800E9864_FADE_LEVEL);
     load_palette(0xA0, &D_800F0C40, 0x10);
-    func_8002B410(&D_800EE840, &D_800ED640, 0x100, --D_800F2242, 0x60);
+    func_8002B410(&D_800EE840, &D_800ED640, 0x100, --D_800F2242,
+                  ROCK_21_800E9864_FADE_LEVEL);
     load_palette(0xB0, &D_800EE840, 0x10);
     if (D_800F2242 == 0) {
         __builtin_memcpy((u8*)&D_800EFA40, (u8*)(SPAD28 + 0x1800), 0x200);
-        func_8002B410(&D_800F0C40, &D_800EFA40, 0x100, D_800F2244, 0x60);
+        func_8002B410(&D_800F0C40, &D_800EFA40, 0x100, D_800F2244,
+                      ROCK_21_800E9864_FADE_LEVEL);
         load_palette(0xC0, &D_800F0C40, 0x10);
         background_objects[2].x_pos.u.hi = 0xC00;
         background_objects[2].unk4C = 1;
@@ -233,9 +251,11 @@ extern s16 D_800F2242;
 extern s16 D_800F2244;
 
 void func_800EA5A4(u8* arg0) {
-    func_8002B410(&D_800EE840, &D_800ED640, 0x100, ++D_800F2242, 0x60);
+    func_8002B410(&D_800EE840, &D_800ED640, 0x100, ++D_800F2242,
+                  ROCK_21_800E9864_FADE_LEVEL);
     load_palette(0xB0, &D_800EE840, 0x10);
-    func_8002B410(&D_800F0C40, &D_800EFA40, 0x100, --D_800F2244, 0x60);
+    func_8002B410(&D_800F0C40, &D_800EFA40, 0x100, --D_800F2244,
+                  ROCK_21_800E9864_FADE_LEVEL);
     load_palette(0xC0, &D_800F0C40, 0x10);
     if (D_800F2244 == 0) {
         background_objects[1].x_pos.u.hi = 0xE00;
@@ -258,7 +278,7 @@ extern s16 D_800F2240;
 void func_800EA6A4(u8* arg0) {
     s32 flag;
 
-    if ((*(s16*)(arg0 + 4))++ >= 0x1E) {
+    if ((*(s16*)(arg0 + 4))++ >= FRAMES_PER_SECOND / 2) {
         *(s16*)(arg0 + 4) = 0;
         flag = 1;
     } else {
@@ -268,7 +288,8 @@ void func_800EA6A4(u8* arg0) {
         s32 i;
 
         D_800F2240 = 0;
-        func_8002B410(&D_800ED440, &D_800ED240, 0x10, 0, 0x60);
+        func_8002B410(&D_800ED440, &D_800ED240, 0x10, 0,
+                      ROCK_21_800E9864_FADE_LEVEL);
         load_palette(0x60, &D_800ED440, 0x10);
         for (i = 0; i < 0x10; i++) {
             ((u16*)&D_800ED440)[i] = ((u16*)&D_800ED240)[i] & 0x7FFF;
@@ -367,7 +388,8 @@ void func_800EB844(u8* arg0) {
     s32 i;
 
     D_800F2240--;
-    func_8002B410(&D_800ED440, &D_800ED240, 0x10, D_800F2240, 0x60);
+    func_8002B410(&D_800ED440, &D_800ED240, 0x10, D_800F2240,
+                  ROCK_21_800E9864_FADE_LEVEL);
     load_palette(0x60, &D_800ED440, 1);
     if (D_800F2240 == 0) {
         dst = (u16*)&D_800ED440;
@@ -385,7 +407,7 @@ void func_800EB844(u8* arg0) {
 extern s8 D_800971FB;
 
 static inline s32 func_800EB928_tick(u8* p) {
-    if ((*(s16*)(p + 4))++ >= 0x186) {
+    if ((*(s16*)(p + 4))++ >= 13 * FRAMES_PER_SECOND / 2) {
         *(s16*)(p + 4) = 0;
         return 1;
     }
@@ -409,7 +431,8 @@ extern M2C_UNK D_800EE840;
 extern s16 D_800F2242;
 
 void func_800EB97C(void* arg0) {
-    func_8002B410(&D_800EE840, &D_800ED640, 0x100, --D_800F2242, 0x60);
+    func_8002B410(&D_800EE840, &D_800ED640, 0x100, --D_800F2242,
+                  ROCK_21_800E9864_FADE_LEVEL);
     load_palette(0x70, &D_800EE840, 0x10);
     if (D_800F2242 == 0) {
         *((u8*)arg0 + 1) += 1;
@@ -430,14 +453,14 @@ void func_800EBA18(void* self) {
     s32 done;
     u16 t;
 
-    if ((u32)(F(u16, 4) - 0x1E) >= 0x385U) {
+    if ((u32)(F(u16, 4) - 0x1E) >= ROCK_21_800EBA18_SHOW_SPAN) {
         background_objects[0].unk3 = 0;
     } else {
         background_objects[0].unk3 = 1;
     }
     t = F(u16, 4);
     F(u16, 4) = t + 1;
-    if ((s16)t >= 0x3C0) {
+    if ((s16)t >= 16 * FRAMES_PER_SECOND) {
         F(u16, 4) = 0;
         done = 1;
     } else {
@@ -470,7 +493,7 @@ void func_800EBB44(void* self) {
 
     t = F(u16, 4);
     F(u16, 4) = t + 1;
-    if ((s16)t >= 0x1E) {
+    if ((s16)t >= FRAMES_PER_SECOND / 2) {
         F(u16, 4) = 0;
         done = 1;
     } else {
@@ -500,14 +523,14 @@ void func_800EBBB0(void* self) {
     s32 done;
     u16 t;
 
-    if ((u32)(F(u16, 4) - 0x1E) >= 0x385U) {
+    if ((u32)(F(u16, 4) - 0x1E) >= ROCK_21_800EBA18_SHOW_SPAN) {
         background_objects[0].unk3 = 0;
     } else {
         background_objects[0].unk3 = 1;
     }
     t = F(u16, 4);
     F(u16, 4) = t + 1;
-    if ((s16)t >= 0x3C0) {
+    if ((s16)t >= 16 * FRAMES_PER_SECOND) {
         F(u16, 4) = 0;
         done = 1;
     } else {
@@ -542,7 +565,7 @@ void func_800EBCDC(void* arg0) {
 
     temp_v0 = M2C_FIELD(arg0, u16*, 4);
     M2C_FIELD(arg0, u16*, 4) = temp_v0 + 1;
-    if ((s16)temp_v0 >= 0x1E) {
+    if ((s16)temp_v0 >= FRAMES_PER_SECOND / 2) {
         M2C_FIELD(arg0, u16*, 4) = 0;
         var_v0 = 1;
     } else {
@@ -568,14 +591,14 @@ void func_800EBD48(void* arg0) {
     s32 var_v0;
     u16 temp_v0;
 
-    if ((u32)(M2C_FIELD(arg0, u16*, 4) - 0x1E) >= 0x385U) {
+    if ((u32)(M2C_FIELD(arg0, u16*, 4) - 0x1E) >= ROCK_21_800EBA18_SHOW_SPAN) {
         background_objects[0].unk3 = 0;
     } else {
         background_objects[0].unk3 = 1;
     }
     temp_v0 = M2C_FIELD(arg0, u16*, 4);
     M2C_FIELD(arg0, u16*, 4) = temp_v0 + 1;
-    if ((s16)temp_v0 >= 0x3C0) {
+    if ((s16)temp_v0 >= 16 * FRAMES_PER_SECOND) {
         M2C_FIELD(arg0, u16*, 4) = 0;
         var_v0 = 1;
     } else {
@@ -610,7 +633,7 @@ void func_800EBE74(void* self) {
 
     t = F(u16, 4);
     F(u16, 4) = t + 1;
-    if ((s16)t >= 0x1E) {
+    if ((s16)t >= FRAMES_PER_SECOND / 2) {
         F(u16, 4) = 0;
         done = 1;
     } else {
@@ -638,14 +661,14 @@ void func_800EBEE0(void* arg0) {
     s32 var_v0;
     u16 temp_v0;
 
-    if ((u32)(M2C_FIELD(arg0, u16*, 4) - 0x1E) >= 0x385U) {
+    if ((u32)(M2C_FIELD(arg0, u16*, 4) - 0x1E) >= ROCK_21_800EBA18_SHOW_SPAN) {
         background_objects[0].unk3 = 0;
     } else {
         background_objects[0].unk3 = 1;
     }
     temp_v0 = M2C_FIELD(arg0, u16*, 4);
     M2C_FIELD(arg0, u16*, 4) = temp_v0 + 1;
-    if ((s16)temp_v0 >= 0x3C0) {
+    if ((s16)temp_v0 >= 16 * FRAMES_PER_SECOND) {
         M2C_FIELD(arg0, u16*, 4) = 0;
         var_v0 = 1;
     } else {
@@ -680,7 +703,7 @@ void func_800EC00C(void* self) {
 
     t = F(u16, 4);
     F(u16, 4) = t + 1;
-    if ((s16)t >= 0x1E) {
+    if ((s16)t >= FRAMES_PER_SECOND / 2) {
         F(u16, 4) = 0;
         done = 1;
     } else {
@@ -710,14 +733,14 @@ void func_800EC078(void* self) {
     s32 done;
     u16 t;
 
-    if ((u32)(F(u16, 4) - 0x1E) >= 0x385U) {
+    if ((u32)(F(u16, 4) - 0x1E) >= ROCK_21_800EBA18_SHOW_SPAN) {
         background_objects[0].unk3 = 0;
     } else {
         background_objects[0].unk3 = 1;
     }
     t = F(u16, 4);
     F(u16, 4) = t + 1;
-    if ((s16)t >= 0x3C0) {
+    if ((s16)t >= 16 * FRAMES_PER_SECOND) {
         F(u16, 4) = 0;
         done = 1;
     } else {
@@ -752,14 +775,14 @@ void func_800EC1A4(void* self) {
     s32 done;
     u16 t;
 
-    if ((u32)(F(u16, 4) - 0x1E) >= 0x385U) {
+    if ((u32)(F(u16, 4) - 0x1E) >= ROCK_21_800EBA18_SHOW_SPAN) {
         background_objects[0].unk3 = 0;
     } else {
         background_objects[0].unk3 = 1;
     }
     t = F(u16, 4);
     F(u16, 4) = t + 1;
-    if ((s16)t >= 0x3C0) {
+    if ((s16)t >= 16 * FRAMES_PER_SECOND) {
         F(u16, 4) = 0;
         done = 1;
     } else {
@@ -789,14 +812,14 @@ void func_800EC240(void* self) {
     s32 done;
     u16 t;
 
-    if ((u32)(F(u16, 4) - 0x1E) >= 0x385U) {
+    if ((u32)(F(u16, 4) - 0x1E) >= ROCK_21_800EBA18_SHOW_SPAN) {
         background_objects[0].unk3 = 0;
     } else {
         background_objects[0].unk3 = 1;
     }
     t = F(u16, 4);
     F(u16, 4) = t + 1;
-    if ((s16)t >= 0x3C0) {
+    if ((s16)t >= 16 * FRAMES_PER_SECOND) {
         F(u16, 4) = 0;
         done = 1;
     } else {
@@ -830,9 +853,11 @@ extern s16 D_800F2242;
 extern s16 D_800F2244;
 
 void func_800EC36C(u8* arg0) {
-    func_8002B410(&D_800F0C40, &D_800EFA40, 0x100, ++D_800F2244, 0x60);
+    func_8002B410(&D_800F0C40, &D_800EFA40, 0x100, ++D_800F2244,
+                  ROCK_21_800E9864_FADE_LEVEL);
     load_palette(0xC0, &D_800F0C40, 0x10);
-    func_8002B410(&D_800F2040, &D_800F1E40, 0x10, --D_800F2242, 0x60);
+    func_8002B410(&D_800F2040, &D_800F1E40, 0x10, --D_800F2242,
+                  ROCK_21_800E9864_FADE_LEVEL);
     load_palette(0x61, &D_800F2040, 1);
     if (D_800F2242 == 0) {
         arg0[1]++;
@@ -849,7 +874,7 @@ void func_800EC458(void* arg0) {
 
     temp_v0 = M2C_FIELD(arg0, u16*, 4);
     M2C_FIELD(arg0, u16*, 4) = (u16)(temp_v0 + 1);
-    if ((s16)temp_v0 >= 0x438) {
+    if ((s16)temp_v0 >= 18 * FRAMES_PER_SECOND) {
         M2C_FIELD(arg0, u16*, 4) = 0U;
         var_v0 = 1;
     } else {
@@ -870,9 +895,10 @@ extern M2C_UNK D_800F2040;
 extern s16 D_800F2242;
 
 void func_800EC4A8(u8* arg0) {
-    func_8002B410(&D_800F2040, &D_800F1E40, 0x10, ++D_800F2242, 0x60);
+    func_8002B410(&D_800F2040, &D_800F1E40, 0x10, ++D_800F2242,
+                  ROCK_21_800E9864_FADE_LEVEL);
     load_palette(0x61, &D_800F2040, 1);
-    if (D_800F2242 == 0x60) {
+    if (D_800F2242 == ROCK_21_800E9864_FADE_LEVEL) {
         arg0[1]++;
     }
 }
@@ -891,7 +917,7 @@ void func_800EC54C(void* arg0) {
 
     temp_v0 = M2C_FIELD(arg0, u16*, 4);
     M2C_FIELD(arg0, u16*, 4) = (u16)(temp_v0 + 1);
-    if ((s16)temp_v0 >= 0x78) {
+    if ((s16)temp_v0 >= 2 * FRAMES_PER_SECOND) {
         M2C_FIELD(arg0, u16*, 4) = 0U;
         var_v0 = 1;
     } else {
@@ -924,7 +950,7 @@ void func_800EC5E8(void* arg0) {
 
     temp_v0 = M2C_FIELD(arg0, u16*, 4);
     M2C_FIELD(arg0, u16*, 4) = (u16)(temp_v0 + 1);
-    if ((s16)temp_v0 >= 0x28) {
+    if ((s16)temp_v0 >= ROCK_21_800EC5E8_TIMER) {
         M2C_FIELD(arg0, u16*, 4) = 0U;
         var_v0 = 1;
     } else {
@@ -957,7 +983,7 @@ void func_800EC684(void* arg0) {
 
     temp_v0 = M2C_FIELD(arg0, u16*, 4);
     M2C_FIELD(arg0, u16*, 4) = (u16)(temp_v0 + 1);
-    if ((s16)temp_v0 >= 0x28) {
+    if ((s16)temp_v0 >= ROCK_21_800EC5E8_TIMER) {
         M2C_FIELD(arg0, u16*, 4) = 0U;
         var_v0 = 1;
     } else {
@@ -989,7 +1015,7 @@ void func_800EC724(void* arg0) {
 
     temp_v0 = M2C_FIELD(arg0, u16*, 4);
     M2C_FIELD(arg0, u16*, 4) = (u16)(temp_v0 + 1);
-    if ((s16)temp_v0 >= 0x28) {
+    if ((s16)temp_v0 >= ROCK_21_800EC5E8_TIMER) {
         M2C_FIELD(arg0, u16*, 4) = 0U;
         var_v0 = 1;
     } else {
@@ -1021,7 +1047,7 @@ void func_800EC7C4(void* arg0) {
 
     temp_v0 = M2C_FIELD(arg0, u16*, 4);
     M2C_FIELD(arg0, u16*, 4) = (u16)(temp_v0 + 1);
-    if ((s16)temp_v0 >= 0x28) {
+    if ((s16)temp_v0 >= ROCK_21_800EC5E8_TIMER) {
         M2C_FIELD(arg0, u16*, 4) = 0U;
         var_v0 = 1;
     } else {
@@ -1054,7 +1080,7 @@ void func_800EC864(void* arg0) {
     if (M2C_FIELD(arg0, u8*, 0x5F) & 0x30) {
         temp_v0 = M2C_FIELD(arg0, u16*, 4);
         M2C_FIELD(arg0, u16*, 4) = (u16)(temp_v0 + 1);
-        if ((s16)temp_v0 >= 0x28) {
+        if ((s16)temp_v0 >= ROCK_21_800EC5E8_TIMER) {
             M2C_FIELD(arg0, u16*, 4) = 0U;
             var_v0 = 1;
         } else {

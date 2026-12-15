@@ -26,7 +26,7 @@ extern u8 D_800CF978[];
 
 void SetDispMask(int);
 #define M2C_UNK s32
-M2C_UNK end_task_slot(M2C_UNK arg0);
+M2C_UNK close_game_thread(M2C_UNK arg0);
 void func_800133A0(void);
 void func_80013788(void) {
     u8* tile;

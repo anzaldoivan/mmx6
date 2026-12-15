@@ -11,7 +11,7 @@
 #define H(p, o) M2C_FIELD(p, u16*, o)
 
 void* alloc_class4_slot();
-M2C_UNK clear_object_slot();
+s32 ZeroObjectState();
 extern struct X4_EngineObj g_playthrough_state;
 extern u8 D_800F5990[];
 
@@ -29,5 +29,5 @@ void func_800ED950(s32 arg0) {
         H(temp_v0, 0xE) =
             *(u16*)(D_800F5990 + (M2C_FIELD(e, s8*, 0x2F) * 4) + 2);
     }
-    clear_object_slot(arg0);
+    ZeroObjectState(arg0);
 }

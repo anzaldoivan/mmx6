@@ -4,9 +4,9 @@
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK silence_sound(M2C_UNK, M2C_UNK);
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 play_sound();
+M2C_UNK stop_sound(M2C_UNK, M2C_UNK);
+s32 set_animation();
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
 s32 func_80030ECC();
 s32 check_enemy_hits(void*);
@@ -24,7 +24,7 @@ extern void (*D_800FB850[])(void*);
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 s32 func_8002A47C(s32);
 void* func_8002C458();
 s32 random_byte();

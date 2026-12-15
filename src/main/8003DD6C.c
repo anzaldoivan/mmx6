@@ -1,5 +1,6 @@
 // prog main | system movement | range 0x8003DD6C-0x8003DF54
 #include "common.h"
+#include "mmx6/version.h"
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
 #include "mmx6/sound.h"
@@ -31,6 +32,7 @@ void func_8003DD6C(void* arg0) {
     if (D_800CCEEC != 0) {
         return;
     }
+#if VERSION >= VER_US
     k = self->action;
     if (k == 0x2D) {
         return;
@@ -44,6 +46,7 @@ void func_8003DD6C(void* arg0) {
     if (k == 0x4C) {
         return;
     }
+#endif
     a = self->input.buttons.held & 0x600;
     m = self->pressed_input & 0x600;
     if (a == 0x600 || m == 0x600) {

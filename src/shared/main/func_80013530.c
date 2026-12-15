@@ -25,7 +25,7 @@ extern u8 D_800CF978[];
 
 void SetDispMask(int);
 #define M2C_UNK s32
-M2C_UNK end_task_slot(M2C_UNK arg0);
+M2C_UNK close_game_thread(M2C_UNK arg0);
 void func_800133A0(void);
 void func_80013530(void) {
     u8* tile;
@@ -92,7 +92,7 @@ void func_80013530(void) {
             }
             e->transition.active = 0;
             ((s32(*)())func_800133A0)();
-            ((void (*)())end_task_slot)(3);
+            ((void (*)())close_game_thread)(3);
         } else {
             F1_SPD--;
         }

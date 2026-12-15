@@ -7,7 +7,7 @@ INCLUDE_ASM("rock_19/nonmatchings/E9860", D_800E9860);
 extern u16 D_800C4570;
 extern s32 D_800EA760[];
 
-s32 play_sound(s32, s32, void*);
+s32 play_sound();
 
 void func_800E9864(u8* arg0) {
     s32 i = (s32)arg0;
@@ -51,7 +51,7 @@ clear:
 extern u16 D_800C4570;
 extern s32 D_800EA760[];
 
-s32 play_sound(s32, s32, void*);
+s32 play_sound();
 
 void func_800E9958(s32 arg0) {
     switch (D_800EA760[arg0]) {
@@ -84,12 +84,13 @@ void func_800E9958(s32 arg0) {
 #include "common.h"
 #include "psyq/libgpu.h"
 #include "mmx6/globals.h"
+#include "mmx6/version_values.h"
 
 extern s32 D_800EA760[];
 
 void func_800133A0();
 s32 func_800139F4(s32);
-s32 play_sound(s32, s32, void*);
+s32 play_sound();
 void func_8001D218();
 void func_8001D25C(void);
 void func_800E9864(u8* arg0);
@@ -126,7 +127,7 @@ void func_800E9A50(u8* arg0) {
         arg0[0x5F] = 0x10;
         arg0[0x5E] = 5;
     }
-    if (g_pad1_buttons[2] & 0x840) {
+    if (g_pad1_buttons[2] & (0x800 | BUTTON_CONFIRM)) {
         arg0[1]++;
         ((void (*)(s32))func_800139F4)(8);
         play_sound(5, 1, 0);
@@ -139,7 +140,7 @@ void func_800E9A50(u8* arg0) {
             }
             arg0[0x5F] = 0x31;
         }
-    } else if (g_pad1_buttons[2] & 0x10) {
+    } else if (g_pad1_buttons[2] & BUTTON_CANCEL) {
         SetDispMask(0);
         func_8001D218();
         func_8001D25C();
@@ -155,7 +156,7 @@ void func_800E9A50(u8* arg0) {
 #undef D_800710D0
 
 // clang-format off
-INCLUDE_ASM("rock_19/nonmatchings/E9860", func_800E9C30);
+#include "../shared/rock_19/func_800E9C30.c"
 // clang-format on
 
 #include "common.h"
@@ -255,7 +256,7 @@ void func_800E9E60(u8* arg0) {
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 extern u8 D_800EA1B0[];
 extern u16 D_800EA1D0[][2];
 extern u8 D_800EA1F0[];
@@ -306,7 +307,7 @@ void func_800E9F14(void* arg0) {
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK animate_object(); /* extern */
+void animate_object(); /* extern */
 
 void func_800EA000(struct ObjectHeader* arg0) {
     if (D_800CCF08 == 0) {
@@ -321,7 +322,7 @@ void func_800EA000(struct ObjectHeader* arg0) {
 #include "mmx6/globals.h"
 #define M2C_UNK s32
 
-M2C_UNK animate_object();
+void animate_object();
 
 void func_800EA03C(s8* arg0) {
     s32 v = D_800CCF08;
@@ -356,10 +357,10 @@ void func_800EA03C(s8* arg0) {
 
 // clang-format off
 #define func_800EA5F0 func_800EA144
-#define func_8002CA14 func_8002C9B0
+#define despawn_object func_8002C9B0
 #include "../shared/rock_11/func_800EA5F0.c"
 #undef func_800EA5F0
-#undef func_8002CA14
+#undef despawn_object
 
 INCLUDE_ASM("rock_19/nonmatchings/E9860", func_800EA164);
 // clang-format on

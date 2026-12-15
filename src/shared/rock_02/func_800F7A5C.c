@@ -3,13 +3,12 @@
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 #define SPAD4C (*(u8**)0x1F80004C)
 
-M2C_UNK animate_object();
-M2C_UNK func_800F82C0();
+void animate_object();
+void func_800F82C0();
 extern u8 D_800FB810[];
 
 void func_800F7A5C(void* arg0) {
-    // !FAKE: depin: dropping it breaks the match (30/37)
-    register s32 t asm("$2");
+    s32 t;
     s32 c;
     u8 x;
 

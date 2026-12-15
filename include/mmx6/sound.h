@@ -7,8 +7,10 @@
 #include "common.h"
 #include "mmx6/x4.h"
 
-s32 play_sound(s32 a0, s32 a1, void* arg2);
+// defined s32 at src/main/sound/sound.c:12; the one spelling every src/ file uses: unprototyped, since shared
+// bodies wrote the third argument as void* in some units and int in others
+s32 play_sound();
 // Phase 2.6 T10.c1: hoisted from the movement files' own declarations
-void silence_sound(u8, u8);
+void stop_sound(u8, u8);
 
 #endif /* MMX6_SOUND_H */

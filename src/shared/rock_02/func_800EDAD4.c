@@ -2,8 +2,8 @@
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK animate_object();
-M2C_UNK apply_object_motion(void*);
+void animate_object();
+M2C_UNK apply_object_motion();
 
 void func_800EDAD4(struct X4_MainObj* self) {
     ((M2C_UNK(*)())animate_object)();

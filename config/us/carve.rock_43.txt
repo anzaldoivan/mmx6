@@ -1,0 +1,5 @@
+# config/us/carve.rock_43.txt -- carves of rock_43, written only by tools/mmx6/carve.py (config/segmentation.md).
+# jtbl <table_lo> <tu> | rodata <lo> <hi> <tu> | data <lo> <hi> <tu> | block <hi> | opt <tu> <vram> <newtu> [cflags...]
+block 0x800FA054
+rodata 0x800FA034 0x800FA054 FA000
+jtbl 0x800FA00C FA000

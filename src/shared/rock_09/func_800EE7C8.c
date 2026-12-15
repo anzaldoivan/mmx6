@@ -1,5 +1,5 @@
 #include "common.h"
-s32 set_animation(void*, s32);
+s32 set_animation();
 
 void func_800EE7C8(u8* arg0) {
     u8* p;

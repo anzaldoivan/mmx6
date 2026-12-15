@@ -4,9 +4,9 @@
 
 #define M2C_UNK s32
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK animate_object();
-M2C_UNK func_800F82C0();
+s32 play_sound();
+void animate_object();
+void func_800F82C0();
 
 void func_800F71A4(u8* arg0) {
     s32 t;

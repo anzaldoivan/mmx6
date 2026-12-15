@@ -12,8 +12,8 @@
 
 #include "mmx6/x4.h"
 
-M2C_UNK set_animation(void*, M2C_UNK);
-void func_8002CCB0(struct X4_BaseObj*, s32, s32);
+s32 set_animation();
+s32 func_8002CCB0();
 M2C_UNK func_8003D308(M2C_UNK, M2C_UNK);
 extern struct X4_PlayerObj g_Player;
 
@@ -49,7 +49,7 @@ extern void (*D_800F5F7C[])(s8*);
 #include "mmx6/globals.h"
 #include "mmx6/rock_08.h"
 
-M2C_UNK animate_object();
+void animate_object();
 void move_object();
 
 #include "../shared/rock_08/func_800F1F64.c"
@@ -103,39 +103,17 @@ void func_800F2038(void* arg0) {
 #include "mmx6/x4.h"
 #include "mmx6/rock_08.h"
 
-extern s32 animate_object();
+void animate_object();
 void move_object();
 
-void func_800F21A8(struct X4_AnimatedObj* arg0) {
-    u8 temp_v1;
-    // !FAKE: depin: dropping it breaks the match (37/39)
-    register s32 t asm("$2");
-
-    animate_object();
-    move_object(arg0);
-    if ((t = arg0->x_vel.val) > 0) {
-        if ((D_800F6AF8 + 0x6C0) >= arg0->x_pos.i.hi) {
-            return;
-        }
-    } else if (arg0->x_pos.i.hi >= (D_800F6AF8 + 0x740)) {
-        return;
-    }
-    temp_v1 = arg0->animation_step.fields.frame_index;
-    if (temp_v1 == 4) {
-        return;
-    }
-    if (temp_v1 == 5) {
-        return;
-    }
-    arg0->action_phase++;
-}
+#include "../shared/rock_08/func_800F21A8.c"
 
 #include "common.h"
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK set_animation(void*, M2C_UNK);
-M2C_UNK animate_object();
+s32 set_animation();
+void animate_object();
 void move_object();
 s32 random_byte();
 
@@ -176,8 +154,8 @@ extern void (*D_800F5FA0[])(void*);
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK set_animation(void*, M2C_UNK);
-M2C_UNK animate_object();
+s32 set_animation();
+void animate_object();
 
 void func_800F2334(void* arg0) {
     ((void (*)(void*, s32))set_animation)(arg0, 0);
@@ -193,8 +171,8 @@ void func_800F2334(void* arg0) {
 #define OUB(p, o) (*(u8*)((u8*)(p) + (o)))
 #define OH(p, o) (*(u16*)((u8*)(p) + (o)))
 
-s32 set_animation(void*, s32);
-M2C_UNK animate_object();
+s32 set_animation();
+void animate_object();
 
 void func_800F2378(void* arg0) {
     // !FAKE: depin: dropping it breaks the match (31/35)
@@ -229,37 +207,10 @@ void func_800F2378(void* arg0) {
 #define H(p, o) M2C_FIELD(p, s16*, o)
 #define UH(p, o) M2C_FIELD(p, u16*, o)
 
-M2C_UNK set_animation(void*, M2C_UNK);
-M2C_UNK animate_object();
+s32 set_animation();
+void animate_object();
 
-void func_800F24F0(void* arg0) {
-    animate_object();
-    {
-        // !FAKE: depin: dropping it breaks the match (29/33)
-        register s32 t asm("$2") = H(arg0, 0x7C);
-        if (t != 0) {
-            H(arg0, 0x7C)--;
-            return;
-        }
-    }
-    {
-        // !FAKE: depin: dropping it breaks the match (31/33)
-        register void* a asm("$4") = arg0;
-        if (SB(arg0, 0x89) != 0) {
-            SB(arg0, 0x89)--;
-            set_animation(a, 2);
-            {
-                // !FAKE: depin: dropping it breaks the match (30/33)
-                register s32 c asm("$2") = B(arg0, 0x6) - 1;
-                B(arg0, 0x6) = c;
-            }
-            return;
-        }
-    }
-    D_800F6AF0 = 0;
-    B(arg0, 0x5) = 2;
-    B(arg0, 0x6) = 0;
-}
+#include "../shared/rock_08/func_800F24F0.c"
 
 // clang-format off
 #define func_800F22D8 func_800F2574
@@ -272,7 +223,7 @@ void func_800F24F0(void* arg0) {
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 
 void func_800F25D0(void* arg0) {
     ((void (*)(void*, s32))set_animation)(arg0, 0);
@@ -293,34 +244,10 @@ void func_800F25D0(void* arg0) {
 #include "mmx6/rock_08.h"
 #define M2C_UNK s32
 
-M2C_UNK animate_object();
+void animate_object();
 void move_object();
 
-void func_800F2708(u8* arg0) {
-    // !FAKE: depin: dropping it breaks the match (42/44)
-    register s32 t asm("$2");
-
-    animate_object();
-    move_object(arg0);
-    t = *(s32*)(arg0 + 0x20);
-    if (t > 0) {
-        if (D_800F6AF8 + 0x880 < *(s16*)(arg0 + 0xA)) {
-            arg0[0x15] = 0;
-            if (*(s8*)(arg0 + 0x87) < 10) {
-                arg0[0x87]++;
-            }
-            arg0[5] = 3;
-            arg0[6] = 0;
-        }
-    } else if (*(s16*)(arg0 + 0xA) < D_800F6AF8 + 0x590) {
-        arg0[0x15] = 0x40;
-        if (*(s8*)(arg0 + 0x87) < 10) {
-            arg0[0x87]++;
-        }
-        arg0[5] = 3;
-        arg0[6] = 0;
-    }
-}
+#include "../shared/rock_08/func_800F2708.c"
 
 // clang-format off
 #define func_800F22D8 func_800F27B8
@@ -335,7 +262,7 @@ void func_800F2708(u8* arg0) {
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
-s32 set_animation(void*, s32);
+s32 set_animation();
 
 void func_800F2814(void* arg0) {
     s8 t;
@@ -430,7 +357,11 @@ extern struct X4_EngineObj g_playthrough_state;
 #include "../shared/rock_08/func_800F2B78.c"
 
 // clang-format off
-INCLUDE_ASM("rock_08/nonmatchings/E9860", func_800F2C24);
+#define func_800F53D0 func_800F2C24
+#define func_800F82C0 animate_object
+#include "../shared/rock_02/func_800F53D0.c"
+#undef func_800F53D0
+#undef func_800F82C0
 // clang-format on
 
 #include "../shared/rock_08/func_800F2C74.c"
@@ -442,34 +373,12 @@ INCLUDE_ASM("rock_08/nonmatchings/E9860", func_800F2C24);
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK animate_object();
+s32 play_sound();
+void animate_object();
 M2C_UNK func_8003D330();
 extern s8 D_800CCF5C;
 
-void func_800F2CDC(void* arg0) {
-    // !FAKE: depin: dropping it breaks the match (25/38)
-    register s32 a asm("$4");
-
-    animate_object();
-    {
-        // !FAKE: depin: dropping it breaks the match (33/38)
-        register s32 t asm("$2") = M2C_FIELD(arg0, u16*, 0x7E) - 1;
-        M2C_FIELD(arg0, s16*, 0x7E) = t;
-        if ((t << 16) == 0) {
-            play_sound(0, 0xE, 0);
-            M2C_FIELD(arg0, s16*, 0x7E) = 3;
-        }
-    }
-    if ((s8)++M2C_FIELD(arg0, u8*, 0x5C) == D_800CCF5C) {
-        a = M2C_FIELD(arg0, u8*, 0x86);
-        D_800F6AF0 = 0;
-        D_80097240 = a;
-        M2C_FIELD(arg0, u8*, 5) = 2;
-        M2C_FIELD(arg0, u8*, 6) = 0;
-        func_8003D330(a);
-    }
-}
+#include "../shared/rock_08/func_800F2CDC.c"
 
 #include "common.h"
 
@@ -485,14 +394,14 @@ void func_800F2D74(void) {
 #include "../shared/rock_08/func_800F2DB8.c"
 
 // clang-format off
-INCLUDE_ASM("rock_08/nonmatchings/E9860", func_800F2E10);
+INCLUDE_ASM("rock_08/nonmatchings/EF534", func_800F2E10);
 // clang-format on
 
 #include "common.h"
 
 #define M2C_UNK s32
 
-M2C_UNK animate_object(); /* extern */
+void animate_object(); /* extern */
 
 void func_800F2F04(void) {
     animate_object();
@@ -506,32 +415,14 @@ void func_800F2F04(void) {
 
 #define FX(p, type, off) (*(type*)((u8*)(p) + (off)))
 
-s32 set_animation(void*, s32);
-M2C_UNK animate_object();
+s32 set_animation();
+void animate_object();
 void func_800F32A8(struct X4_AnimatedObj* self);
 extern M2C_UNK D_8007433C;
 extern M2C_UNK D_800F5DE8;
 extern M2C_UNK D_800F5DEC;
 
-void func_800F2FA0(void* arg0) {
-
-    FX(arg0, u16, 0x7C) = FX(arg0, u16, 0x7C) + 1;
-    ((void (*)())animate_object)();
-    if (FX(arg0, s16, 0x7C) >= 0x29) {
-        if (FX(arg0, u16, 0x80) & 1) {
-            FX(arg0, u16, 0x80) = 0x3C;
-        } else {
-            FX(arg0, u16, 0x80) = 0x3B;
-        }
-        func_800F32A8(arg0);
-        ((void (*)(void*, s32))set_animation)(arg0, 0);
-        FX(arg0, s8, 0x5) = 3;
-        FX(arg0, s8, 0x6) = 0;
-        FX(arg0, void*, 0x50) = &D_800F5DE8;
-        FX(arg0, void*, 0x54) = &D_800F5DEC;
-        FX(arg0, void*, 0x58) = &D_8007433C;
-    }
-}
+#include "../shared/rock_08/func_800F2FA0.c"
 
 // clang-format off
 #define func_800F22D8 func_800F3048
@@ -549,7 +440,7 @@ void func_800F2FA0(void* arg0) {
 #include "mmx6/rock_08.h"
 #define M2C_UNK s32
 
-M2C_UNK animate_object();
+void animate_object();
 
 #include "../shared/rock_08/func_800F3130.c"
 
@@ -559,8 +450,8 @@ M2C_UNK animate_object();
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-s32 set_animation(void*, s32);
+s32 play_sound();
+s32 set_animation();
 s32 random_byte();
 
 void func_800F3230(void* arg0) {
@@ -597,10 +488,10 @@ void func_800F32D8(void* arg0) {
 
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_800F3334(void) {
-    clear_object_slot();
+    ZeroObjectState();
 }
 
 #include "../shared/rock_08/func_800F3354.c"
@@ -615,35 +506,10 @@ void func_800F3334(void) {
 #include "mmx6/rock_08.h"
 #define M2C_UNK s32
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 extern s16 D_800970AA;
 
-void func_800F341C(u8* arg0) {
-    s32 temp_a1;
-    s32 y;
-
-    y = *(s16*)(arg0 + 0xA) + 0x10;
-    temp_a1 = ((D_800970AA - y) << 0x10) / 40;
-    *(s32*)(arg0 + 0x28) = 0;
-    {
-        s32 k1 = 0x1400;
-        *(s32*)(arg0 + 0x2C) = k1;
-    }
-    {
-        // !FAKE: depin: dropping it breaks the match (36/42)
-        register s32 k2 asm("$2") = 0x28000;
-        *(s32*)(arg0 + 0x24) = k2;
-    }
-    *(s32*)(arg0 + 0x20) = temp_a1;
-    if (temp_a1 > 0) {
-        arg0[0x15] = 0x40;
-    } else {
-        arg0[0x15] = 0;
-    }
-    play_sound(2, 0x35, arg0);
-    D_800F6AF2 = 0;
-    arg0[6] = arg0[6] + 1;
-}
+#include "../shared/rock_08/func_800F341C.c"
 
 #define func_8003744C func_800F34C4
 #define D_80073C1C D_800F62C0
@@ -664,5 +530,5 @@ void func_800F341C(u8* arg0) {
 #include "../shared/rock_08/func_800F3678.c"
 
 // clang-format off
-INCLUDE_ASM("rock_08/nonmatchings/E9860", func_800F3710);
+INCLUDE_ASM("rock_08/nonmatchings/EF534", func_800F3710);
 // clang-format on

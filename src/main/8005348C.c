@@ -90,7 +90,7 @@ void func_80053620(struct X4_EffectObj* self) {
     }
 }
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/effects/effect_24_boss_warning.c:boss_warning_wait, AGPL-3.0; proven shared with X6 by exact signature ec91c859e783 (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/effects/effect_24_boss_warning.c:boss_warning_wait, AGPL-3.0; proven shared with X6 by exact signature ec91c859e783 (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 
@@ -100,7 +100,7 @@ void func_800536D0(struct X4_EffectObj* self) {
     }
 }
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/effects/effect_24_boss_warning.c:boss_warning_wait_tiles, AGPL-3.0; proven shared with X6 by exact signature f64138f8e32d (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/effects/effect_24_boss_warning.c:boss_warning_wait_tiles, AGPL-3.0; proven shared with X6 by exact signature f64138f8e32d (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 extern struct X4_EffectObj* D_800E4498[22];
@@ -113,7 +113,9 @@ void func_80053704(struct X4_EffectObj* self) {
     s32 expected;
 
     spawned = self->ext.effect_24.spawned_effect;
+
     if (spawned->id != 4 || *(u16*)spawned == 0x400) {
+
         index = 0;
         count = 0;
         expected = 1;
@@ -126,8 +128,8 @@ void func_80053704(struct X4_EffectObj* self) {
             entry++;
         } while (index < 0x16U);
         if (count == 0x16) {
-            self->ext.effect_24.unk1B = 0;
             self->unk5++;
+            self->ext.effect_24.unk1B = 0;
         }
     }
 }
@@ -144,7 +146,7 @@ void func_8005378C(struct X4_EffectObj* self) {
     }
 }
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/effects/effect_24_boss_warning.c:boss_warning_finish, AGPL-3.0; proven shared with X6 by exact signature 7ccb25922a7c (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/effects/effect_24_boss_warning.c:boss_warning_finish, AGPL-3.0; proven shared with X6 by exact signature 7ccb25922a7c (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 
@@ -155,11 +157,11 @@ void func_800537F0(struct X4_EffectObj* self) {
     }
 }
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/effects/effect_24_boss_warning.c:boss_warning_main, AGPL-3.0; proven shared with X6 by exact signature f335fb55e436 (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/effects/effect_24_boss_warning.c:boss_warning_main, AGPL-3.0; proven shared with X6 by exact signature f335fb55e436 (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 extern void (*D_8007ACE8[])(struct X4_EffectObj*);
-s32 play_sound(s32, s32, void*);
+s32 play_sound();
 
 void func_80053828(struct X4_EffectObj* self) {
     D_8007ACE8[self->unk5](self);
@@ -175,10 +177,10 @@ void func_80053828(struct X4_EffectObj* self) {
 
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_8005389C(void) {
-    ((M2C_UNK(*)())clear_object_slot)();
+    ((M2C_UNK(*)())ZeroObjectState)();
 }
 
 #include "common.h"
@@ -300,7 +302,7 @@ void func_80053A20(struct X4_BaseObj* self) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-s32 play_sound(s32 a0, s32 a1, void* arg2);
+s32 play_sound();
 struct X4_QuadObj* alloc_class6_slot(void);
 s32 random_byte();
 s32 func_8002D30C();
@@ -490,14 +492,14 @@ void func_80053FB8(void* arg0) {
 
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_80053FE4(void) {
     D_800CCEEC = 1;
-    ((M2C_UNK(*)())clear_object_slot)();
+    ((M2C_UNK(*)())ZeroObjectState)();
 }
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/effects/effect_27_teleport_intro.c:teleport_intro_spawn_quads, AGPL-3.0; proven shared with X6 by exact signature 6c6bde588dbe (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/effects/effect_27_teleport_intro.c:teleport_intro_spawn_quads, AGPL-3.0; proven shared with X6 by exact signature 6c6bde588dbe (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 #include "mmx6/system.h"
@@ -516,8 +518,8 @@ void func_8005400C(struct X4_EffectObj* self) {
             X4_quad->unk2 = 0;
             X4_quad->link.owner = self;
         }
-        self->unk5 = 1;
         self->ext.effect_27.unk14++;
+        self->unk5 = 1;
         return;
     case 1:
         var_i = 0;
@@ -593,10 +595,10 @@ void func_80054210(void* arg0) {
 
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_80054240(void) {
-    ((M2C_UNK(*)())clear_object_slot)();
+    ((M2C_UNK(*)())ZeroObjectState)();
 }
 
 void func_80054260(void) {

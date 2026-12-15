@@ -2,7 +2,7 @@
 #include "psyq/libgte.h"
 #define M2C_UNK s32
 
-M2C_UNK animate_object();
+void animate_object();
 void move_object();
 
 #define FU8(p, o) (*(u8*)((u8*)(p) + (o)))

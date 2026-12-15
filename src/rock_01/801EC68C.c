@@ -2,8 +2,8 @@
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK animate_object();
-s32 func_80039C40(void*);
+void animate_object();
+s32 player_check_dash_jump(void*);
 M2C_UNK player_set_animation_frame(void*, M2C_UNK, s8);
 M2C_UNK set_pose_size();
 void func_8003CD00(void* arg0);
@@ -25,7 +25,7 @@ void func_801EC68C(void* arg0) {
     }
     if (M2C_FIELD(arg0, s8*, 0xD3) == 0) {
         M2C_FIELD(arg0, u8*, 0x8E) = 0;
-        if (func_80039C40(arg0) != 0) {
+        if (player_check_dash_jump(arg0) != 0) {
             return;
         }
         M2C_FIELD(arg0, u8*, 0x8E) = 1;
@@ -42,7 +42,7 @@ void func_801EC68C(void* arg0) {
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK animate_object();
+void animate_object();
 s32 get_tile_attr_above(void*);
 M2C_UNK start_jump(void*);
 M2C_UNK func_801ECD54(void*, M2C_UNK);
@@ -88,7 +88,7 @@ void func_801EC76C(s8* p) {
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 M2C_UNK player_set_animation(void*, M2C_UNK);
 M2C_UNK player_clear_dash();
 M2C_UNK play_sound_unless_low_health(void*, M2C_UNK);
@@ -135,7 +135,7 @@ s32 check_shoenzan_input(void* arg0) {
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK animate_object();
+void animate_object();
 M2C_UNK end_dash(s32);
 void func_801ECE60(void* arg0);
 
@@ -163,7 +163,7 @@ M2C_UNK func_801EC95C(void* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK animate_object();
+void animate_object();
 M2C_UNK player_set_animation(void*, M2C_UNK);
 extern struct X4_EngineObj g_playthrough_state;
 

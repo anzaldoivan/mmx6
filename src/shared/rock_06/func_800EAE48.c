@@ -9,12 +9,12 @@
 
 s32 is_off_screen(void*, M2C_UNK, M2C_UNK);
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
-s32 func_8002F288();
+void func_8002F288();
 s32 func_80030ECC();
 s32 check_enemy_hits(void*);
 M2C_UNK func_800477E4(M2C_UNK, M2C_UNK*, void*);
 M2C_UNK func_80049E50(void*);
-void func_8004E654(struct X4_BaseObj* arg0, s8 arg1);
+void func_8004E654();
 void func_800EA704(struct X4_BaseObj* self);
 void func_800EA840(struct X4_BaseObj* self);
 void func_800EA9E0(struct X4_BaseObj* self);

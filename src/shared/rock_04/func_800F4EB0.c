@@ -2,9 +2,9 @@
 
 #define M2C_UNK s32
 
-M2C_UNK start_pad_vibration(M2C_UNK);        /* extern */
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*); /* extern */
-M2C_UNK apply_object_motion();               /* extern */
+M2C_UNK start_pad_vibration(M2C_UNK); /* extern */
+s32 play_sound();                     /* extern */
+M2C_UNK apply_object_motion();        /* extern */
 
 void func_800F4EB0(u8* arg0) {
     ((void (*)(void*))apply_object_motion)(arg0);

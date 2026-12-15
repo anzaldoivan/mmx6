@@ -3,7 +3,11 @@
 #undef func_800E9D04
 
 // clang-format off
-INCLUDE_ASM("rock_17/nonmatchings/E9860", func_800E9EBC);
+#define func_800E9B68 func_800E9EBC
+#define func_800139A0 func_800139F4
+#include "../shared/rock_17/func_800E9B68.c"
+#undef func_800E9B68
+#undef func_800139A0
 // clang-format on
 
 #include "common.h"
@@ -50,10 +54,10 @@ void func_800E9F7C(u8* arg0) {
 
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_800E9FCC(void) {
-    clear_object_slot();
+    ZeroObjectState();
 }
 
 #define func_8003744C func_800E9FEC

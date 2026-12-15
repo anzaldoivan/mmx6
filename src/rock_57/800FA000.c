@@ -10,7 +10,7 @@ void stop_cd_audio();
 void func_8002048C(void);
 void func_800206C0(void);
 void func_800207D4(void);
-void run_text_box(void);
+void update_dialogue(void);
 void func_8002ACA8();
 void func_80025FB0();
 #include "mmx6/state.h"
@@ -28,7 +28,7 @@ void func_800FA004(s8* arg0) {
     func_8002048C();
     func_800206C0();
     func_800207D4();
-    run_text_box();
+    update_dialogue();
     func_8002ACA8();
     func_80025FB0();
 }

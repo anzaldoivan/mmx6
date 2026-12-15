@@ -1,8 +1,19 @@
 # config/us/carve.rock_24.txt -- carves of rock_24, written only by tools/mmx6/carve.py (config/segmentation.md).
-# jtbl <table_lo> <tu> | rodata <lo> <hi> <tu> | block <hi> | opt <tu> <vram> <newtu> [cflags...]
+# jtbl <table_lo> <tu> | rodata <lo> <hi> <tu> | data <lo> <hi> <tu> | block <hi> | opt <tu> <vram> <newtu> [cflags...]
 block 0x800E9B40
-rodata 0x800E99B0 0x800E9A08 E9860
-rodata 0x800E9A08 0x800E9A60 E9860
-rodata 0x800E9A60 0x800E9A78 E9860
-rodata 0x800E9A78 0x800E9AD0 E9860
-rodata 0x800E9AD0 0x800E9B24 E9860
+rodata 0x800E9958 0x800E99AC F0A24
+rodata 0x800E99B0 0x800E9A08 F0A24
+rodata 0x800E9A08 0x800E9A60 F0A24
+rodata 0x800E9A60 0x800E9A78 F0A24
+rodata 0x800E9A78 0x800E9AD0 F0A24
+rodata 0x800E9AD0 0x800E9B28 F0A24
+rodata 0x800E98C8 0x800E9958 F0A24
+rodata 0x800E9B28 0x800E9B40 F0A24
+opt E9860 0x800F0A24 F0A24
+jtbl 0x800E98A4 E9860
+data 0x800E98B8 0x800E98BC E9860
+data 0x800E98BC 0x800E98C0 E9860
+data 0x800E98C0 0x800E98C4 E9860
+data 0x800E99AC 0x800E99B0 F0A24
+jtbl 0x800E9864 E9860
+jtbl 0x800E9884 E9860

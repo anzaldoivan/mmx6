@@ -27,9 +27,9 @@ M2C_UNK func_8003F508(void* arg0, M2C_UNK arg1) {
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
 
-void silence_sound(u8, u8);
+void stop_sound(u8, u8);
 void player_load_weapon_palette(struct X4_PlayerObj* self);
-void clear_flash_palette(void* arg0);
+void player_clear_flash(void* arg0);
 extern struct X4_PlayerObj g_Player;
 
 M2C_UNK func_8003F58C(void) {
@@ -45,8 +45,8 @@ M2C_UNK func_8003F58C(void) {
             pl->special_charge_timer = 0;
         }
         if (!(*(s32*)&pl->charge_state[1] & 0xFFFF00)) {
-            silence_sound(1, 7);
-            clear_flash_palette(pl);
+            stop_sound(1, 7);
+            player_clear_flash(pl);
             pl->charge_state[0] = 0;
             pl->charge_state[1] = 0;
             pl->charge_timer = 0;

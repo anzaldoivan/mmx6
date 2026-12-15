@@ -69,6 +69,7 @@ import dumps  # noqa: E402  (the C rule's dry-run recipe)
 import gate  # noqa: E402  (declsync_fix, cast_fix, decls: --decls' v1; imported, never bank.py run)
 import probe  # noqa: E402
 from paths import BUILD, ASM, prog_key  # noqa: E402  (the version axis, 3.3 T37)
+from ledger import stage  # noqa: E402  (col 7 `<stage>[~<cause>]`, T20)
 
 CORPUS = probe.CORPUS
 JSONL = f"{BUILD}/scaffold/scaffold.jsonl"
@@ -312,7 +313,7 @@ def undrawn(ledger):
     with open(ledger) as f:
         for line in f:
             c = line.rstrip("\n").split("\t")
-            if len(c) >= 7 and c[6] == "undrawn":
+            if len(c) >= 7 and stage(c[6]) == "undrawn":
                 out.add((c[0], int(c[1], 16)))
     return out
 

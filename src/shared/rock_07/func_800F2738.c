@@ -7,7 +7,7 @@
 #define H(p, o) M2C_FIELD(p, s16*, o)
 #define W(p, o) M2C_FIELD(p, s32*, o)
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 void move_object();
 
 void func_800F2738(void* arg0) {

@@ -79,7 +79,7 @@ void func_80037BC4(void* arg0) {
 
 #define M2C_UNK s32
 
-// 0x80037C74 func_80037C74: phase 0 runs func_80037CB4, later phases func_80037D68.
+// 0x80037C74 func_80037C74: phase 0 runs func_80037CB4, later phases player_capsule_fall.
 // basis: none
 // callers: update_player
 // dispatch: player_action_handlers[action 19] in update_player
@@ -89,7 +89,7 @@ void func_80037C74(void* arg0) {
         func_80037CB4();
         return;
     }
-    func_80037D68();
+    player_capsule_fall();
 }
 
 #include "common.h"
@@ -136,14 +136,14 @@ void func_80037CB4(void* arg0) {
 
 #define M2C_UNK s32
 
-M2C_UNK animate_object();
+void animate_object();
 s32 apply_player_motion(void* arg);
 
-// 0x80037D68 func_80037D68: action 19 phase 1+: lands on the floor flag, else animates and moves.
-// basis: none
+// 0x80037D68 player_capsule_fall: action 19 phase 1+: lands on the floor flag, else animates and moves.
+// basis: x4 81153ad95149
 // callers: none known
 // unnamed callers: func_80037C74 (action 19 phase 1+)
-void func_80037D68(void* arg0) {
+void player_capsule_fall(void* arg0) {
     struct X4_PlayerObj* self = arg0;
 
     if (self->latched_collision_flags & 8) {

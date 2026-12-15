@@ -11,7 +11,8 @@
                           fresh badge; check names only the stale one; a planted git tree with one two-function role
                           file (src/<prog>/<system>/, beside an INCLUDE_ASM stub; file state `stubs`) counts 1
                           finished, 1 matched of 3 functions; a fixture map parses to its counts; a planted stale
-                          snapshot row and a planted stale data badge are named. Ends `BADGES CONTROL OK` rc 0.
+                          snapshot row and a planted stale data badge are named; planted jp version-only
+                          units get their program's category. Ends `BADGES CONTROL OK` rc 0.
 
 Badges (each `{"schemaVersion": 1, "label", "message", "color"}` + newline)
   functions        named function symbols over all function symbols of config/us/symbols.*.txt (renamecov's parser).
@@ -25,7 +26,9 @@ Badges (each `{"schemaVersion": 1, "label", "message", "color"}` + newline)
                    File-scope debt (psxd_floor SCOPE: externs, a placeholder file name) is the file's, not a
                    function's. Message `<finished> / <matched> of <total>`, colour by finished share.
   debt-<cat>       cat in main, rock, sdk: pin, barrier, goto and placeholder counts summed over the cat's C files.
-                   A unit file takes its category from gen_objdiff.collect(). Any other C file takes the categories
+                   A unit file takes its category from gen_objdiff.collect(); a version-only unit (a `c` subsegment
+                   of config/<v>/<prog>.yaml, v != us, src no US unit has) its program's (main.yaml main, rock_* rock).
+                   Any other C file takes the categories
                    of the units that include it, transitively, once per category. A debt-bearing file with none fails.
                    src/probes/ (planted probe copies, no unit) stays out of the debt badges, in the finished total.
   data-main, data-rock  from config/us/data_bytes.tsv (numbers only; no build needed): C bytes over all bytes of
@@ -279,11 +282,13 @@ def function_states(states, tree):
 
 
 def unit_categories():
-    """{src path: category} of the C units, from gen_objdiff.collect() (run from the repo root)."""
+    """{src path: category} of the C units, from gen_objdiff.collect() (run from the repo root), then the
+    version-only units (version_categories)."""
+    god = load_gen_objdiff()
     here = os.getcwd()
     os.chdir(ROOT)
     try:
-        units, _ = load_gen_objdiff().collect()
+        units, _ = god.collect()
     finally:
         os.chdir(here)
     out = {}
@@ -293,6 +298,25 @@ def unit_categories():
             if len(cat) != 1:
                 raise Fail("unit %s: categories %s hold not exactly one of %s" % (u["src"], u["cats"], ",".join(CATS)))
             out[u["src"]] = cat[0]
+    for src, cat in version_categories(ROOT, set(out), god).items():
+        out.setdefault(src, cat)
+    return out
+
+
+def version_categories(root, us_srcs, god):
+    """{src: category} of the version-only C units: a `c` subsegment of config/<v>/<prog>.yaml (v a
+    config/versions.tsv row other than CONFIG_V's) whose src/<prog>/<name>.c no US unit has. The category is the
+    program's, as gen_objdiff.collect maps it: the EXE program (main.yaml) -> main, a rock_* overlay -> rock."""
+    out = {}
+    rows = [ln.split("\t") for ln in (root / "config/versions.tsv").read_text().splitlines()
+            if ln.strip() and not ln.startswith("#")][1:]
+    for v in sorted(r[0] for r in rows if "config/" + r[0] != CONFIG_V):
+        for y in sorted((root / "config" / v).glob("*.yaml")):
+            prog = y.name[:-5]
+            for name, kind, _, _ in god.units_of(str(y)):
+                src = f"src/{prog}/{name}.c"
+                if kind == "c" and src not in us_srcs:
+                    out.setdefault(src, "main" if prog == god.EXE else "rock")
     return out
 
 
@@ -487,6 +511,18 @@ def selftest():
             return 1
         if json.loads(data["data-main"])["message"] != "28/124 bytes (22.6%)":
             print("BADGES CONTROL FAIL data message %s" % json.loads(data["data-main"])["message"])
+            return 1
+        vr = tmp / "ver"                             # version-only units take their program's category
+        (vr / "config" / "jp").mkdir(parents=True)
+        (vr / "config/versions.tsv").write_text("# planted\nversion\tserial\ttriple\nus\tS\tT\njp\tS\tT\n")
+        yaml = ("  - name: p\n    start: 0x800\n    vram: 0x80010000\n    subsegments:\n      # BEGIN generated\n"
+                "      - [0x800, c, known]\n      - [0x900, c, %s]\n      - [0xA00, asm, a]\n      # END generated\n"
+                "  - [0xB00]\n")
+        (vr / "config" / "jp" / "main.yaml").write_text(yaml % "func_jp_1")
+        (vr / "config" / "jp" / "rock_03.yaml").write_text(yaml % "jp_r")
+        got = version_categories(vr, {"src/main/known.c", "src/rock_03/known.c"}, load_gen_objdiff())
+        if got != {"src/main/func_jp_1.c": "main", "src/rock_03/jp_r.c": "rock"}:
+            print("BADGES CONTROL FAIL version-only units %s" % got)
             return 1
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

@@ -18,7 +18,7 @@ void func_800E9A60(struct X4_VisualObj* arg0, struct X4_PlayerObj* arg1);
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 #define SPAD20 (*(s32**)0x1F800020)
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 s32 func_8002A47C(s32);
 extern u32* D_80095098;
 extern s32 D_800F62B0;

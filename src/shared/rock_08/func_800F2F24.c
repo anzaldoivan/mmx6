@@ -3,9 +3,9 @@
 #define M2C_UNK s32
 
 M2C_UNK start_pad_vibration(M2C_UNK);
-M2C_UNK animate_object();
+void animate_object();
 M2C_UNK func_80029478(M2C_UNK, M2C_UNK, M2C_UNK);
-M2C_UNK apply_object_motion(s32);
+M2C_UNK apply_object_motion();
 
 void func_800F2F24(s8* arg0) {
     animate_object();

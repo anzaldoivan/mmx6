@@ -56,6 +56,7 @@ import cards  # noqa: E402
 import cookbook_check  # noqa: E402
 import journal  # noqa: E402
 import probe  # noqa: E402
+from ledger import stage  # noqa: E402  (col 7 `<stage>[~<cause>]`, T20)
 from paths import BUILD, prog_key  # noqa: E402  (the version axis, 3.3 T37)
 
 SELFTEST = ".run/harvest-selftest"
@@ -294,7 +295,7 @@ def sweep_cmd(camp, sid, wave, say, root="waves/sweeps"):
         targets[r["pv"]] = r
     targets = {pv: r["draft"] for pv, r in targets.items() if r["label"] == mod.LABEL and os.path.isfile(r["draft"])}
     for f in ledger_rows(camp):
-        if f[6] == f"plateau:{mod.LABEL}" and f[5] != "m2c" and os.path.isfile(f[5]):
+        if stage(f[6]) == f"plateau:{mod.LABEL}" and f[5] != "m2c" and os.path.isfile(f[5]):
             try:
                 targets[f"{f[0]}:0x{int(f[1], 16):08X}"] = f[5]
             except ValueError:

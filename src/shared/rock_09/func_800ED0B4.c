@@ -1,7 +1,7 @@
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 void move_object();
 
 #define F32(p, o) (*(s32*)((u8*)(p) + (o)))

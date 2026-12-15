@@ -1,0 +1,4 @@
+# symport: config/eu/symbols.rock_08.manual.txt -- manual rows for config/eu/symbols.rock_08.txt, kept by tools/mmx6/symport.py port.
+# symport: One row per key: <key> TAB <US value> TAB <EU value or -> TAB # <why>.
+# symport: Fill an EU value only from evidence. Then run symport.py port again.
+func_800EA820	0x800EA820	-	# rock_08 800EA820 in no run (a run's last word or end; its offset changes)

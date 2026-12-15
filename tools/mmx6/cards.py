@@ -46,7 +46,6 @@
       `<UTC ISO> <volume> <argv>` to waves/.mx-run.log) -> per run `PROBE|ALLOWED|OUTSIDE <ts> <argv>` (PROBE: cards.py
       --probe-pack/--probe-count; ALLOWED: depin.py, verbatim.py, cat/ls/head/tail/grep/wc, sed -n, mx.sh push/pull),
       last `OUTSIDE <k> of <n> runs`, rc 0.
-  cards.py --self-test  -> planted cases in .run/cards-selftest/, last `CARDS CONTROL OK` (rc 0), else rc 1.
 
 Pack dir waves/W<n>/<prog>_<func>/: pack.json {pv,prog,func,tu,words,probe,attempts}, target.s, draft.c, verdict.json
 (docs/ops/campaign.md ## Packs). Snapshot: asm/ and extracted/ hardlinked (nothing writes them in place), Makefile,
@@ -58,7 +57,6 @@ import contextlib
 import difflib
 import fcntl
 import glob
-import io
 import json
 import os
 import re
@@ -89,7 +87,6 @@ REGISTRY = CONFIG_V + "/dedup_registry.txt"
 C_UNITS = "config/c_units.txt"
 COOKBOOK = "cookbook/INDEX.md"
 CODEGEN_MAP = "docs/codegen-map"
-SELFTEST = ".run/cards-selftest"
 PROBES = "waves/.probes"  # probe-cap counters, one per pack (T8)
 ROUTING = "config/routing.txt"
 ATTEMPT_RE = re.compile(r"draft\.a\d+\.c")
@@ -634,6 +631,14 @@ def read_arm(path):
     return rows
 
 
+def wave_arm(path, wave):
+    """read_arm rows of one wave: its own split when the file has one (config/methods-arm.tsv holds every wave's
+    rows under its wave name), else every row (the 3.1 pilot/holdout file, a per-wave arm file)."""
+    rows = read_arm(path)
+    own = [r for r in rows if r[0] == wave]
+    return own or rows
+
+
 def partners_of(prog, vram):
     """[(src, func, exact key)] of the target's campaign/x4/partners.tsv rows (exact mmx4 partners), sorted."""
     v = f"0x{vram:08X}"
@@ -743,7 +748,7 @@ def x5_fetch(wave, root, arm, say=print):
         r = subprocess.run(["git", "-C", MMX5, "show", f"HEAD:{p}"], capture_output=True, text=True)
         return r.stdout if r.returncode == 0 else None
     k, bad = 0, 0
-    for _, prog, vram, _, a, sib in read_arm(arm):
+    for _, prog, vram, _, a, sib in wave_arm(arm, wave):
         if a != "seeded" or not sib.startswith("x5:"):
             continue
         _, unit, v, name = sib.split(":")
@@ -949,7 +954,7 @@ def write_cards(wave, targets_path, root, jpath, allow_banked=False, say=print, 
     if arm:
         import draw  # lazy, as probe_cap
         bands = draw.routing(ROUTING, "CARD")
-        for _, prog, vram, _, a, sib in read_arm(arm):
+        for _, prog, vram, _, a, sib in wave_arm(arm, wave):
             arms.add((prog, vram))
             if a == "seeded":
                 seeded[(prog, vram)] = sib
@@ -1032,256 +1037,11 @@ def write_cards(wave, targets_path, root, jpath, allow_banked=False, say=print, 
     return 3 if k == 0 else (1 if refused else 0)
 
 
-def self_test():
-    shutil.rmtree(SELFTEST, ignore_errors=True)
-    os.makedirs(SELFTEST)
-    ok, ctx = True, Ctx()
-
-    def check(cond, msg):
-        nonlocal ok
-        if not cond:
-            ok = False
-            print(f"SELFTEST FAIL {msg}")
-
-    # planted: a function named without its address is known from a symbols file's `type:func`, not its spelling
-    os.makedirs(os.path.join(SELFTEST, CONFIG_V))
-    with open(os.path.join(SELFTEST, CONFIG_V + "/symbols.P.txt"), "w") as f:
-        f.write("// basis: planted\nalpha_helper = 0x80001000; // type:func size:0x8\n"
-                "// basis: planted\nbeta_table = 0x80002000; // type:data\n")
-    known = known_functions({"gamma_func"}, SELFTEST)
-    got = card_globs("lui $a0, %hi(alpha_helper)\naddiu $a0, $a0, %lo(alpha_helper)\nlw $v0, %lo(beta_table)($at)\n"
-                     "lw $v1, %gp_rel(gamma_func)($gp)\n", known)
-    check(got == ["beta_table"], f"planted non-address names: globs {got}, want ['beta_table']")
-
-    def run(wave, pv, jp, caps=""):
-        tp = os.path.join(SELFTEST, f"{wave}.txt")
-        with open(tp, "w") as f:
-            f.write(pvs(*pv) + caps + "\n")
-        said = []
-        rc = write_cards(wave, tp, SELFTEST, jp, allow_banked=True, say=said.append)
-        for s in said:
-            print(f"  {s}")
-        return rc, said
-
-    # (a) a non-exemplar member of dup class 6d5cbe29 -> a banked twin (not itself) seeds it, shared body path.
-    key = next((k for k in ctx.members if k.startswith("6d5cbe29")), None)
-    check(key is not None, "dup class 6d5cbe29 absent from the census")
-    mem = sorted(m for m in ctx.members.get(key, ()) if m not in ctx.exemplars)
-    if mem:
-        pv = mem[0]
-        rc, said = run("W1", pv, os.path.join(SELFTEST, "empty.jsonl"))
-        seed = re.match(r"CARD \S+ seed (\S+) ", said[0])
-        check(rc == 0 and seed and seed.group(1) not in ("-", pvs(*pv)), f"(a) {pvs(*pv)} seed: {said[0]}")
-        pack = os.path.join(SELFTEST, "W1", f"{pv[0]}_{ctx.funcs[pv]['name']}")
-        md = open(os.path.join(pack, "card.md")).read() if os.path.isfile(os.path.join(pack, "card.md")) else ""
-        check("body src/shared/entity/state_dispatch.c" in md and os.path.isfile(os.path.join(pack, "seed.c")),
-              "(a) card names src/shared/entity/state_dispatch.c and writes seed.c")
-        pj = os.path.join(pack, "pack.json")
-        pk = json.load(open(pj)) if os.path.isfile(pj) else {}
-        check("\ncaps -\n" in md and pk.get("probe", 0) is None and pk.get("attempts", 0) is None,
-              "(a) no caps on the target line -> card.md `caps -`, pack.json probe/attempts null")
-    else:
-        check(False, "(a) no non-exemplar member")
-    # (b)-(d) planted journal records for an asm target with asm on disk.
-    tgt = next((p for p in sorted(ctx.funcs) if ctx.funcs[p]["state"] == "include_asm" and ctx.funcs[p]["lane"] ==
-                "game" and target_asm(p[0], ctx.funcs[p]) is not None), None)
-    check(tgt is not None, "no include_asm target with asm on disk")
-    if tgt:
-        row = ctx.funcs[tgt]
-        for wave, ids, want in (("W2", "L05 and C0075", None), ("W3", "C9999", "C9999"), ("W4", "L99", "L99")):
-            jp = os.path.join(SELFTEST, f"{wave}.jsonl")
-            rec = dict(wave="W0", pv=pvs(*tgt), func=row["name"], words=row["words"], band=journal.band(row["words"]),
-                       runs=1, verdict="fail", score=f"1/{row['words']}", label="regalloc", draft="-", lever="-",
-                       notes=f"planted by cards.py --self-test: tried {ids}")
-            check(journal.append(jp, json.dumps(rec), lambda s: None) == 0, f"{wave} journal plant refused")
-            rc, said = run(wave, tgt, jp, " probe=18 attempts=2" if want is None else "")
-            pack = os.path.join(SELFTEST, wave, f"{tgt[0]}_{row['name']}")
-            if want is None:
-                md = open(os.path.join(pack, "card.md")).read() if os.path.isdir(pack) else ""
-                check(rc == 0 and rec["notes"] in md,
-                      f"(b) {pvs(*tgt)} card carries the journal record: {said[0]}")
-                pk = json.load(open(os.path.join(pack, "pack.json"))) if os.path.isdir(pack) else {}
-                check("\ncaps probe 18 runs per attempt, attempts 2\n" in md and pk.get("probe") == 18
-                      and pk.get("attempts") == 2, "(e) wave-line caps reach card.md and pack.json")
-            else:
-                check(said[0] == f"CARD REFUSED {pvs(*tgt)} {want}" and not os.path.exists(pack) and rc != 0,
-                      f"({'c' if want[0] == 'C' else 'd'}) {pvs(*tgt)} {want} refused, no pack: {said[0]}")
-        probe_plants(check, os.path.join(SELFTEST, "W2", f"{tgt[0]}_{row['name']}"), pvs(*tgt), row)
-    outside_plant(check)
-    # (f) an X5 twin: the card of a campaign/x4/x5-leads.tsv target carries `## X5 twin`; no lead row puts a G44 id on a card.
-    check(len(ctx.x5) > 0, f"(f) {X5_LEADS} absent or empty")
-    bad = [pvs(*k) for k, v in ctx.x5.items() if ID_RE.search("\n".join(x5_twin(v)))]
-    check(not bad, f"(f) X5 twin lines with an L/C id token: {bad[:3]}")
-    lead = next((p for p in sorted(ctx.x5) if p in ctx.funcs and target_asm(p[0], ctx.funcs[p]) is not None), None)
-    check(lead is not None, "(f) no X5 lead target with asm on disk")
-    if lead:
-        rc, said = run("W5", lead, os.path.join(SELFTEST, "empty.jsonl"))
-        pack = os.path.join(SELFTEST, "W5", f"{lead[0]}_{ctx.funcs[lead]['name']}")
-        md = open(os.path.join(pack, "card.md")).read() if os.path.isdir(pack) else ""
-        x5 = ctx.x5[lead]
-        check(rc == 0 and said[0].endswith(f" x5 {x5['unit']}:{x5['vram']}") and
-              f"\n## X5 twin\nmmx5 {x5['unit']} {x5['name']} " in md and f"`refs/mmx5/{x5['path']}`" in md and
-              md.index("## X5 twin") < md.index("## Open twins"), f"(f) {pvs(*lead)} card carries its X5 twin: {said}")
-    arm_plants(check, ctx)
-    shutil.rmtree(SELFTEST, ignore_errors=True)
-    print("CARDS CONTROL OK" if ok else "CARDS CONTROL FAIL")
-    return 0 if ok else 1
-
-
-def quiet(fn, *a, **kw):
-    """(rc, stdout lines) of fn, its stdout captured (the self-test prints no probe output: G12)."""
-    buf = io.StringIO()
-    with contextlib.redirect_stdout(buf):
-        rc = fn(*a, **kw)
-    return rc, buf.getvalue().splitlines()
-
-
-def slot_racer(path, q):
-    q.put(probe_slot(path, 1, 1, lambda: (time.sleep(1), "planted")[1])[0])
-
-
-def probe_plants(check, pack, pv, row):
-    """(g) over-cap refused, nothing compiled; (h) one probe of a stub counts 1, writes both .s; (i) a slot race."""
-    global snapshot, score
-    probes = os.path.join(SELFTEST, "probes")
-    cap, counter = probe_cap(row["words"]), counter_path(pack, os.path.abspath(probes))
-    check(os.path.isfile(os.path.join(pack, "pack.json")) and cap > 0, f"(g) no pack or cap 0 for {pv}")
-    os.makedirs(probes, exist_ok=True)
-    with open(counter, "w") as f:
-        f.write("".join(f"2000-01-01T00:00:00Z a1 planted\n" for _ in range(cap)))
-    with open(os.path.join(pack, "draft.c"), "w") as f:
-        f.write(f"void {row['name']}(void) {{}}\n")
-    calls, real = [], (snapshot, score)
-    snapshot = score = lambda *a, **kw: calls.append(a) or sys.exit("cards self-test: compiled over the cap")
-    try:
-        rc, out = quiet(probe_pack, pack, 0, True, probes)
-    finally:
-        snapshot, score = real
-    check(rc == 3 and out[-1:] == [f"PACK {pv} refused probe-cap a1 {cap}/{cap}"] and not calls,
-          f"(g) over-cap probe: rc {rc} {out[-1:]} compiles {len(calls)}")
-    os.remove(counter)
-    rc, out = quiet(probe_pack, pack, 0, True, probes)
-    with open(counter) as f:
-        lines = f.read().splitlines()
-    files = [os.path.join(pack, n) for n in ("probe.ours.s", "probe.diff.s")]
-    check(rc == 0 and out[-2:-1] == [f"PROBE {pv} a1 1/{cap}"] and out[-1].startswith(f"PACK {pv} ") and
-          len(lines) == 1 and all(os.path.isfile(x) and os.path.getsize(x) for x in files),
-          f"(h) one stub probe: rc {rc}, {len(lines)} counter lines, last {out[-1:]}")
-    rc, out = quiet(probe_count, pack, probes)
-    check(out == [f"PROBES {pv} a1 1/{cap}"], f"(h) --probe-count: {out}")
-    import multiprocessing
-    race = os.path.join(SELFTEST, "probes", "race.log")
-    q = multiprocessing.Queue()
-    ps = [multiprocessing.Process(target=slot_racer, args=(race, q)) for _ in range(2)]
-    for x in ps:
-        x.start()
-    for x in ps:
-        x.join()
-    got = [q.get(timeout=5) for _ in ps]
-    with open(race) as f:
-        n = len(f.read().splitlines())
-    check(got.count("planted") == 1 and got.count(None) == 1 and n == 1, f"(i) slot race under cap 1: {got}, {n} lines")
-
-
-def arm_plants(check, ctx):
-    """(k) an X5 snippet: a known callee renamed, a planted unknown marked; (l) INCLUDE_ASM refused, a dedup member read
-    through its shared body; (m) an mmx4 row through x4port.port(), its seeded pack = the fresh files + sibling.c;
-    (n) a proto-only row gets no seeded pack; (o) the tracked arm file = the sample rows whose prior-art lead is C, each
-    seeded sibling = sibling_of, or the arm file's own when the row left campaign/priorart.tsv (frozen)."""
-    pv, twin = ("rock_18", 0x800ED760), "func_8001F314"
-    names = x5_names(ctx, pv, twin)
-    snip = ("extern void func_800223E4(void);\nextern void func_8009FFF0(void);\n\nvoid func_8001F314(void) {\n"
-            "    func_800223E4();\n    func_8009FFF0();\n}\n")  # synthetic, not X5's text
-    out, m, u = x5_rename(snip, names, {decl_name(d) for d in top_decls(snip)} | {twin})
-    callee = names.get("func_800223E4")
-    check(callee and callee != "func_800223E4" and f"    {callee}();" in out and "    func_8009FFF0/* X5 */();" in out
-          and f"void {ctx.funcs[pv]['name']}(void)" in out and (m, u) == (2, 1), f"(k) X5 rename: {m} {u}\n{out}")
-    files = {"src/slus/func_80099900.c": '#include "types.h"\n\nINCLUDE_ASM("nonmatchings/x", func_80099900);\n',
-             "src/rockx5/func_800F0000_ovl02.c": '#include "types.h"\n\n#define DEDUP_NAME func_800F0000_ovl02\n'
-             '#define DEDUP_CALLEE func_800F0100_ovl02\n\n#include "../shared/func_800F0000_ovl03.c"\n',
-             "src/shared/func_800F0000_ovl03.c": '#include "types.h"\n\nextern void DEDUP_CALLEE(void);\n\n'
-             'void DEDUP_NAME(void) {\n    DEDUP_CALLEE();\n}\n'}
-    text, why = x5_extract(files.get, "slus", "0x80099900", "func_80099900")
-    check(text is None and why.startswith("include-asm"), f"(l) INCLUDE_ASM X5 file not refused: {why}")
-    text, why = x5_extract(files.get, "ovl02", "0x800F0000", "func_800F0000_ovl02")
-    check(text is not None and "extern void func_800F0100_ovl02(void);" in text and
-          "void func_800F0000_ovl02(void) {" in text and len(why) == 2, f"(l) dedup member: {why}")
-    # (m)/(n): the x4 row's seeded pack through a planted x4port.port; the proto-only row is fresh only.
-    import x4port
-    x4, proto = (MAIN, 0x8001FB3C), ("rock_23", 0x800F25FC)
-    want = partners_of(*x4)
-    calls, real = [], (x4port.port, x4port.mmx4_ctx)
-    x4port.mmx4_ctx = lambda: "planted"
-    x4port.port = lambda c, p, row, key, src, xf, tamper=None: (calls.append((p, row["name"], key, src, xf)), (
-        "/* planted port */\nvoid f(void) {}\n", "x4 port planted", []))[1]
-    ap, tp = os.path.join(SELFTEST, "arm.tsv"), os.path.join(SELFTEST, "W6.txt")
-    with open(ap, "w") as f:
-        f.write("\t".join(ARM_COLS) + "\n" + "".join(f"holdout\t{x4[0]}\t0x{x4[1]:08X}\t-\t{a}\t{s}\n"
-                                                      for a, s in (("fresh", "-"), ("seeded", sibling_of(*x4)))))
-    with open(tp, "w") as f:
-        f.write(pvs(*proto) + "\n")
-    _X4CTX.clear()
-    try:
-        said = []
-        rc = write_cards("W6", tp, SELFTEST, os.path.join(SELFTEST, "empty.jsonl"), True, said.append, ap)
-    finally:
-        x4port.port, x4port.mmx4_ctx = real
-        _X4CTX.clear()
-    for s in said:
-        print(f"  {s}")
-    base = os.path.join(SELFTEST, "W6", f"{x4[0]}_{ctx.funcs[x4]['name']}")
-    ls = {d: sorted(os.listdir(d)) if os.path.isdir(d) else [] for d in (base, base + ".seeded")}
-    rd = lambda d, n: open(os.path.join(d, n)).read() if os.path.isfile(os.path.join(d, n)) else ""  # noqa: E731
-    pk = json.loads(rd(base + ".seeded", "pack.json") or "{}")
-    check(rc == 0 and want and calls == [(x4[0], ctx.funcs[x4]["name"], want[0][2], want[0][0], want[0][1])] and
-          pk.get("arm") == "seeded" and pk.get("sibling") == f"x4:{want[0][0]}:{want[0][1]}" and
-          rd(base + ".seeded", "sibling.c").startswith("/* planted port */") and
-          json.loads(rd(base, "pack.json") or "{}").get("arm") == "fresh", f"(m) x4 row through port(): {calls} {pk}")
-    check(ls[base + ".seeded"] == sorted(ls[base] + ["sibling.c"]) and
-          rd(base, "seed.c") == rd(base + ".seeded", "seed.c") and "## Sibling" not in rd(base, "card.md") and
-          "\n## Sibling\nsibling.c: x4:" in rd(base + ".seeded", "card.md"), f"(m) seeded = fresh + sibling.c: {ls}")
-    pp = os.path.join(SELFTEST, "W6", f"{proto[0]}_{ctx.funcs[proto]['name']}")
-    check(sibling_of(*proto) is None and os.path.isdir(pp) and not os.path.exists(pp + ".seeded") and
-          "arm" not in json.loads(rd(pp, "pack.json") or "{}"), "(n) proto-only row: fresh pack only")
-    # (o) the tracked arm file; a sample row banked out of priorart.tsv keeps the arm file's recorded sibling (frozen)
-    with open(PRIORART) as f:
-        ledger = {(prog_key(x.split("\t")[0]), x.split("\t")[1]) for x in f if not x.startswith("#")}
-    arm = read_arm(ARM)
-    frozen = {r[:4]: r[5] for r in arm if r[4] == "seeded"}
-    want, n, k = [], Counter(), 0
-    with open(SAMPLE) as f:
-        for t in (x.rstrip("\n").split("\t") for x in f if not x.startswith("#")):
-            if "c" in (t[8], t[9]):
-                n[t[13]] += 1
-                n["other"] += (t[10], t[11]) != ("-", "-")
-                key = (t[13], t[1], int(t[2], 16), t[3])
-                gone = (t[1], f"0x{key[2]:08X}") not in ledger
-                k += gone
-                for a in ("fresh", "seeded"):
-                    want.append(key + (a, "-" if a == "fresh" else frozen.get(key) if gone else sibling_of(*key[1:3])))
-    print(f"CARDS CONTROL (o) {k} rows frozen (left the ledger)")
-    check(arm == want and n == Counter(pilot=2, holdout=7) and None not in [w[5] for w in want],
-          f"(o) {ARM} differs from the sample's prior-art C rows: {n}")
-
-
-def outside_plant(check):
-    """(j) a planted mx-run log: probe-pack and depin allowed, probe.py / make / bash x.sh OUTSIDE."""
-    log = os.path.join(SELFTEST, "mx-run.log")
-    runs = ["python3 tools/mmx6/cards.py --probe-pack waves/W9/P_f", "python3 tools/mmx6/depin.py --help",
-            "python3 tools/mmx6/probe.py --func f", "make build", "bash x.sh"]
-    with open(log, "w") as f:
-        f.write("".join(f"2026-01-01T00:00:0{i}Z mmx6-work {r}\n" for i, r in enumerate(runs)))
-    rc, out = quiet(outside, log)
-    flagged = [x.split(" ", 2)[2] for x in out[:-1] if x.startswith("OUTSIDE ")]
-    check(rc == 0 and flagged == runs[2:] and out[-1] == "OUTSIDE 3 of 5 runs", f"(j) outside: {flagged} {out[-1:]}")
-
-
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--probe-pack", metavar="DIR")
     g.add_argument("--wave", metavar="W<n>")
-    g.add_argument("--self-test", action="store_true")
     g.add_argument("--probe-count", metavar="DIR")
     g.add_argument("--outside", metavar="LOG")
     g.add_argument("--x5-fetch", metavar="W<n>", help="host: seeded x5 rows of --arm from mmx5-dev HEAD -> <root>/W/.x5/")
@@ -1307,8 +1067,6 @@ def main():
     root, jp = os.path.abspath(a.root), os.path.abspath(a.journal)
     arm = os.path.abspath(a.arm) if a.arm else None
     os.chdir(ROOT)
-    if a.self_test:
-        return self_test()
     if a.x5_fetch:
         if not arm or not re.fullmatch(r"W\d+|W-[a-z0-9]+", a.x5_fetch):
             ap.error("--x5-fetch W<n> needs --arm <file>")

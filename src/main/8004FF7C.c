@@ -34,10 +34,10 @@ void func_8004FF7C(void* arg0, s32 arg1) {
 
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_800500C0(void) {
-    ((M2C_UNK(*)())clear_object_slot)();
+    ((M2C_UNK(*)())ZeroObjectState)();
 }
 
 #define func_80041AB8 func_800500E0
@@ -53,7 +53,7 @@ void func_800500C0(void) {
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 #define SCRATCH_20 (*(s32**)0x1F800020)
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 s32 func_8002A47C(s32);
 extern u32* D_80095098;
 extern s32 D_80078DC8;
@@ -103,7 +103,7 @@ void func_8005011C(void* arg0) {
 #include "mmx6/x4.h"
 
 void start_pad_vibration(s32);
-s32 play_sound(s32 a0, s32 a1, void* arg2);
+s32 play_sound();
 M2C_UNK func_8002943C(M2C_UNK, M2C_UNK, M2C_UNK);
 void func_8002B79C();
 void* enemy_slot_alloc();
@@ -210,7 +210,7 @@ void func_80050250(struct X4_ItemObj* arg0, s32 arg1, u8* arg2) {
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-s32 play_sound(s32 a0, s32 a1, void* arg2);
+s32 play_sound();
 s32 func_8002B2F8(s32);
 extern s32 D_80090C90[];
 extern s8 D_80090D56;
@@ -320,7 +320,7 @@ join:
 extern void (*D_80078DD4[])(struct X4_ItemObj*);
 
 #define M2C_UNK s32
-s32 func_8002CB50();
+void func_8002CB50();
 #include "../shared/main/func_80050DFC.c"
 
 #include "common.h"
@@ -343,8 +343,8 @@ void func_80050E58(struct X4_PlayerObj* arg0) {
 
 extern s8 D_8008EAB0;
 extern struct X4_BackgroundObj background_objects[3];
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 play_sound();
+s32 set_animation();
 void set_pose_size();
 
 void func_80050EA0(u8* arg0, s32 arg1, u8* arg2) {
@@ -372,8 +372,8 @@ void func_80050EA0(u8* arg0, s32 arg1, u8* arg2) {
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 #endif
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK animate_object();
+s32 play_sound();
+void animate_object();
 extern struct X4_PlayerObj g_Player;
 extern struct X4_BackgroundObj background_objects[3];
 
@@ -401,7 +401,7 @@ void func_80050F58(void* arg0) {
 #include "mmx6/globals.h"
 #define M2C_UNK s32
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 extern s16 D_80090D5C;
 extern s16 D_80097430;
 extern s16 D_800CF854;

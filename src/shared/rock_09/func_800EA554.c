@@ -2,8 +2,8 @@
 #include "mmx6/globals.h"
 #define M2C_UNK s32
 
-M2C_UNK set_animation(void*, M2C_UNK);
-M2C_UNK animate_object();
+s32 set_animation();
+void animate_object();
 s32 random_byte();
 
 #define B(p, o) (*(s8*)((u8*)(p) + (o)))

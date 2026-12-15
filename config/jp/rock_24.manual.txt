@@ -1,0 +1,7 @@
+# symport: config/jp/rock_24.manual.txt -- manual rows for config/jp/rock_24.yaml, kept by tools/mmx6/symport.py port.
+# symport: One row per key: <key> TAB <US value> TAB <JP value or -> TAB # <why>.
+# symport: Fill a JP value only from evidence. Then run symport.py port again.
+options.gp_value	0x8008EAA4	0x80090158	# JP gp: lui/addiu gp at JP 8005615C, the port of the US __start pair (fill)
+rock_24.row:0xDFA8	0xDFA8	0xDFC4	# JP rom of JP 800F8E54 from 1 reference sites (fill)
+rock_24.only:asm:func_800EF590	-	0x5D30	# JP func_800EF590 (0x800F0BC0..0x800F0E00, table word 800F8C40) is asm, carved out of unit E9860: best C (JP arm) leaves 9 words, a v1/a3 swap of the &0x7FFF temp and D_800F77D8's hi (T6.c2); never INCLUDE_ASM in a version #if (C0637)
+rock_24.only:c:E9860_jp_tail	-	0x5F70	# unit E9860 from func_800EF820 (JP 0x800F0E00) on, src/rock_24/E9860_jp_tail.c (JP only, config/jp/c_units.manual.txt); US/EU keep E9860 whole (T6.c2)

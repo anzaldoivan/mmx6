@@ -109,9 +109,9 @@ void func_800E9A98(void* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK set_animation(void*, M2C_UNK);
-s32 func_80027BA0(s32 arg0, s32 arg1, s32 arg2, u8* arg3);
+s32 play_sound();
+s32 set_animation();
+s32 func_80027BA0();
 extern struct X4_BackgroundObj background_objects[3];
 extern s16 D_800EA858[];
 extern s16 D_800EA874[][2];
@@ -159,8 +159,8 @@ void func_800E9BAC(void* arg0) {
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
 
-M2C_UNK animate_object();
-s32 func_80027BA0(s32 arg0, s32 arg1, s32 arg2, u8* arg3);
+void animate_object();
+s32 func_80027BA0();
 extern struct X4_BackgroundObj background_objects[3];
 extern s16 D_800EA858[];
 extern s16 D_800EA874[][2];
@@ -379,10 +379,10 @@ void func_800EA1A0(void* arg0) {
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_800EA270(struct ObjectHeader* arg0) {
-    clear_object_slot();
+    ZeroObjectState();
     arg0->on_screen = 0;
     D_800CCED4 = 0;
 }
@@ -403,19 +403,19 @@ void func_800EA2A0(void* arg0) {
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_800EA2C8(void* arg0) {
     if (M2C_FIELD(arg0, s8*, 2) == 0) {
         M2C_FIELD(M2C_FIELD(arg0, void**, 0x38), s8*, 4) = 2;
     }
-    clear_object_slot();
+    ZeroObjectState();
 }
 
 // clang-format off
 #define func_800EA5F0 func_800EA304
-#define func_8002CA14 clear_object_slot
+#define despawn_object ZeroObjectState
 #include "../shared/rock_11/func_800EA5F0.c"
 #undef func_800EA5F0
-#undef func_8002CA14
+#undef despawn_object
 // clang-format on

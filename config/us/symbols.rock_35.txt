@@ -154,3 +154,8 @@ func_800FE3AC = 0x800FE3AC; // type:func size:0x68
 func_800FE414 = 0x800FE414; // type:func size:0xA4
 // basis: text-section data (dlabel) INCLUDE_ASM-ed by the c unit; named so existing-file splat writes its .s, untyped so it stays data (T5.c3; was D_800FE66C)
 func_800FE66C = 0x800FE66C;
+// symport identity (3.5b T3): address-spelled names the C units use, each at the US address it spells, so a version's port gives C and splat one name. Written by tools/mmx6/symport.py identity.
+func_800FE4B8 = 0x800FE4B8; // type:func
+func_800FE538 = 0x800FE538; // type:func
+func_800FE5D0 = 0x800FE5D0; // type:func
+func_800FE64C = 0x800FE64C; // type:func

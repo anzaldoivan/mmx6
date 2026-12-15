@@ -41,6 +41,10 @@
          --repair unitcut (3.1 T6; dry runs too): a member whose shared path is the exemplar's whole unit holding other
          code (bank.uc_due) -> before its gate, rolefeed_step under that name: the exemplar cut to its own body, R1-R4
          on it; gated `... via unitcut` (rows re-pointed as rolefeed), refused `<stop>; unitcut <note>`.
+         The exemplar's own re-gate (T20.c2; per-key, grouped, dry runs): a c/c-empty exemplar bank.preflight refuses on
+         its state (e.g. a unitcut moved it out of its unit) is not preflighted: ex_regate's record on its cut body
+         (bank.rf_where in a rolefeed/unitcut body), else on src, no ladder; gated `exemplar` iff its program's R5 is
+         green (refused only by a real R5 failure). A preflight that passes keeps R1-R4 as before.
          R5 (3.1 T6, always): a red hash with a gated member build/us/<prog>.map places away from its corpus vram
          (placement) -> `linked extent differs from retail (<pv> placed 0x<a> not 0x<vram>)`.
       --dry-run: the same gates in scratch copies of the tree (.run/propagate/tree/w<i>, one per worker process;
@@ -49,17 +53,21 @@
       --dry-run --expect-registry: the same dry run, rc 0 iff every member's verdict agrees with its registry row of the
          key (gated row -> gated, refused row -> refused, any reason; no row -> must gate, as plain --dry-run); each
          disagreement `PROPAGATE DRIFT <key> <prog:vram> <registry status> -> <dry-run verdict>` (rc 1). Members with a
-         gated row are skipped (counted gated) as in every run; the exemplar is re-gated (a c/c-empty exemplar's
-         preflight refusal agrees with its `gated exemplar` row).
+         gated row are skipped (counted gated) as in every run; the exemplar is re-gated (a c/c-empty exemplar is
+         gated by R5, ex_regate; only a `preflight: state` refusal of it agrees with its `gated exemplar` row, an R5
+         refusal is a DRIFT).
   propagate.py --dry-run --expect-registry --keys-from FILE|-
       -> grouped dry run of many keys (one per line; T41.1): plan() makes units (key, program) of each key's run members
          (as the per-key mode: gated-row members skipped); a unit with a member holding a refused registry row of its
          key is scheduled isolated (a hint, never a verdict). Worker trees .run/propagate/tree/w<i> made once for the
-         run (count capped: 2x the copy's blocks each, in half the free disk), one program at a time per tree: isolated units first, each exactly
+         run (count capped: 2x the copy's blocks each, in half the free disk), one program at a time per tree (T21.c3: a
+         SPLIT program, main, as k parts, split_units, each its own job and tree, GROUP line ` part i of k`): isolated units first, each exactly
          the per-key run_prog from the pristine program, then restored (edits undone + rebuild); then the group: R1-R4
          per member of every other unit, one program_r5 over all their gated members; green -> those verdicts stand.
          A group R1-R4 refusal (preflight excepted) -> restore, re-run those units isolated. A red group R5 (T4.c1) ->
-         restore, bisect the other units (key order, halves): each half re-gated from the restored program under its
+         restore, bisect the other units (key order, halves; units touching a common source file, their shared path or
+         a gated record's src, stay in one half: the cut falls on the group boundary nearest the middle, groups in order
+         of first appearance, one group -> the plain halving): each half re-gated from the restored program under its
          own program_r5, green -> its verdicts stand, red -> split again, a red single unit re-run isolated (a grouped
          verdict stands only under a green R5 that includes its unit). Per program `PROPAGATE GROUP <prog> units <u>
          isolated <i> fallback yes|no reisolated <r> r5 <k> xkey <x> wall <s>s` (r: units re-run isolated after the plan, k:
@@ -77,7 +85,8 @@
       -> scratch registry/classes copies (.run/propagate/selftest/): every class member rowed -> OK; a row whose built
          key differs from its row key (drift), one member row dropped (missing member), a row for a function outside
          the class (not in class) -> each refused; --expect-registry on planted rows/verdicts: a refused row refused ->
-         agrees, a gated row refused -> DRIFT, a c-empty exemplar refused -> agrees; a planted unit alias above a member's
+         agrees, a gated row refused -> DRIFT, a c-empty exemplar refused at preflight -> agrees, refused R5 -> DRIFT
+         (T20.c2); a c exemplar refused R3 -> agrees, refused R5 -> DRIFT (T14.c8); a planted unit alias above a member's
          INCLUDE_ASM -> the identity define dropped (again on a layout.role_tree plant of that unit: `role-tree control
          unit alias`); grouped (plan on planted rows, planted verdicts): a gated exemplar
          row refused inside a 2+-key group -> DRIFT, rc 1; a refused member row -> its unit isolated, agrees, rc 0;
@@ -94,8 +103,12 @@
          unit with a predecessor (ld-linked alone, its map): off placed away from its vram, on via unitcut at it; T31: with
          that cut in place program_r5 (rebuild, extents stubbed) gates the exemplar's record + the cutter (its own cut
          of the exemplar's unit), refuses a foreign edit of the unit before the cut and one of the cut body after it,
-         and uc_due reuses the cut for a second member when the body's marker names another (including) unit but
-         src #includes the body. Ends `PROPAGATE CONTROL OK` (rc 0), else rc 1.
+         T20.c2: the c-state exemplar's own re-gate after the cut (preflight stubbed to `state c`) gated on the cut
+         body, never `refused preflight`, and uc_due reuses the cut for a second member when the body's marker names
+         another (including) unit but src #includes the body. Ends `PROPAGATE CONTROL OK` (rc 0), else rc 1.
+  Key and grouped runs (real and dry) refuse at start in a tree without the split's include/labels.inc (an
+  `mx.sh sync` after the split removes it; bank.labels_refusal): `propagate: refused: include/labels.inc missing ...`
+  naming the rebuild, rc 2 (self-test plant: `control labels guard`). --check, --self-test, --equiv* never refuse.
 Firewall G12: names, addresses, counts and hashes of our own files only.
 """
 import argparse
@@ -368,6 +381,10 @@ def gate_member(prog, vram, src, defines, log, rec, ex=None):
     bytes)` -> rodata_step, R2 `does not compile` -> tudecl_step. A recovered record's saved covers its copy/carve.
     ex: (exemplar prog, function) for declunify's exemplar R1 check of a body edit (T3.c2)."""
     at = log_size(log)
+    if ex is not None and not defines:  # the exemplar itself (members always carry the name define)
+        g = ex_regate(prog, vram, src, ex)
+        if g is not None:
+            return g, ""
     if ex is not None and defines and bank.uc_due(ex, src):  # unitcut (3.1 T6): members fed the exemplar only
         return rolefeed_step(prog, vram, src, defines, log, f"refused R5: whole unit {src}", ex, "unitcut")
     g, why = gate(prog, vram, src, defines, log)
@@ -388,6 +405,21 @@ def gate_member(prog, vram, src, defines, log, rec, ex=None):
         g, w = tudecl_step(prog, vram, src, defines, log, tail, why)
         return declunify_step(prog, vram, src, defines, log, tail, w, ex) if g is None and unify else (g, w)
     return g, why
+
+
+def ex_regate(prog, vram, src, ex):
+    """The exemplar's gated record without preflight or ladder (T20.c2), or None (gate() as before): only when its
+    corpus state is c or c-empty and bank.preflight refuses it on that state (its unit no longer defines it from src,
+    e.g. a unitcut moved it). Body: its cut body (bank.rf_where in a rolefeed/unitcut body) when one holds it, else
+    src; h1 that body's sha1 now, saved empty: its verdict is its program's R5 (program_r5: clean rebuild + hash, body
+    sha1, linked extent vs retail; guarded() follows a later member's cut)."""
+    r, _, cause = bank.preflight(prog, vram, src)
+    if r is None or r["state"] not in ("c", "c-empty") or not cause.startswith("state "):
+        return None
+    w = bank.rf_where(ex, src)
+    body = w[0] if w is not None and w[0] != os.path.relpath(src) and bank.rf_unit(w[0]) else src
+    return dict(prog=prog, vram=vram, row=r, defines=[], saved={}, h1=bank.sha1(body), src=body, via="",
+                carved=False)
 
 
 def rolefeed_step(prog, vram, src, defines, log, why, ex, via="rolefeed"):
@@ -832,22 +864,78 @@ def restore_prog(prog, gated, log):
 
 
 GROUP_BISECT = True  # a red group R5 bisects the group units (T4.c1); False: the pre-T4 all-isolate (self-test control)
+BISECT_BY_TU = True  # the bisect cuts only between units sharing no source file; False: the plain halving (control)
 
 
-def run_group(prog, units):
+def tu_cut(rest, files):
+    """(rest reordered, cut index) of a red group's other units: units sharing any file of files[key] form one group,
+    groups in order of first appearance (members in rest order), cut at the group boundary nearest len(rest)//2 (lower
+    on a tie); one group -> rest unchanged, len(rest)//2."""
+    h = len(rest) // 2
+    if not BISECT_BY_TU:
+        return rest, h
+    head = {}  # union-find over keys: a file's first holder joins every later holder
+
+    def find(k):
+        while head[k] != k:
+            head[k] = head[head[k]]
+            k = head[k]
+        return k
+    owner = {}
+    for key, _, _ in rest:
+        head[key] = key
+        for f in sorted(files[key]):
+            if f in owner:
+                a, b = find(owner[f]), find(key)
+                if a != b:
+                    head[b] = a
+            else:
+                owner[f] = key
+    groups = {}
+    for u in rest:
+        groups.setdefault(find(u[0]), []).append(u)
+    if len(groups) == 1:
+        return rest, h
+    order = [u for g in groups.values() for u in g]
+    ends, n = [], 0
+    for g in groups.values():
+        n += len(g)
+        ends.append(n)
+    return order, min(ends[:-1], key=lambda b: (abs(b - h), b))
+
+
+SPLIT = {"main": 4}  # T21.c3: a program's units run as this many pool jobs (parts), each in its own worker tree
+
+
+def split_units(units, k):
+    """[units of part i] of one program's units in k parts (fewer when fewer units): units sharing a shared path (ctx)
+    stay in one part; groups (first-appearance order) largest member count first, each to the lightest part (lower
+    index on a tie); each part keeps the units' order."""
+    groups = {}
+    for i, u in enumerate(units):
+        groups.setdefault(u[2][3], []).append(i)
+    load, parts = [0] * min(k, len(groups)), [[] for _ in range(min(k, len(groups)))]
+    for g in sorted(groups.values(), key=lambda g: (-sum(len(units[i][1]) for i in g), g[0])):
+        j = min(range(len(load)), key=lambda j: (load[j], j))
+        load[j] += sum(len(units[i][1]) for i in g)
+        parts[j] += g
+    return [[units[i] for i in sorted(p)] for p in parts]
+
+
+def run_group(prog, units, part=""):
     """({key: (results, lines)}, GROUP line, notes) of one program in this tree: isolated units first (run_prog from
     the pristine program, then restored); then the group (R1-R4 per member, one program_r5 over all its gated); a
     group R1-R4 refusal (preflight excepted) -> restore, re-run those units isolated; a red group R5 -> restore, bisect
-    the other units (key order, halves; each half re-gated from the restored program, its own program_r5: green keeps
+    the other units (key order, halves cut only between units sharing no source file, tu_cut; each half re-gated from the restored program, its own program_r5: green keeps
     its grouped verdicts, red splits again, a red single unit is re-run isolated; T4.c1).
-    The tree is left with the program's edits restored."""
+    The tree is left with the program's edits restored. part: ` part i of k` (SPLIT) appended to PROGRESS/GROUP lines."""
     t0, log, out, notes, x0 = time.time(), f"propagate-{prog}", {}, [], bank.XKEY[0]
     count = {"re": 0, "r5": 0}  # units re-run isolated after the plan; group program_r5 calls
     seen, stop = set(), threading.Event()  # heartbeat (3.1 T23): print-only, verdicts and GROUP line unchanged
 
     def beat():
         while not stop.wait(60):
-            print(f"PROPAGATE PROGRESS {prog} units {len(seen)} of {len(units)} wall {time.time() - t0:.0f}s",
+            print(f"PROPAGATE PROGRESS {prog} units {len(seen)} of {len(units)} wall {time.time() - t0:.0f}s{part}",
                   flush=True)
 
     def isolated(key, ms, ctx):
@@ -887,7 +975,8 @@ def run_group(prog, units):
             elif not cause:
                 out[key] = (res + gated_lines(prog, gated, ctx[3], lines.append), lines)
         if split:
-            h = len(rest) // 2
+            files = {key: {ctx[3]} | {g["src"] for g in gated} for key, _, ctx, _, gated, _ in done}
+            rest, h = tu_cut(rest, files)
             bisect(rest[:h])
             bisect(rest[h:])
         return bool(affected or cause)
@@ -903,7 +992,7 @@ def run_group(prog, units):
         stop.set()
     n_iso = sum(iso for *_, iso in units)
     return out, (f"PROPAGATE GROUP {prog} units {len(units)} isolated {n_iso} fallback {'yes' if fallback else 'no'}"
-                 f" reisolated {count['re']} r5 {count['r5']} xkey {bank.XKEY[0] - x0} wall {time.time() - t0:.0f}s"), notes
+                 f" reisolated {count['re']} r5 {count['r5']} xkey {bank.XKEY[0] - x0} wall {time.time() - t0:.0f}s{part}"), notes
 
 
 def _worker_group(a):
@@ -943,7 +1032,12 @@ def grouped(keys):
     info, errors, units = plan(keys)
     os.makedirs(SCRATCH, exist_ok=True)
     size, free = tree_bytes(COPY) + TREE_GROW, shutil.disk_usage(SCRATCH).free  # was 2 * tree_bytes(COPY)
-    n = max(1, min(WORKERS, len(units), (free - TREE_RESERVE) // size))  # was (free // 2) // size
+    jobs = []  # (prog, its units, part label): a SPLIT program as parts, each its own pool job (T21.c3)
+    for p in units:
+        us = [(key, ms, info[key][0], iso) for key, ms, iso in units[p]]
+        ps = split_units(us, SPLIT[p]) if SPLIT.get(p, 1) > 1 else [us]
+        jobs += [(p, u, f" part {i + 1} of {len(ps)}" if len(ps) > 1 else "") for i, u in enumerate(ps)]
+    n = max(1, min(WORKERS, len(jobs), (free - TREE_RESERVE) // size))  # was (free // 2) // size; len(units)
     print(f"propagate: grouped {len(keys)} keys, {len(units)} programs, {n} trees "
           f"({size >> 20} MB each, {free >> 20} MB free)", flush=True)
     trees = [f"{TREE}/w{i}" for i in range(n)]
@@ -955,12 +1049,11 @@ def grouped(keys):
         q = mp.Queue()
         for t in trees:
             q.put(t)
-        order = sorted(units, key=lambda p: (-sum(len(u[1]) for u in units[p]), p))  # largest first
-        args = {p: [(key, ms, info[key][0], iso) for key, ms, iso in units[p]] for p in order}
+        order = sorted(jobs, key=lambda j: (-sum(len(u[1]) for u in j[1]), j[0], j[2]))  # largest first
         with mp.Pool(n, initializer=_worker_init, initargs=(q,)) as pool:
-            for prog, (out, line, notes) in pool.imap_unordered(_worker_group,[(p, args[p]) for p in order]):
+            for prog, (out, line, notes) in pool.imap_unordered(_worker_group, order):
                 print("\n".join(notes + [line]), flush=True)
-                res[prog] = out
+                res.setdefault(prog, {}).update(out)  # a part's keys are its own
     k = d = 0
     for key in keys:
         if key in errors:
@@ -996,7 +1089,7 @@ def write_registry(key, ex, src, results, paths=None):
         lines, src = bank.repoint(lines, key, src, feed[0], ex), feed[0]
     for m, state, reason in sorted(results):
         if m == ex:
-            continue  # the exemplar row stays (a refused re-gate, e.g. a c-empty exemplar, never overwrites it)
+            continue  # the exemplar row stays (gated: repointed above when fed; a refused re-gate never overwrites it)
         row = f"{key} {ex} {(paths or {}).get(m, src)} {m} {state} {reason}"
         if (key, m) in at:
             lines[at[(key, m)]] = row
@@ -1021,7 +1114,9 @@ def make_tree(tree):
 def expect_drift(key, results, reg=bank.REGISTRY, states=None):
     """(DRIFT lines, unrowed refusals): each dry-run verdict vs the member's registry row of key (refused row ->
     refused, any other row -> gated); a member without a row must gate (counted, no DRIFT line). The run's exemplar
-    on a `gated` row whose corpus state is c or c-empty agrees refused too (write_registry keeps that row).
+    on a `gated` row whose corpus state is c or c-empty agrees refused too on any refusal but R5 (a preflight state,
+    or an R3 declaration conflict already in the tree: T14.c8); T20.c2: ex_regate gates it by R5, so an R5 refusal
+    of it is a DRIFT (write_registry keeps that row).
     states: {member pv: corpus state} (default: build/us/corpus)."""
     rows = [t for _, t in registry_rows(reg) if t[0] == key]
     st = {t[3]: t[4] for t in rows}
@@ -1029,10 +1124,11 @@ def expect_drift(key, results, reg=bank.REGISTRY, states=None):
     if exs and states is None:
         states = {pv(m): r["state"] for m, r in corpus_rows().items()}
     drift, unrowed = [], 0
-    for m, state, _ in sorted(results):
+    for m, state, why in sorted(results):
         want = "refused" if st.get(m) == "refused" else "gated"
-        if state == "refused" and m in exs and states.get(m) in ("c", "c-empty"):
-            continue  # a c/c-empty exemplar's re-gate is refused at preflight; its gated row stands
+        if state == "refused" and m in exs and states.get(m) in ("c", "c-empty") and \
+                not why.startswith("R5: "):
+            continue  # a c/c-empty exemplar refused but not by R5 (state, tree decl conflict); its gated row stands
         if state != want:
             if m in st:
                 drift.append(f"PROPAGATE DRIFT {key} {m} {st[m]} -> {state}")
@@ -1155,11 +1251,15 @@ def bisect_control():
     """Build-free plant of run_group's red-R5 bisect (T4.c1, C0054): gate_members/program_r5/run_prog/restore_prog
     stubbed; program_r5 red when both pair units are in its set, or the always-red unit is. Verdicts must equal
     isolation, reisolated 0 (pair) / 1 (always-red), r5 <= 1 + 2*ceil(log2 n); the pre-T4 all-isolate
-    (GROUP_BISECT False) must fail the pair plant. Returns fails."""
+    (GROUP_BISECT False) must fail the pair plant. Shared-file plant: two keys on one shared body, program_r5 red when
+    its set holds one without the other (a foreign body sha1 moved), plus the always-red unit: verdicts equal isolation,
+    reisolated 1 and fewer program_r5 calls than the plain halving (BISECT_BY_TU False), which splits the pair.
+    Returns fails."""
     names = ("gate_members", "program_r5", "run_prog", "restore_prog")
     saved = {n: globals()[n] for n in names}
     keys = [f"k{i:02d}" for i in range(24)]
     pair, red = {"k03", "k07"}, "k09"  # the pair shares the first halves: the bisect recurses before it splits
+    trip = set()  # the shared-file plant's two keys: red when the gated set holds exactly one of them
 
     def iso_res(key, ms):
         return [(pv(m), "refused", "R5: plant") if key == red else (pv(m), "gated", "exemplar") for m in ms]
@@ -1169,14 +1269,23 @@ def bisect_control():
 
     def stub_r5(prog, src, gated, log):
         ks = {g["key"] for g in gated}
-        if pair <= ks or red in ks:
+        if pair <= ks or red in ks or len(trip & ks) == 1:
             raise bank.Stop(5, "plant")
 
     def stub_run(prog, ms, ctx, out, paths=None, keep=None):
         return iso_res(ctx[0], ms)
 
-    global GROUP_BISECT
-    fails = 0
+    def shared_run():
+        units = [(k, [("P", 0x80010000 + 0x100 * i)],
+                  (k, None, None, "src/shared/plant.c" if k in trip else f"src/plant/{k}.c", None, False), False)
+                 for i, k in enumerate(k for k in keys if k != "k07")]
+        out, line, _ = run_group("P", units)
+        mo = re.search(r" fallback (\w+) reisolated (\d+) r5 (\d+) ", line)
+        same = all(out.get(k, ([],))[0] == iso_res(k, ms) for k, ms, _, _ in units)
+        return line, same, (mo.group(1), int(mo.group(2)), int(mo.group(3))) if mo else ("", -1, -1)
+
+    global GROUP_BISECT, BISECT_BY_TU
+    fails, by_tu = 0, BISECT_BY_TU
     globals().update(gate_members=stub_gm, program_r5=stub_r5, run_prog=stub_run, restore_prog=lambda *a: None)
     try:
         for name, ks, bis, want_re in (("pair", [k for k in keys if k != red], True, 0),
@@ -1194,8 +1303,18 @@ def bisect_control():
             print(f"control group bisect {name} {'ok' if good else 'FAIL'}: {line.split(' wall ')[0]}, verdicts "
                   f"{'equal' if same else 'differ'} to isolation, r5 bound {bound}" + ("" if bis else ", plant fails"))
             fails += not good
+        trip.update({"k05", "k17"})  # the pair straddles the middle: the plain halving separates it
+        GROUP_BISECT, BISECT_BY_TU = True, False
+        _, _, (_, re_old, r5_old) = shared_run()
+        BISECT_BY_TU = by_tu
+        line, same, (fb, re_new, r5_new) = shared_run()
+        good = same and fb == "yes" and re_new == 1 and r5_new < r5_old
+        print(f"control group bisect shared file {'ok' if good else 'FAIL'}: {line.split(' wall ')[0]}, verdicts "
+              f"{'equal' if same else 'differ'} to isolation, r5 {r5_new} vs plain halving {r5_old} "
+              f"(reisolated {re_old})")
+        fails += not good
     finally:
-        GROUP_BISECT = True
+        GROUP_BISECT, BISECT_BY_TU = True, by_tu
         globals().update(saved)
     return fails
 
@@ -1423,13 +1542,15 @@ UC_OWN = ("#include \"common.h\"\n#include \"mmx6/rock_20.h\"\n\ns32 uc_q(s32 a)
 UC_BASE = 0x80010000  # the plant member's retail vram: its unit's first (and only) function, linked at -Ttext
 
 
-def uc_followups(prog, src, new, g, log):
+def uc_followups(prog, src, new, g, log, real_gate):
     """unitcut_control's T31 cases on the planted cut g (src cut into new): program_r5 of [exemplar record, g] with
     bank.rebuild, bank.sh, extent_same and placement stubbed: own cut gated, a foreign edit of src before the cut or of
-    new after it refused `body sha1 changed since R1`; uc_due on a second member with new's marker naming another unit
-    (src a split unit) -> True. Returns fails."""
-    stubs = dict(rebuild=bank.rebuild, sh=bank.sh)
-    keep = {n: globals()[n] for n in ("extent_same", "placement")}
+    new after it refused `body sha1 changed since R1`; T20.c2: the c-state exemplar's own re-gate after the cut
+    (gate_member, no defines, real_gate = the unstubbed gate(), bank.preflight stubbed to its real refusal `state c,
+    not include_asm`) -> a record on new, program_r5 of [it, g] gated, never `refused preflight`; uc_due on a second
+    member with new's marker naming another unit (src a split unit) -> True. Returns fails."""
+    stubs = dict(rebuild=bank.rebuild, sh=bank.sh, preflight=bank.preflight)
+    keep = {n: globals()[n] for n in ("extent_same", "placement", "gate")}
     g = dict(g, h1=bank.sha1(new))
     ex = dict(prog=prog, vram=0, row={}, defines=[], saved={}, src=src, via="", carved=False,
               h1=hashlib.sha1(g["saved"][src]).hexdigest())
@@ -1450,8 +1571,20 @@ def uc_followups(prog, src, new, g, log):
                 res.append((name, e.cause))
             with open(new, "w") as f:
                 f.write(body)
+        bank.preflight = lambda prog_, vram, src_, defines=(): (dict(name="uc_w", vram="0x0", state="c", tu="wu"),
+                                                               "uc_w", "state c, not include_asm")
+        globals()["gate"] = real_gate
+        e, w = gate_member(prog, 0, src, [], log, False, ("P", "uc_w"))
+        if e is None:
+            res.append(("c exemplar after unitcut", w))
+        else:
+            try:
+                program_r5(prog, src, [e, g], log)
+                res.append(("c exemplar after unitcut", "gated" + (" on the cut body" if e["src"] == new else "")))
+            except bank.Stop as x:
+                res.append(("c exemplar after unitcut", x.cause))
     finally:
-        bank.rebuild, bank.sh = stubs["rebuild"], stubs["sh"]
+        bank.rebuild, bank.sh, bank.preflight = stubs["rebuild"], stubs["sh"], stubs["preflight"]
         globals().update(keep)
     lines = body.split("\n")
     with open(new, "w") as f:  # the marker of a split unit's cut: its including unit, not src
@@ -1460,7 +1593,8 @@ def uc_followups(prog, src, new, g, log):
     with open(new, "w") as f:
         f.write(body)
     good = (res[0][1] == "gated" and res[1][1].startswith("body sha1 changed since R1")
-            and res[2][1].startswith("body sha1 changed since R1") and res[3][1] is True)
+            and res[2][1].startswith("body sha1 changed since R1") and res[3][1] == "gated on the cut body"
+            and res[4][1] is True)
     print(f"control unitcut R5 + reuse (T31) {'ok' if good else 'FAIL'}: " + "; ".join(f"{n} {w}" for n, w in res))
     return not good
 
@@ -1525,7 +1659,7 @@ def unitcut_control():
             got.append((due, g, w, placement(prog, row) if link else "no link",
                         link and UC_BASE in rc.map_addrs(prog, "uc_m")))
             if on and g is not None:
-                fails += uc_followups(prog, src, new, g, log)
+                fails += uc_followups(prog, src, new, g, log, saved_fns["gate"])
             if g is not None:
                 bank.restore(g["saved"])
         (d0, g0, w0, p0, a0), (d1, g1, w1, p1, a1) = got
@@ -1754,19 +1888,35 @@ def self_test():
                                                     f"{key} {ex} {src} {ms[1]} gated control"]) + "\n")
         pre = "preflight: state c-empty, not include_asm"
         for name, res, want, sts in (
-                ("expect agree", [(ex, "gated", ""), (ms[0], "refused", "R5: x")], 0, {}),
-                ("expect drift", [(ex, "gated", ""), (ms[1], "refused", "R5: x")], 1, {}),
-                ("expect c-empty exemplar", [(ex, "refused", pre), (ms[0], "refused", "R5: x")], 0,
-                 {ex: "c-empty"})):
+                ("expect agree", [(ex, "gated", ""), (ms[0], "refused", "R5: x")], None, {}),
+                ("expect drift", [(ex, "gated", ""), (ms[1], "refused", "R5: x")], ms[1], {}),
+                ("expect c-empty exemplar", [(ex, "refused", pre), (ms[0], "refused", "R5: x")], None,
+                 {ex: "c-empty"}),
+                ("expect c-empty exemplar R5", [(ex, "refused", "R5: x"), (ms[0], "refused", "R5: x")], ex,
+                 {ex: "c-empty"}),  # T20.c2: ex_regate gates it by R5, so an R5 refusal is a real one
+                ("expect c exemplar R3", [(ex, "refused", "R3: declaration refused src/x.c:1 control"),
+                                          (ms[0], "refused", "R5: x")], None, {ex: "c"}),  # T14.c8: tree decl
+                ("expect c exemplar R5", [(ex, "refused", "R5: x"), (ms[0], "refused", "R5: x")], ex,
+                 {ex: "c"})):
             drift, unrowed = expect_drift(key, res, reg, sts)
             rc = 1 if drift or unrowed else 0
-            want_drift = [] if want == 0 else [f"PROPAGATE DRIFT {key} {ms[1]} gated -> refused"]
-            good = rc == want and drift == want_drift
+            want_drift = [] if want is None else [f"PROPAGATE DRIFT {key} {want} gated -> refused"]
+            good = rc == (want is not None) and drift == want_drift
             print(f"control {name} {'ok' if good else 'FAIL'}: rc {rc}, {len(drift)} drift"
                   + (f", {drift[0]}" if drift else ""))
             fails += not good
     fails += grouped_controls(d, cls)
     fails += bisect_control()
+    lt = os.path.join(d, "labels")  # plant: a scratch tree without the split's labels, then with them
+    shutil.rmtree(lt, ignore_errors=True)
+    os.makedirs(os.path.join(lt, "include"))
+    without = bank.labels_refusal(lt)
+    open(os.path.join(lt, bank.LABELS), "w").close()
+    with_ = bank.labels_refusal(lt)
+    good = bool(without) and "make fleet" in without and not with_
+    print(f"control labels guard {'ok' if good else 'FAIL'}: without -> {without or 'no refusal'}; "
+          f"with -> {with_ or 'no refusal'}")
+    fails += not good
     ud =os.path.join(d, "src", "p")  # plant: the unit's own alias above the INCLUDE_ASM suppresses the identity define
     os.makedirs(ud, exist_ok=True)
     with open(os.path.join(ud, "u.c"), "w") as f:
@@ -1985,6 +2135,10 @@ def main():
         return check()[0]
     if a.expect_registry and not a.dry_run:
         ap.error("--expect-registry needs --dry-run")
+    cause = bank.labels_refusal() if a.key or a.keys_from else ""
+    if cause:
+        print(f"propagate: refused: {cause}")
+        return 2
     if a.keys_from:
         if a.key or not a.expect_registry:
             ap.error("--keys-from needs --dry-run --expect-registry and no <dup key>")

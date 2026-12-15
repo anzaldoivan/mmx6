@@ -1,4 +1,4 @@
-/* Adapted from sozud/mmx4 @4e16dfc src/main/enemy_reaction.c:spike_crawler_hit_flash, AGPL-3.0; proven shared with X6 by exact signature 0f5c026ba0d7 (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/enemy_reaction.c:spike_crawler_hit_flash, AGPL-3.0; proven shared with X6 by exact signature 0f5c026ba0d7 (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 
@@ -13,8 +13,8 @@ void spike_crawler_hit_flash(struct X4_MainObj* self) {
         self->unk42 |= 0x8000;
     }
     if (--self->invincibility_timer == 0) {
+        self->unk42 &= 0x7FFF;
         self->action = 1;
         self->action_phase = 0;
-        self->unk42 &= 0x7FFF;
     }
 }

@@ -12,6 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from paths import prog_key  # noqa: E402  (3.3 T38)
+from ledger import stage  # noqa: E402  (col 7 `<stage>[~<cause>]`, T20)
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = "config/methods-sample.tsv"
@@ -56,6 +57,7 @@ def build(texts, blobs):
     seen_dup, cells = set(), {}
     for r in sorted(ledger, key=lambda r: (r[0].encode(), int(r[1], 16))):
         prog, vram, func, klass, closeness, _draft, blocker, pins = r[:8]
+        blocker = stage(blocker)
         if blocker == "vendor":
             continue
         if klass.startswith("dup:"):  # one member per dup cluster: the first by (prog, vram)

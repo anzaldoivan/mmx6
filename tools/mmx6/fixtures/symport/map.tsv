@@ -1,0 +1,8 @@
+# symport self-test word map (invented, no game data): main run 1 80010000..80010100 (+0), gap, run 2
+# 80010200..80010300 (+0x40), a one-word run at 80010400 (+0x80, proves nothing), rock_01 801EA000..801EA100 at
+# archive 0x1800 (the version member TOC start: member rom 0)
+# unit	retail_vram	words	build_file	build_address
+main	0x80010000	64	FIXTURE.EXE	0x80010000
+main	0x80010200	64	FIXTURE.EXE	0x80010240
+main	0x80010400	1	FIXTURE.EXE	0x80010480
+rock_01	0x801EA000	64	FIXTURE.BIN	0x1800

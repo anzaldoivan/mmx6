@@ -1,7 +1,23 @@
 # config/us/carve.rock_22.txt -- carves of rock_22, written only by tools/mmx6/carve.py (config/segmentation.md).
-# jtbl <table_lo> <tu> | rodata <lo> <hi> <tu> | block <hi> | opt <tu> <vram> <newtu> [cflags...]
+# jtbl <table_lo> <tu> | rodata <lo> <hi> <tu> | data <lo> <hi> <tu> | block <hi> | opt <tu> <vram> <newtu> [cflags...]
 block 0x800E9BD8
-rodata 0x800E9A20 0x800E9A38 E9860
-rodata 0x800E9A38 0x800E9A50 E9860
-rodata 0x800E9A50 0x800E9A68 E9860
-rodata 0x800E9A68 0x800E9A7C E9860
+rodata 0x800E9A20 0x800E9A38 EC4D4
+rodata 0x800E9A38 0x800E9A50 EC4D4
+rodata 0x800E9A50 0x800E9A68 EC4D4
+rodata 0x800E9A68 0x800E9A7C EC4D4
+opt E9860 0x800EC4D4 EC4D4
+rodata 0x800E9864 0x800E995C E9860
+opt EC4D4 0x800EF228 EF228
+jtbl 0x800E9A7C EF228
+data 0x800E9A94 0x800E9ABC EF228
+jtbl 0x800E9ABC EF228
+jtbl 0x800E9AD4 EF228
+jtbl 0x800E9AEC EF228
+jtbl 0x800E9B0C EF228
+jtbl 0x800E9B2C EF228
+jtbl 0x800E9B4C EF228
+jtbl 0x800E9B6C EF228
+jtbl 0x800E9B8C EF228
+jtbl 0x800E9BAC EF228
+jtbl 0x800E9BC4 EF228
+jtbl 0x800E995C E9860

@@ -4,7 +4,9 @@
   bank.py <prog:vram> --src <file>
       -> preflight: the corpus row (build/us/corpus/functions.jsonl) is include_asm in a TU of config/c_units.txt
          (segment.c_units) with its INCLUDE_ASM line found (layout.find_asm), else
-         `RECONCILE <func> refused: <cause>` (rc 2). Rungs:
+         `RECONCILE <func> refused: <cause>` (rc 2); before it, a tree without the split's include/labels.inc (an
+         `mx.sh sync` after the split removes it) -> `RECONCILE <prog:vram> refused: include/labels.inc missing ...`
+         naming the rebuild (`make fleet`, or the split stamps removed and `make split build`), rc 2. Rungs:
          R1 sha1 of --src recorded; probe.probe under the Makefile default TRIPLE must MATCH.
          R2 in the file tools/mmx6/layout.py find_asm names (the unit src/<prog>/<tu>.c or a role file of its
             #include closure) the line `INCLUDE_ASM("<prog>/nonmatchings/<tu>", <func>);` becomes
@@ -13,7 +15,8 @@
          R3 declsync.sync over the program's C files (refusal or declsync error stops); typecheck.py --files <edited + body>; edited
             units recompile. Cross-key guard (T2.c3): an edited file that is another key's shared body (a shared path
             of config/us/dedup_registry.txt, or any src/shared/ file other than the body) is kept only when the objects
-            of its built includers (layout.includers; build/us/src/<p>/<tu>.c.o, `make -B` before and after the edits)
+            of its built includers (layout.includers; build/us/src/<p>/<tu>.c.o, `make -B` before and after the edits;
+            before = the texts at R3 entry, R2's block in: the banked function's own change is not judged, 3.4 T5.c12)
             have the same objdump -dr and .text/.data/.rodata/.sdata contents (file names dropped), else stop
             `declsync would change another key's bytes (<paths>)`; no built includer: no linked bytes, kept. Each
             kept one counts (bank.XKEY); `RECONCILE <func> xkey <n> accepted` precedes the verdict line.
@@ -21,7 +24,10 @@
             or on unit .rodata grown vs the pre-bank object ("rodata needs placement").
          R5 clean rebuild of the program (C objects, elf, binary removed; C0034) and its sha1 check; then the body
             sha1 must equal R1's, typecheck.py --all and sig.py --rescan must pass; a body under src/shared/ gets its
-            config/us/dedup_registry.txt row (appended, line-preserving, only if absent).
+            config/us/dedup_registry.txt row (appended, line-preserving, only if absent), keyed by the member's dup key
+            read from its built object (census.read_words + dup_key, as `propagate.py --check`), not the census class
+            key of build/us/census/classes.jsonl, which is pre-cut after an opt carve (3.4 T5.c3); when they differ,
+            `RECONCILE <func> registry key <built> (census class <key>)` precedes the verdict line.
          One verdict line: `RECONCILE <func> R5 banked; body sha1 <h> unchanged since R1` (rc 0) or
          `RECONCILE <func> stopped R<k>: <cause>` (rc 1). A stop restores every edited file byte-exact and rebuilds
          the program so build/us/ matches the tree; it never asks for a body redraft. Logs under .run/bank/.
@@ -61,14 +67,18 @@
          `R5 banked`, plus a planted shared body src/shared/_selftest/xkey.c (`void X(int);`, #included by that unit)
          synced byte-neutral -> `xkey 1 accepted`; B = Y with the exemplar's table (masked standalone MATCH, wrong
          binary) -> `stopped R5`; C = X with xkey.c holding a block-scope `int X(void*);` (sync leaves it) and a call
-         `((void (*)(void*))X)(p)` that sync uncasts (the int return changes registers) -> `stopped R3: declsync would change another key's bytes (src/shared/_selftest/xkey.c)`. Never
+         `((void (*)(void*))X)(p)` that sync uncasts (the int return changes registers) -> `stopped R3: declsync would change another key's bytes (src/shared/_selftest/xkey.c)`; D = X with
+         its own R2 file planted as a registry shared path and `void X(int);` under `#if 0` there (synced, no bytes) ->
+         `R5 banked`, `xkey 1 accepted` (pre-T5.c12: stopped R3 on X's own C). Never
          writes the registry; after each control the planted state is restored and rebuilt; teardown restores src/,
          the registry and build/us/corpus/*.jsonl byte-exact, deletes the planted .s files and rebuilds; fail-closed end
          check: src/ tree, registry and program binary sha1 equal their pre-test values.
          Second pass: the same controls with X's unit a layout.role_tree plant (thin unit over
          src/<prog>/selftest_role/<tu>.c, which includes X's role file: X's block found there unchanged, R2 edits that
          role file through the extra include level), `bank: role-tree pass on <tu> -> <role>`, lines
-         `role-tree control ...`. Prints each control's verdict line, then `RECONCILE CONTROL OK` (rc 0), else
+         `role-tree control ...`. Control pre-cut key (3.4 T5.c3): the exemplar's class key in classes.jsonl planted
+         wrong (a pre-cut key), the ladder stubbed: bank() writes no row under the planted key (its built-key row is
+         already there; registry unchanged), classes.jsonl and the registry restored. Prints each control's verdict line, then `RECONCILE CONTROL OK` (rc 0), else
          `RECONCILE SELF-TEST FAIL` rc 1.
 Firewall G12: names, addresses, counts and hashes of our own files only.
 """
@@ -87,6 +97,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import census  # noqa: E402
 import corpus  # noqa: E402
 import declsync  # noqa: E402
 import layout  # noqa: E402
@@ -176,6 +187,17 @@ def corpus_row(prog, vram):
             if r["prog"] == prog and int(r["vram"], 16) == vram:
                 return r
     return None
+
+
+def built_key(r):
+    """The member's dup key from its built object (census.read_words + dup_key, the key `propagate.py --check` compares
+    with the registry row), or None when the object or symbol is unreadable. After an opt carve the census class key in
+    build/us/census/classes.jsonl is the pre-cut one (3.3b T9: rock_04 0x800EE334 48abdd01 vs built b13e5bee)."""
+    try:
+        (w, k), = census.read_words([r])
+    except census.Refuse:
+        return None
+    return census.dup_key(w, k)
 
 
 def bin_out(prog):
@@ -289,7 +311,9 @@ def obj_text(o):
 
 def xkey_guard(src, edits, saved, log):
     """R3 cross-key guard (T2.c3): count of edited files that are another key's shared body, kept when their built
-    includers' objects are unchanged by the edits; raises Stop(3) (originals written back, includers rebuilt) else."""
+    includers' objects are unchanged by the edits; raises Stop(3) (originals written back, includers rebuilt) else.
+    saved: {path: text} of each edited file before the edits judged (the ladder: at R3 entry, R2's block already in,
+    so the banked function's own INCLUDE_ASM -> C change in a listed file is not another key's, 3.4 T5.c12)."""
     shared = set()
     if os.path.isfile(REGISTRY):
         with open(REGISTRY) as f:
@@ -508,13 +532,25 @@ def declunify(unit, src, defines, tail, saved, log, ex=None):
 
 
 def rf_unit(src):
-    """(function, including unit) of a rolefeed body's first line (RF_RE), else None."""
+    """(function, including unit) of a rolefeed body's first line (RF_RE), else None. The marker names the unit the
+    body was cut from; when a later layout move left that unit's #include closure without the body (3.4 T5.c11: the
+    split file src/rock_11/800F23D8.c now carries func_800F9780.c into rock_11 F0F30, its marker still naming
+    E9860.c, so R1 compiled E9860.c and found no exemplar), the unit layout.includers() of the cwd tree reaches it
+    from now: the marker's program first, else the first includer. No includer known -> the marker's unit."""
     try:
         with open(src, errors="replace") as f:
             m = RF_RE.match(f.readline().rstrip("\n"))
     except OSError:
         return None
-    return m.groups() if m else None
+    if not m:
+        return None
+    name, unit = m.groups()
+    hits = layout.includers(".").get(os.path.relpath(src), [])
+    units = [f"src/{p}/{tu}.c" for p, tu in hits]
+    if not units or os.path.normpath(unit) in units:
+        return name, unit
+    prog = os.path.normpath(unit).split(os.sep)[1] if os.path.normpath(unit).startswith("src" + os.sep) else None
+    return name, next((u for (p, _), u in zip(hits, units) if p == prog), units[0])
 
 
 def probe_via(func, prog, name, unit, triple, log):
@@ -525,9 +561,7 @@ def probe_via(func, prog, name, unit, triple, log):
     obj = probe.compile_obj(unit, triple)
     ours, masks = probe.elf_function(obj, name) if obj else ([], {})
     if obj is None:
-        d = os.path.dirname(unit).replace("/", "_").lstrip(".") or "_"
-        p = os.path.join(".run/probe", triple, d, os.path.basename(unit) + ".log")
-        with open(os.path.join(LOGDIR, log + ".log"), "a") as f, open(p, errors="replace") as g:
+        with open(os.path.join(LOGDIR, log + ".log"), "a") as f, open(probe.compile_log(unit, triple), errors="replace") as g:
             f.write(g.read())
     keep = [~masks.get(i, 0) & 0xFFFFFFFF for i in range(min(len(ret), len(ours)))]
     matched = sum((ret[i] & k) == (ours[i] & k) for i, k in enumerate(keep))
@@ -542,9 +576,8 @@ def r1_log(prog, vram, src, defines):
     if r is None:
         return ""
     p = os.path.join(LOGDIR, "wrap", prog, r["name"] + ".c") if defines else src
-    d = os.path.dirname(p).replace("/", "_").lstrip(".") or "_"
     try:
-        with open(os.path.join(".run/probe", makefile_triple(), d, os.path.basename(p) + ".log"), errors="replace") as f:
+        with open(probe.compile_log(p, makefile_triple()), errors="replace") as f:
             return f.read()
     except OSError:
         return ""
@@ -759,6 +792,8 @@ def ladder(prog, vram, src, func, tu, saved, log, defines=(), r5=True):
         raise Stop(3, "declaration " + next(l for l in dl if " refused " in l)[len("DECLSYNC "):])
     if os.path.abspath(src) in {os.path.abspath(p) for p in edits}:
         raise Stop(3, f"declsync would edit the body {src}")
+    # the guard's baseline: the texts at R3 entry (R2's own block in), so only declsync's change is judged (T5.c12)
+    base = {p: open(p, "rb").read() for p in edits}
     for p, t in sorted(edits.items()):
         put(saved, p, t)
     if sh([sys.executable, "tools/mmx6/typecheck.py", "--files"] + sorted(edits) + [src], log):
@@ -768,7 +803,7 @@ def ladder(prog, vram, src, func, tu, saved, log, defines=(), r5=True):
     for p in sorted(units):
         if sh(["make", "-s", "-B", f"{BUILD}/{p}.o"], log):
             raise Stop(3, f"edited unit {p} does not recompile")
-    xkey_guard(src, edits, saved, log)
+    xkey_guard(src, edits, base, log)  # was: saved (pre-R2: the member's own C counted as another key's bytes)
     # R4
     lo, hi = vram, int(corpus_row(prog, vram)["end"], 16)
     for a, _ in corpus.jtbl_rows(prog):
@@ -806,6 +841,19 @@ def preflight(prog, vram, src, defines=()):
              else f"no `{layout.asm_line(prog, r['tu'], func)}` in {prog}'s units" if not regate
              and find_asm(prog, func) is None else "")
     return r, func, cause
+
+
+LABELS = "include/labels.inc"  # splat's generated label macros (make split); `mx.sh sync` removes it, the stamps stay
+
+
+def labels_refusal(root="."):
+    """'' or the refusal cause of a bank run in the tree at root without include/labels.inc: a sync after the split
+    removed it and restored the tracked macro.inc, the split stamps survive, and every link fails on a `.L` label
+    (false R5 refusals)."""
+    if os.path.exists(os.path.join(root, LABELS)):
+        return ""
+    return (f"{LABELS} missing (removed by mx.sh sync after the split); rebuild it with `make fleet`, or "
+            f"`rm -f {BUILD}/split/*.stamp && make split build`")
 
 
 def bank(pv, src, registry=True, defines=()):
@@ -868,10 +916,16 @@ def bank(pv, src, registry=True, defines=()):
         cls = dup_key(prog, vram)
         if cls is not None:
             ex = f"{prog}:0x{vram:08X}"
-            row = f"{cls['key']} {ex} {os.path.relpath(src)} {ex} gated exemplar"
+            key = built_key(r)
+            if key is None:
+                print(f"RECONCILE {func} registry key unreadable from the built object; census class {cls['key']}")
+                key = cls["key"]
+            elif key != cls["key"]:  # an opt carve since the census: the class key is pre-cut (T5.c3)
+                print(f"RECONCILE {func} registry key {key} (census class {cls['key']})", flush=True)
+            row = f"{key} {ex} {os.path.relpath(src)} {ex} gated exemplar"
             text = open(REGISTRY).read() if os.path.exists(REGISTRY) else REGISTRY_HEAD
             lines = text.split("\n")
-            stale = [i for i, x in enumerate(lines) if x.split(None, 5)[:4:3] == [cls["key"], ex] and x != row
+            stale = [i for i, x in enumerate(lines) if x.split(None, 5)[:4:3] in ([key, ex], [cls["key"], ex]) and x != row
                      and not x.startswith("#") and x.split(None, 5)[4:5] != ["gated"]]
             if stale:  # a refused/open row of this member (an earlier propagate) becomes its gated row, in place
                 lines[stale[0]] = row
@@ -943,6 +997,61 @@ def fresh_logdir_control():
     return int(not good)
 
 
+def prekey_control():
+    """3.4 T5.c3: the exemplar's dup class key in classes.jsonl planted wrong (the pre-cut key an opt carve leaves), the
+    ladder stubbed green: bank() with the registry on writes its row under the built key, which the registry already
+    holds, so the registry is unchanged (the pre-cut code appended a row under the planted key). Returns fails."""
+    global ladder
+    prog, ev, _, _, esrc = exemplar()
+    cpath, old_ladder = f"{BUILD}/census/classes.jsonl", ladder
+    pre_cls, pre_reg = open(cpath, "rb").read(), open(REGISTRY, "rb").read()
+    cls = dup_key(prog, ev)
+    planted = "0" * 40
+    ladder = lambda *a, **k: "planted"  # noqa: E731
+    try:
+        with open(cpath, "w") as f:
+            f.write(pre_cls.decode().replace(cls["key"], planted))
+        with contextlib.redirect_stdout(io.StringIO()) as cap:
+            rc, out = bank(f"{prog}:0x{ev:08X}", esrc, registry=True)
+        reg = open(REGISTRY, "rb").read()
+    except Exception as e:
+        rc, out, reg, cap = None, f"{type(e).__name__}: {e}", b"", io.StringIO()
+    finally:
+        ladder = old_ladder
+        with open(cpath, "wb") as f:
+            f.write(pre_cls)
+        with open(REGISTRY, "wb") as f:
+            f.write(pre_reg)
+    good = (rc == 0 and reg == pre_reg and planted.encode() not in reg
+            and f"registry key {cls['key']} (census class {planted})" in cap.getvalue())
+    print(f"control pre-cut-key {'ok' if good else 'FAIL'}: rc {rc}, registry {'unchanged' if reg == pre_reg else 'CHANGED'}")
+    return int(not good)
+
+
+def stale_marker_control():
+    """3.4 T5.c11: a planted rolefeed body whose marker names unit src/<p>/MARK.c while layout.includers (stubbed)
+    reaches it only from (p, NOW) and (q, OTHER): rf_unit returns src/<p>/NOW.c (the pre-fix code returned the
+    marker's unit, R1 then compiled a unit without the exemplar); a body MARK.c still reaches keeps MARK.c. Returns
+    fails."""
+    d = os.path.join(SELFTEST_DIR, "marker")
+    os.makedirs(d, exist_ok=True)
+    body, old = os.path.join(d, "func_planted.c"), layout.includers
+    rel = os.path.relpath(body)
+    try:
+        with open(body, "w") as f:
+            f.write("// rolefeed (3.1 T4): func_planted of src/pp/MARK.c\n")
+        layout.includers = lambda root=None: {rel: [("qq", "OTHER"), ("pp", "NOW")]}  # noqa: E731
+        stale = rf_unit(body)
+        layout.includers = lambda root=None: {rel: [("qq", "OTHER"), ("pp", "MARK")]}  # noqa: E731
+        live = rf_unit(body)
+    finally:
+        layout.includers = old
+        shutil.rmtree(d, ignore_errors=True)
+    good = stale == ("func_planted", "src/pp/NOW.c") and live == ("func_planted", "src/pp/MARK.c")
+    print(f"control stale-marker {'ok' if good else 'FAIL'}: stale {stale}, live {live}")
+    return int(not good)
+
+
 def self_test():
     prog, ev = EXEMPLAR[:2]
     if not probe.plant_lookup("bank", prog, ev):
@@ -951,8 +1060,15 @@ def self_test():
     pre_src, pre_reg, pre_bin = tree_sums("src"), sha1(REGISTRY), sha1(bin_out(prog))
     pre_corpus = {p: open(p, "rb").read() for p in corpus_out}
     fails = controls(corpus_out, pre_bin, pre_corpus, role=False)
+    print("PROGRESS: controls 1/5", flush=True)
     fails += controls(corpus_out, pre_bin, pre_corpus, role=True)
+    print("PROGRESS: controls 2/5", flush=True)
     fails += fresh_logdir_control()
+    print("PROGRESS: controls 3/5", flush=True)
+    fails += prekey_control()
+    print("PROGRESS: controls 4/5", flush=True)
+    fails += stale_marker_control()
+    print("PROGRESS: controls 5/5", flush=True)
     # fail-closed: the tree, the registry and the binary are what they were before the test
     for what, ok in (("src/", tree_sums("src") == pre_src), (REGISTRY, sha1(REGISTRY) == pre_reg),
                      (bin_out(prog), os.path.exists(bin_out(prog)) and sha1(bin_out(prog)) == pre_bin)):
@@ -1020,6 +1136,9 @@ def controls(corpus_out, pre_bin, pre_corpus, role):
              f"    int {x}(void*);\n    ((void (*)(void*)){x})(p);\n    if (--*q == 0) {{\n        xkey_h(q);\n"
              "        return;\n    }\n    *q = 3;\n}\n",  # block-scope int prototype: uncast changes registers
              f" stopped R3: declsync would change another key's bytes ({xk})"),
+            # T5.c12: X's own R2 file listed as a shared path (registry row planted) + a declaration declsync edits
+            # there under `#if 0` (no bytes): the pre-fix guard compared against the pre-R2 text, X's own C tripped it
+            ("D", x, vx, tx, False, None, " R5 banked; "),
         ]
         snap = sorted({ux, uy}) + [PLANT_UNIT, REGISTRY]
         for name, func, vram, table, plant, xtext, expect in cases:
@@ -1038,10 +1157,17 @@ def controls(corpus_out, pre_bin, pre_corpus, role):
                         f.write(xtext)
                     with open(PLANT_UNIT, "a") as f:
                         f.write(f'#include "{os.path.relpath(xk, os.path.dirname(PLANT_UNIT))}"\n')
+                if name == "D":
+                    with open(ux, "a") as f:
+                        f.write(f"\n#if 0\nvoid {func}(int);\n#endif\n")
+                    with open(REGISTRY, "a") as f:
+                        f.write(f"{'0' * 40} {prog}:0x00000000 {ux} {prog}:0x00000000 gated selftest\n")
                 with contextlib.redirect_stdout(io.StringIO()) as cap:
                     rc, out = bank(f"{prog}:0x{vram:08X}", src, registry=False)
                 print(cap.getvalue(), end="")
-                good = expect in out and (rc == 0) == (name == "A")
+                good = expect in out and (rc == 0) == (name in "AD")
+                if name == "D":
+                    good &= f"RECONCILE {func} xkey 1 accepted\n" in cap.getvalue()
                 if name == "A":
                     synced = f"void {func}(s8* arg0);" in open(PLANT_UNIT).read()
                     good &= synced and f"body sha1 {h0} unchanged" in out
@@ -1091,6 +1217,10 @@ def main():
         return self_test()
     if not (a.pv and a.src) or any(d.count("=") != 1 for d in a.define):
         ap.error("need <prog:vram> --src <file> [--define OLD=NEW ...], or --self-test")
+    cause = labels_refusal()
+    if cause:
+        print(f"RECONCILE {a.pv} refused: {cause}")
+        return 2
     return bank(a.pv, a.src, defines=[tuple(d.split("=")) for d in a.define])[0]
 
 

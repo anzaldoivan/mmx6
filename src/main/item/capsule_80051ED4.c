@@ -5,7 +5,7 @@
 
 extern struct X4_PlayerObj g_Player;
 extern struct X4_EngineObj g_playthrough_state;
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 void player_load_weapon_palette(struct X4_PlayerObj* self);
 
 // 0x80051ED4 apply_capsule_part: capsule applies part, mugshot, saber palette.

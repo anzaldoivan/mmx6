@@ -2,7 +2,7 @@
 #include "mmx6/globals.h"
 #define M2C_UNK s32
 
-M2C_UNK animate_object();
+void animate_object();
 extern s16 D_800F6AF0;
 
 void func_800F2604(u8* arg0) {

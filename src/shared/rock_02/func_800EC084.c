@@ -1,7 +1,7 @@
 #include "common.h"
 
 void func_80017A04();
-void func_8002C9B0();
+s32 func_8002C9B0();
 s32 func_8002CBFC();
 s32 func_8002CCB0();
 

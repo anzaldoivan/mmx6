@@ -1,4 +1,5 @@
 #include "common.h"
+#include "mmx6/version_values.h"
 
 extern u8 D_800F0F88[][3];
 extern u8 D_800F1024[][3];
@@ -13,7 +14,7 @@ void func_800EFDE4(u8* p) {
     p[0x15] = 0;
     switch (((s8)p[2]) & 0xF0) {
     case 0xF0:
-        *(s16*)(p + 0x40) = 0x1F00;
+        *(s16*)(p + 0x40) = ROCK_18_800EFDE4_UNK40;
         *(s32*)(p + 0x3C) = (s32)SPAD20 + SPAD20[3];
         *(s16*)(p + 0x42) = 0x78C4;
         switch (p[2] & 0xF) {
@@ -33,13 +34,13 @@ void func_800EFDE4(u8* p) {
         }
         break;
     case 0xE0:
-        *(s16*)(p + 0x40) = 0x1F00;
+        *(s16*)(p + 0x40) = ROCK_18_800EFDE4_UNK40;
         *(s32*)(p + 0x3C) = (s32)SPAD20 + SPAD20[3];
         *(s16*)(p + 0x42) = 0x78C4;
         p[5] = 8;
         break;
     case 0xD0:
-        *(s16*)(p + 0x40) = 0x1F00;
+        *(s16*)(p + 0x40) = ROCK_18_800EFDE4_UNK40;
         *(s32*)(p + 0x3C) = (s32)SPAD20 + SPAD20[3];
         *(s16*)(p + 0x42) = 0x78C4;
         p[5] = 9;
@@ -56,7 +57,7 @@ void func_800EFDE4(u8* p) {
         p[5] = D_800F1024[p[2]][0];
         break;
     default:
-        b = 0x1F00;
+        b = ROCK_18_800EFDE4_UNK40;
         *(s16*)(p + 0x40) = b;
         sp = SPAD20;
         b = sp[3];

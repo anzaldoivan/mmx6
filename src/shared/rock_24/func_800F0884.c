@@ -1,6 +1,7 @@
 #include "common.h"
 #define M2C_UNK s32
 #include "mmx6/x4.h"
+#include "mmx6/version.h"
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 #define SPAD20 (*(s32*)0x1F800020)
 
@@ -32,7 +33,10 @@ void func_800F0884(struct X4_MainObj* arg0) {
             pl->y_pos.i.hi = 0x450;
             pl->facing = 0x40;
             D_800CCED0.unk10 = 0;
+#if !(VERSION < VER_US)
+            /* JP does not call it (retail 800F2034: func_8003D308 follows the stores). */
             func_8003CCBC(pl);
+#endif
             func_8003D308(0x14, pl->facing);
             arg0->unk15 = 0;
             arg0->x_pos.i.hi = 0xD10;

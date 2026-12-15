@@ -2,7 +2,7 @@
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 void* func_8003D480(M2C_UNK, s8, s8, void*);
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
 #define func_8002CCB0 ((void (*)(void*, s32, s32))func_8002CCB0)

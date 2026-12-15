@@ -3,7 +3,7 @@
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 M2C_UNK func_800F5D58();
 extern M2C_UNK D_8007433C;
 

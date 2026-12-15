@@ -45,7 +45,13 @@ INCLUDE_ASM("rock_34/nonmatchings/FA000", D_800FA000);
 #undef background_objects
 
 // clang-format off
-INCLUDE_ASM("rock_34/nonmatchings/FA000", func_800FA848);
+#define func_800F1CF0 func_800FA848
+#define func_800F513C func_800FDC94
+#define func_800F5360 func_800FDEB8
+#include "../shared/rock_04/func_800F1CF0.c"
+#undef func_800F1CF0
+#undef func_800F513C
+#undef func_800F5360
 // clang-format on
 
 #define func_800F1EB0 func_800FAA08
@@ -53,7 +59,11 @@ INCLUDE_ASM("rock_34/nonmatchings/FA000", func_800FA848);
 #undef func_800F1EB0
 
 // clang-format off
-INCLUDE_ASM("rock_34/nonmatchings/FA000", func_800FAB38);
+#define func_800F1FE0 func_800FAB38
+#define func_800F5088 func_800FDBE0
+#include "../shared/rock_04/func_800F1FE0.c"
+#undef func_800F1FE0
+#undef func_800F5088
 
 #define func_800F20C0 func_800FAC18
 #define D_800F75F8 D_800FECF0
@@ -65,7 +75,13 @@ INCLUDE_ASM("rock_34/nonmatchings/FA000", func_800FAB38);
 #undef func_800F5088
 #undef func_800F52AC
 
-INCLUDE_ASM("rock_34/nonmatchings/FA000", func_800FAD40);
+#define func_800F21E8 func_800FAD40
+#define func_800F513C func_800FDC94
+#define func_800F5360 func_800FDEB8
+#include "../shared/rock_04/func_800F21E8.c"
+#undef func_800F21E8
+#undef func_800F513C
+#undef func_800F5360
 // clang-format on
 
 #define func_800F232C func_800FAE84
@@ -83,7 +99,13 @@ INCLUDE_ASM("rock_34/nonmatchings/FA000", func_800FAD40);
 #undef D_800F70DC
 #undef func_800F51F0
 
-INCLUDE_ASM("rock_34/nonmatchings/FA000", func_800FB0F8);
+#define func_800F25A0 func_800FB0F8
+#define D_800F6FB0 D_800FE6A8
+#define D_800F7030 D_800FE728
+#include "../shared/rock_04/func_800F25A0.c"
+#undef func_800F25A0
+#undef D_800F6FB0
+#undef D_800F7030
 
 #define func_800F2750 func_800FB2A8
 #define D_8007433C D_8007433C

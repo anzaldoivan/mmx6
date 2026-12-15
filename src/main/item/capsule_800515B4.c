@@ -5,7 +5,7 @@
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK clear_object_slot();
+s32 ZeroObjectState();
 void func_80031F4C(struct X4_PlayerObj*);
 M2C_UNK func_8003208C();
 s32 func_80032B34(struct X4_PlayerObj*);
@@ -35,7 +35,7 @@ void update_capsule(struct X4_MainObj* self) {
     }
     link = M2C_FIELD(self, s8**, 0x7C);
     if (link[0] == 0) {
-        ((M2C_UNK(*)())clear_object_slot)(self);
+        ((M2C_UNK(*)())ZeroObjectState)(self);
         return;
     }
     st = M2C_FIELD(self, u8*, 4);

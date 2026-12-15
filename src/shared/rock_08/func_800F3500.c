@@ -1,7 +1,7 @@
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 
 void func_800F3500(u8* arg0) {
     if ((*(u8**)(arg0 + 0x7C))[0x15] == 0) {

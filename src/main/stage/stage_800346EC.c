@@ -4,7 +4,7 @@
 #include "mmx6/globals.h"
 
 void func_80013008(void);
-void silence_sound(u8, u8);
+void stop_sound(u8, u8);
 void stop_cd_audio();
 M2C_UNK func_80025FB0();
 
@@ -37,7 +37,7 @@ void exit_stage_from_menu(u8* self) {
             D_800E3141 = e[0xC];
             self[4] = 0;
             self[5] = 0;
-            silence_sound(0xFF, 0);
+            stop_sound(0xFF, 0);
             stop_cd_audio();
             func_80013008();
             D_8008EC0C = 0;

@@ -1,0 +1,2 @@
+# planted version-only yaml row (<v> is the target version)
+main.only:asm:func_<v>_80010250	-	0xA50	# planted: between 0xA40 and 0xB40

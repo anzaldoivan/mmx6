@@ -18,8 +18,8 @@ extern s32 D_800F6A00;
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 play_sound();
+s32 set_animation();
 extern s16 D_800970AA;
 extern s32 D_800F6AC0;
 extern s32 D_800F6AC4;

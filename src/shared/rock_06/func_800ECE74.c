@@ -6,10 +6,10 @@
 
 #define M2C_UNK s32
 
-M2C_UNK func_8002CA54();
-s32 func_8002CB50();
+s32 func_8002CA54();
+void func_8002CB50();
 s32 is_off_screen(void*, M2C_UNK, M2C_UNK);
-M2C_UNK func_80030234();
+u8 func_80030234(struct X4_PlayerObj*, s16, s16);
 void func_80031F4C(struct X4_PlayerObj*);
 M2C_UNK func_8003208C(struct X4_PlayerObj*);
 s32 func_80032B34(struct X4_PlayerObj*);
@@ -35,10 +35,10 @@ void func_800ECE74(struct X4_PlayerObj* self) {
     if (g_playthrough_state.stage >= 0x13) {
         x = (s16)(self->x_pos.i.hi - *(u8*)&self->double_tap_direction) - 1;
         r = func_800ECAB8(self, x, self->y_pos.i.hi);
-        tile = func_80030234(self, x, self->y_pos.i.hi) & 0xFF;
+        tile = ((s32 (*)())func_80030234)(self, x, self->y_pos.i.hi) & 0xFF;
         if (r == 0 && tile == 0) {
             p = self->terrain_box;
-            if ((func_80030234(self, self->x_pos.i.hi,
+            if ((((s32 (*)())func_80030234)(self, self->x_pos.i.hi,
                                self->y_pos.i.hi + p->unk3 + p->unk1) &
                  0xFF) == 0x3A) {
                 self->x_pos.i.hi--;

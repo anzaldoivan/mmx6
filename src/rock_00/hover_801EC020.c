@@ -88,7 +88,7 @@ void player_hover_forward(void* arg0) {
     }
 }
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/player_special.c:player_hover_forward_stop, AGPL-3.0; proven shared with X6 by exact signature c351fcf586bf (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/player_special.c:player_hover_forward_stop, AGPL-3.0; proven shared with X6 by exact signature c351fcf586bf (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 s32 func_801EC35C();
@@ -151,7 +151,7 @@ void player_hover_back(void* arg0) {
     }
 }
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/player_special.c:player_hover_back_stop, AGPL-3.0; proven shared with X6 by exact signature b28126054f46 (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/player_special.c:player_hover_back_stop, AGPL-3.0; proven shared with X6 by exact signature b28126054f46 (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 s32 func_801EC35C(struct X4_PlayerObj*);

@@ -1,0 +1,48 @@
+# Shard 0 parts (3.4 T21; tools/mmx6/thshard.py, mk/tools-health.mk tools-health-shard SHARD=0 PART=p).
+# One row per rung a part runs as a goal of its th-par sub-make, prerequisites it pulls in included (they run again).
+# mode: par (parallel phase) or ser (TH_SERIAL, one at a time after every par goal). wall_s: the rung's measured
+# TH-WALL; source: the run it was measured in (W323 = 3.4 T11's recheck, unsplit shard 0, 3008 s, container -j8).
+# Estimate per part (thshard.py check): max(max par, sum par / 8) + sum ser, each under BUDGET 3000 s.
+# Part 1: every parallel rung, then th-lift and th-harness-full. Part 2: th-selftests (needs th-selftests-cheap ->
+# th-sig -> th-census -> th-corpus) and th-gate, after part 1 as in the unsplit order.
+part	rung	mode	wall_s	source
+1	th-declsync	par	0.3	W323
+1	th-cites	par	0.5	W323
+1	th-boundcheck	par	0.9	W323
+1	th-cookbook	par	1.0	W323
+1	th-journal	par	0.6	W323
+1	th-namesqueue	par	0.5	W323
+1	th-verbatim	par	1.1	W323
+1	th-globtypes	par	2.3	W323
+1	th-corpus	par	5.2	W323
+1	th-optscan	par	0.8	W323
+1	th-walls	par	0.8	W323
+1	th-bound2	par	4.0	W323
+1	th-carve	par	8.6	W323
+1	th-plateau	par	19.7	W323
+1	th-dumps	par	20.7	W323
+1	th-objfields	par	12.7	W323
+1	th-scaffold	par	18.2	W323
+1	th-types	par	29.4	W323
+1	th-census	par	26.1	W323
+1	th-alloc	par	16.9	W323
+1	th-report	par	8.5	W323
+1	th-sig	par	14.5	W323
+1	th-permute	par	48.6	W323
+1	th-draw	par	8.6	W323
+1	th-validate	par	0.8	W323
+1	th-ledger	par	1.3	W323
+1	th-cards	par	11.1	W323
+1	th-harvest	par	8.3	W323
+1	th-selftests-cheap	par	61.7	W323
+1	th-repro	par	99.8	W323
+1	th-map	par	69.1	W323
+1	th-remap	par	218.0	W323
+1	th-lift	ser	7.0	W323
+1	th-harness-full	ser	1511.7	W323
+2	th-corpus	par	5.2	W323
+2	th-census	par	26.1	W323
+2	th-sig	par	14.5	W323
+2	th-selftests-cheap	par	61.7	W323
+2	th-selftests	ser	581.5	W323
+2	th-gate	ser	640.1	W323

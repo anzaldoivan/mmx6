@@ -1,21 +1,21 @@
-/* Adapted from sozud/mmx4 @4e16dfc src/main/visuals/visual_00_wall_slide_dust.c:wall_slide_dust_fade, AGPL-3.0; proven shared with X6 by exact signature 246e79a6823b (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/visuals/visual_00_wall_slide_dust.c:wall_slide_dust_fade, AGPL-3.0; proven shared with X6 by exact signature 246e79a6823b (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 
 #define M2C_UNK s32
-M2C_UNK animate_object();
-M2C_UNK clear_object_slot();
+void animate_object();
+s32 ZeroObjectState();
 void func_8002CCB0(struct X4_BaseObj* arg0, s32 arg1, s32 arg2);
 void func_80049670(struct X4_VisualObj* arg0, struct X4_PlayerObj* arg1) {
     ((void (*)())animate_object)(arg0);
     if (arg0->animation_step.fields.relative_step < 0) {
-        clear_object_slot(arg0);
+        ZeroObjectState(arg0);
         return;
     }
     ((void (*)())func_8002CCB0)(arg0, 0x20, 0x20);
 }
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/visuals/visual_00_wall_slide_dust.c:wall_slide_dust_attach, AGPL-3.0; proven shared with X6 by exact signature 3cea93403e4f (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/visuals/visual_00_wall_slide_dust.c:wall_slide_dust_attach, AGPL-3.0; proven shared with X6 by exact signature 3cea93403e4f (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 extern struct X4_VisualAttachmentOffset D_80077BF4[2];
@@ -63,7 +63,7 @@ void func_80049748(struct X4_BaseObj* arg0, struct X4_BaseObj* arg1) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK animate_object();
+void animate_object();
 void func_80049854(struct X4_ShotObj* arg0);
 void func_80049950(struct X4_VisualObj* arg0);
 void func_800499A0(void* arg0);
@@ -117,17 +117,17 @@ void func_80049854(struct X4_ShotObj* arg0) {
     func_8002CCB0(arg0, 0x40, 0x20);
 }
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/visuals/visual_02_charge_muzzle_flash.c:charge_muzzle_flash_fade, AGPL-3.0; proven shared with X6 by exact signature eb3a6db008dc (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/visuals/visual_02_charge_muzzle_flash.c:charge_muzzle_flash_fade, AGPL-3.0; proven shared with X6 by exact signature eb3a6db008dc (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 
 #define M2C_UNK s32
-M2C_UNK clear_object_slot();
+s32 ZeroObjectState();
 void func_8002CCB0(struct X4_BaseObj* arg0, s32 arg1, s32 arg2);
 void func_80049950(struct X4_VisualObj* arg0) {
     if (arg0->animation_step.fields.relative_step == 0 ||
         arg0->unk5C.value != 0) {
-        clear_object_slot(arg0);
+        ZeroObjectState(arg0);
     } else {
         ((void (*)())func_8002CCB0)(arg0, 0x40, 0x20);
     }
@@ -203,7 +203,7 @@ void func_80049D90(void* arg0) {
     }
 }
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/mains/main_42_homing_orb.c:homing_orb_start_idle, AGPL-3.0; proven shared with X6 by exact signature 260a65053a4e (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/mains/main_42_homing_orb.c:homing_orb_start_idle, AGPL-3.0; proven shared with X6 by exact signature 260a65053a4e (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 void func_80049E70(void* arg0, s8 arg1);
@@ -355,15 +355,15 @@ void func_8004A154(struct ObjectHeader* arg0) {
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK animate_object();
-M2C_UNK clear_object_slot();
-s32 func_8002CB50();
+void animate_object();
+s32 ZeroObjectState();
+void func_8002CB50();
 void move_object();
 
 M2C_UNK func_8004A250(void* arg0) {
     ((void (*)())animate_object)(arg0);
     if (M2C_FIELD(arg0, s8*, 0x46) < 0) {
-        ((M2C_UNK(*)())clear_object_slot)(arg0);
+        ((M2C_UNK(*)())ZeroObjectState)(arg0);
     } else {
         if (M2C_FIELD(arg0, s8*, 2) != 0) {
             move_object(arg0);
@@ -496,8 +496,8 @@ void func_8004AC7C(struct ObjectHeader* arg0) {
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK set_animation(void*, M2C_UNK);
-s32 func_8002CB50();
+s32 set_animation();
+void func_8002CB50();
 s32 random_byte();
 #define SCRATCH_1C (*(u8**)0x1F80001C)
 
@@ -535,10 +535,10 @@ void func_8004ACBC(void* arg0) {
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK animate_object();
-M2C_UNK clear_object_slot();
-s32 func_8002CB50();
-#define clear_object_slot ((M2C_UNK(*)(u8*))clear_object_slot)
+void animate_object();
+s32 ZeroObjectState();
+void func_8002CB50();
+#define ZeroObjectState ((M2C_UNK(*)(u8*))ZeroObjectState)
 #define func_8002CB50 func_8002CB50
 void move_object();
 #include "mmx6/state.h"
@@ -555,7 +555,7 @@ void func_8004AD78() {
         *(s32*)(arg0 + 0x20) = 0;
         *(s32*)(arg0 + 0x24) = 0;
         arg0[0x5C] = 0;
-        clear_object_slot(arg0);
+        ZeroObjectState(arg0);
         return;
     }
     temp_v1 = arg0[0x5C];
@@ -569,14 +569,14 @@ void func_8004AD78() {
     }
 }
 
-#undef clear_object_slot
+#undef ZeroObjectState
 #undef func_8002CB50
 
 #include "common.h"
 #include "mmx6/globals.h"
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 extern u16 D_800CF856;
 
 #define SCRATCH_3C (*(u8**)0x1F80003C)
@@ -589,7 +589,7 @@ void func_8004AE1C(u8* p, s32 arg1) {
     s32 off;
 
     if (D_800970A5 != F8(5) || D_800CF856 != 0x1F) {
-        clear_object_slot(p, arg1);
+        ZeroObjectState(p, arg1);
         return;
     }
     if (F8(4) == 0) {
@@ -638,7 +638,7 @@ void func_8004AE1C(u8* p, s32 arg1) {
 
 void func_80017B04(u8*, s16, s16);
 #define func_80017B04 func_80017B04
-M2C_UNK clear_object_slot();
+s32 ZeroObjectState();
 
 #define SCRATCH_14 (*(u8**)0x1F800014)
 #define OFS(o) (SCRATCH_14 + *(s32*)(SCRATCH_14 + (o)))
@@ -692,7 +692,7 @@ void func_8004AF94(struct X4_VisualObj* arg0) {
         arg0->unk49 = 1;
         func_80017B04(arg0, 0x140, 0x40);
     }
-    ((M2C_UNK(*)())clear_object_slot)(arg0);
+    ((M2C_UNK(*)())ZeroObjectState)(arg0);
 }
 
 #include "common.h"
@@ -701,10 +701,10 @@ void func_8004AF94(struct X4_VisualObj* arg0) {
 #include "mmx6/globals.h"
 
 extern struct X4_PlayerObj g_Player;
-s32 play_sound(s32 a0, s32 a1, void* arg2);
-M2C_UNK set_animation(void* arg0, M2C_UNK arg1);
-M2C_UNK animate_object();
-M2C_UNK clear_object_slot();
+s32 play_sound();
+s32 set_animation();
+void animate_object();
+s32 ZeroObjectState();
 void func_8002CCB0(struct X4_BaseObj* arg0, s32 arg1, s32 arg2);
 
 void func_8004B1F4(struct X4_VisualObj* arg0) {
@@ -746,7 +746,7 @@ void func_8004B1F4(struct X4_VisualObj* arg0) {
         idx = 4;
     }
     if (idx == -1) {
-        ((M2C_UNK(*)())clear_object_slot)(arg0);
+        ((M2C_UNK(*)())ZeroObjectState)(arg0);
         return;
     }
     if (idx != arg0->unk2) {
@@ -771,7 +771,7 @@ void func_8004B1F4(struct X4_VisualObj* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK clear_object_slot();
+s32 ZeroObjectState();
 void func_8002CCB0(struct X4_BaseObj* arg0, s32 arg1, s32 arg2);
 extern struct X4_PlayerObj g_Player;
 #define SCRATCH_1C (*(u8**)0x1F80001C)
@@ -780,7 +780,7 @@ void func_8004B3A0(struct X4_VisualObj* arg0) {
     u8* sp;
 
     if (g_Player.action != 0x23) {
-        ((M2C_UNK(*)())clear_object_slot)();
+        ((M2C_UNK(*)())ZeroObjectState)();
         return;
     }
     if (arg0->state == 0) {
@@ -811,12 +811,12 @@ void func_8004B3A0(struct X4_VisualObj* arg0) {
 #undef func_80041AB8
 #undef D_80075FD8
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/visuals/visual_22_missile_smoke.c:missile_smoke_init, AGPL-3.0; proven shared with X6 by exact signature 350f949ca2ac (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/visuals/visual_22_missile_smoke.c:missile_smoke_init, AGPL-3.0; proven shared with X6 by exact signature 350f949ca2ac (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 void func_8004B50C(struct X4_VisualObj*);
 #define M2C_UNK s32
-M2C_UNK set_animation(void* arg0, M2C_UNK arg1);
+s32 set_animation();
 
 void func_8004B4BC(struct X4_VisualObj* arg0) {
     arg0->state = 1;
@@ -830,15 +830,15 @@ void func_8004B4BC(struct X4_VisualObj* arg0) {
     }
 }
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/visuals/visual_22_missile_smoke.c:missile_smoke_main, AGPL-3.0; proven shared with X6 by exact signature c82f771f5c19 (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/visuals/visual_22_missile_smoke.c:missile_smoke_main, AGPL-3.0; proven shared with X6 by exact signature c82f771f5c19 (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 #define M2C_UNK s32
-M2C_UNK set_animation(void* arg0, M2C_UNK arg1);
+s32 set_animation();
 
-M2C_UNK animate_object();
-M2C_UNK clear_object_slot();
-s32 func_8002CB50();
+void animate_object();
+s32 ZeroObjectState();
+void func_8002CB50();
 void func_8004B50C(struct X4_VisualObj* arg0) {
     struct X4_PlayerObj* temp_a0;
 
@@ -857,8 +857,10 @@ void func_8004B50C(struct X4_VisualObj* arg0) {
         }
     } else {
         temp_a0 = arg0->unk50;
+
         if (((u8)temp_a0->shot_types[0] == 2) && (temp_a0->active != 0) &&
             (temp_a0->last_shot_type & 0x40)) {
+
             arg0->unk15 = temp_a0->facing;
             arg0->x_pos.i.hi = temp_a0->x_pos.i.hi;
             arg0->y_pos.i.hi = temp_a0->y_pos.i.hi;
@@ -867,7 +869,7 @@ void func_8004B50C(struct X4_VisualObj* arg0) {
             return;
         }
         arg0->on_screen = 0;
-        clear_object_slot(arg0);
+        ZeroObjectState(arg0);
     }
 }
 
@@ -875,10 +877,10 @@ void func_8004B50C(struct X4_VisualObj* arg0) {
 
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_8004B614(void) {
-    ((M2C_UNK(*)())clear_object_slot)();
+    ((M2C_UNK(*)())ZeroObjectState)();
 }
 
 #ifdef NON_MATCHING
@@ -1052,10 +1054,10 @@ void func_8004B908(struct X4_WeaponObj* arg0) {
 
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_8004B964(void) {
-    ((M2C_UNK(*)())clear_object_slot)();
+    ((M2C_UNK(*)())ZeroObjectState)();
 }
 
 #define func_80041AB8 func_8004B984
@@ -1205,7 +1207,7 @@ void func_8004BB5C(struct X4_QuadObj* arg0) {
     }
 }
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/quads/quad_03_boss_warning_quad.c:boss_warning_quad_close, AGPL-3.0; proven shared with X6 by exact signature f3f6620a97d2 (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/quads/quad_03_boss_warning_quad.c:boss_warning_quad_close, AGPL-3.0; proven shared with X6 by exact signature f3f6620a97d2 (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 extern struct X4_QuadMotionData D_80078138[22];
@@ -1228,13 +1230,14 @@ void func_8004BEC8(struct X4_QuadObj* arg0) {
             arg0->vertices[2].x.val += FIXED(D_80078138[arg0->unk2].speed[0]);
             arg0->vertices[3].x.val += FIXED(D_80078138[arg0->unk2].speed[0]);
         } else {
-            arg0->vertices[1].x.u.hi += D_80078138[arg0->unk2].speed[0] * 2;
-            arg0->vertices[0].x.u.hi += D_80078138[arg0->unk2].speed[2] * 2;
-            arg0->vertices[1].y.u.hi += D_80078138[arg0->unk2].speed[1] * 2;
-            arg0->vertices[0].y.u.hi += D_80078138[arg0->unk2].speed[3] * 2;
+            arg0->vertices[1].x.i.hi += D_80078138[arg0->unk2].speed[0] * 2;
+            arg0->vertices[0].x.i.hi += D_80078138[arg0->unk2].speed[2] * 2;
+            arg0->vertices[1].y.i.hi += D_80078138[arg0->unk2].speed[1] * 2;
+            arg0->vertices[0].y.i.hi += D_80078138[arg0->unk2].speed[3] * 2;
         }
     }
 }
+
 #undef D_800E4478
 
 #define func_80041AB8 func_8004BFE0
@@ -1282,10 +1285,10 @@ void func_8004C040(struct X4_QuadObj* arg0) {
 
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_8004C100(void) {
-    ((M2C_UNK(*)())clear_object_slot)();
+    ((M2C_UNK(*)())ZeroObjectState)();
 }
 
 #include "common.h"
@@ -1373,10 +1376,10 @@ void func_8004C3B4(void* arg0) {
 
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_8004C3FC(void) {
-    ((M2C_UNK(*)())clear_object_slot)();
+    ((M2C_UNK(*)())ZeroObjectState)();
 }
 
 #include "common.h"
@@ -1488,10 +1491,10 @@ void func_8004C584(void* arg0) {
 
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_8004C6E8(void) {
-    ((M2C_UNK(*)())clear_object_slot)();
+    ((M2C_UNK(*)())ZeroObjectState)();
 }
 
 #define func_80041AB8 func_8004C708
@@ -1525,7 +1528,7 @@ void func_8004C744(void* arg0) {
     func_800328B0();
 }
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/quads/quad_08_flash_band.c:flash_band_widen, AGPL-3.0; proven shared with X6 by exact signature f8c67d3d4451 (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/quads/quad_08_flash_band.c:flash_band_widen, AGPL-3.0; proven shared with X6 by exact signature f8c67d3d4451 (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 
@@ -1545,20 +1548,20 @@ void func_8004C7B0(struct X4_QuadObj* arg0) {
 
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_8004C824(void) {
-    ((M2C_UNK(*)())clear_object_slot)();
+    ((M2C_UNK(*)())ZeroObjectState)();
 }
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/quads/quad_07_ready_line.c:ready_line_sweep, AGPL-3.0; proven shared with X6 by exact signature 5aa466ee5359 (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/quads/quad_07_ready_line.c:ready_line_sweep, AGPL-3.0; proven shared with X6 by exact signature 5aa466ee5359 (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 void* alloc_sprite_slot();
 extern u16 D_800782B0[8];
 
 void func_8004C844(struct X4_QuadObj* arg0) {
-    u16* verts;
+    s16* verts;
     struct X4_EffectObj* temp_s1;
     struct X4_MiscObj* misc_obj;
     switch (arg0->unk5) {
@@ -1588,7 +1591,7 @@ void func_8004C844(struct X4_QuadObj* arg0) {
         // spawn "READY" text and shadow when blue line reaches center of screen
         if ((arg0->x_pos.i.hi >= 0 && arg0->x_pos.i.hi <= 2) &&
             (temp_s1->ext.unk_effect.unk15 == 0)) {
-            misc_obj = alloc_sprite_slot();
+            misc_obj = ((struct X4_MiscObj * (*)()) alloc_sprite_slot)();
             if (misc_obj != NULL) {
                 misc_obj->active = 1;
                 misc_obj->id = 0x12;
@@ -1596,7 +1599,7 @@ void func_8004C844(struct X4_QuadObj* arg0) {
                 temp_s1->ext.unk_effect.unk15 = 0;
                 misc_obj->ext.ready_text.owner = arg0->link.owner;
             }
-            misc_obj = alloc_sprite_slot();
+            misc_obj = ((struct X4_MiscObj * (*)()) alloc_sprite_slot)();
             if (misc_obj != NULL) {
                 misc_obj->active = 1;
                 misc_obj->id = 0x12;
@@ -1822,7 +1825,7 @@ void func_8004CD3C(struct X4_QuadObj* arg0) {
 #undef func_80041AB8
 #undef D_80075FD8
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/quads/quad_07_ready_line.c:ready_line_init, AGPL-3.0; proven shared with X6 by exact signature 2100185f1445 (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/quads/quad_07_ready_line.c:ready_line_init, AGPL-3.0; proven shared with X6 by exact signature 2100185f1445 (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 
@@ -1861,13 +1864,13 @@ void func_8004D008(u8* arg0) {
 
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_8004D054(void) {
-    ((M2C_UNK(*)())clear_object_slot)();
+    ((M2C_UNK(*)())ZeroObjectState)();
 }
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/quads/quad_07_ready_line.c:ready_line_move, AGPL-3.0; proven shared with X6 by exact signature 067862c5794d (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/quads/quad_07_ready_line.c:ready_line_move, AGPL-3.0; proven shared with X6 by exact signature 067862c5794d (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 
@@ -1985,10 +1988,10 @@ void func_8004D2D8(void) {
 
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_8004D2F8(void) {
-    ((M2C_UNK(*)())clear_object_slot)();
+    ((M2C_UNK(*)())ZeroObjectState)();
 }
 
 #include "common.h"
@@ -2001,7 +2004,7 @@ void func_8004D2F8(void) {
 
 extern struct X4_BackgroundObj background_objects[3];
 struct X4_QuadObj* alloc_class6_slot(void);
-M2C_UNK clear_object_slot();
+s32 ZeroObjectState();
 void func_8004D598(void* arg0);
 
 void func_8004D318(struct X4_QuadObj* self) {
@@ -2013,7 +2016,7 @@ void func_8004D318(struct X4_QuadObj* self) {
         dx = self->x_pos.i.hi - background_objects[self->bg_offset].x_pos.i.hi;
         dy = self->y_pos.i.hi - background_objects[self->bg_offset].y_pos.i.hi;
         if (dx < 0 || g_screen_width < dx || dy < 0 || dy >= 0xF1) {
-            ((M2C_UNK(*)())clear_object_slot)(self);
+            ((M2C_UNK(*)())ZeroObjectState)(self);
             return;
         }
         if (F32(self, 0x38) == 0) {
@@ -2170,10 +2173,10 @@ void func_8004D6D4(void* arg0) {
 
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_8004D75C(void) {
-    ((M2C_UNK(*)())clear_object_slot)();
+    ((M2C_UNK(*)())ZeroObjectState)();
 }
 
 #define func_80041AB8 func_8004D77C
@@ -2324,12 +2327,12 @@ INCLUDE_ASM("main/nonmatchings/49670", func_8004D7B8);
 
 #define F(T, o) (*(T*)((u8*)arg0 + (o)))
 
-M2C_UNK animate_object();
-M2C_UNK func_8002CA54();
+void animate_object();
+s32 func_8002CA54();
 s32 func_8002CAB4(struct X4_BaseObj*);
-s32 func_8002CB50();
+void func_8002CB50();
 M2C_UNK apply_object_motion(struct X4_MainObj* self);
-s32 func_8002F288();
+void func_8002F288();
 u8 func_80030234(struct X4_PlayerObj*, s16, s16);
 void func_8004E26C(void*);
 
@@ -2414,7 +2417,7 @@ void func_8004DA7C(void* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-s32 play_sound(s32 a0, s32 a1, void* arg2);
+s32 play_sound();
 M2C_UNK func_8004E78C(M2C_UNK);
 extern struct X4_PlayerObj g_Player;
 extern struct X4_EngineObj g_playthrough_state;
@@ -2583,7 +2586,7 @@ INCLUDE_ASM("main/nonmatchings/49670", func_8004DDD4);
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-s32 play_sound(s32 a0, s32 a1, void* arg2);
+s32 play_sound();
 M2C_UNK func_8004E78C(M2C_UNK);
 extern struct X4_PlayerObj g_Player;
 extern struct X4_EngineObj g_playthrough_state;
@@ -2660,7 +2663,7 @@ void func_8004E0A8(u8* arg0, u8 arg1, s32 arg2) {
 
 #define F(T, o) (*(T*)((u8*)arg0 + (o)))
 
-s32 func_8002F288();
+void func_8002F288();
 extern void (*D_800788F8[])(void*);
 
 void func_8004E5D8(void* arg0) {
@@ -2674,7 +2677,7 @@ void func_8004E5D8(void* arg0) {
 
 #undef F
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/items/item_01_stage_block.c:drop_item, AGPL-3.0; proven shared with X6 by exact signature 806a7421f0d6 (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/items/item_02_pickup.c:drop_item, AGPL-3.0; proven shared with X6 by exact signature 806a7421f0d6 (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 void drop_item(struct X4_BaseObj* arg0, s8 arg1, s16 arg2, s16 arg3);

@@ -7,7 +7,7 @@
 #include "mmx6/globals.h"
 
 struct X4_QuadObj* alloc_class6_slot(void);
-M2C_UNK clear_object_slot();
+s32 ZeroObjectState();
 extern u8 D_800F7544[][8];
 extern u8 D_800F75C4[][8];
 extern u8 D_800F7644[][8];
@@ -32,7 +32,7 @@ void func_800EE154(void* self) {
     s32 i;
 
     if (D_800CD30A != 8) {
-        clear_object_slot(self);
+        ZeroObjectState(self);
         return;
     }
     i = SB(self, 2);

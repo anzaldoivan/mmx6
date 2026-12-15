@@ -67,8 +67,8 @@ u8 func_80040498(void) {
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
 
-s32 play_sound(s32 a0, s32 a1, void* arg2);
-M2C_UNK animate_object();
+s32 play_sound();
+void animate_object();
 s32 is_off_screen(struct X4_AnimatedObj* arg0, s32 arg1, s32 arg2);
 void func_8002CCB0(struct X4_BaseObj* arg0, s32 arg1, s32 arg2);
 s32 func_8002DCF4(void*, void*);
@@ -273,7 +273,7 @@ void func_80040B84(void* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 void move_object();
 M2C_UNK func_800429D4();
 void register_orb(void*);
@@ -334,7 +334,7 @@ void func_80040CB0(struct X4_MainObj* self) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 void move_object();
 M2C_UNK func_800429D4();
 void register_orb(void*);
@@ -396,7 +396,7 @@ void func_80040E3C(struct X4_MainObj* self) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 s32 is_off_screen(struct X4_AnimatedObj* arg0, s32 arg1, s32 arg2);
 void func_8002CCB0(struct X4_BaseObj* arg0, s32 arg1, s32 arg2);
 extern u8 D_800760C4[];
@@ -662,17 +662,17 @@ void func_80041770(void* arg0) {
 
 #define M2C_UNK s32
 
-M2C_UNK func_8002CA14(); /* extern */
+s32 despawn_object(); /* extern */
 
 void func_80041BA8(void) {
-    func_8002CA14();
+    despawn_object();
 }
 
 #include "common.h"
 
 #define M2C_UNK s32
 
-M2C_UNK func_8002CA54(); /* extern */
+s32 func_8002CA54(); /* extern */
 
 void func_80041BC8(void) {
     func_8002CA54();
@@ -688,7 +688,7 @@ void func_80041BC8(void) {
 #include "mmx6/x4.h"
 #define M2C_UNK s32
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 s32 random_byte();
 void func_80042C18(struct X4_MainObj* self);
 
@@ -788,7 +788,7 @@ void func_80041D5C(struct X4_MainObj* self) {
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 void func_8002CCB0(struct X4_BaseObj* arg0, s32 arg1, s32 arg2);
 
 void func_80041E4C(void* self) {
@@ -880,7 +880,7 @@ void func_8004202C(struct X4_ObjectHeader* self) {
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 void func_80042C18(struct X4_MainObj* self);
 
 void func_800420CC(struct X4_MainObj* self) {
@@ -928,7 +928,7 @@ void func_800420CC(struct X4_MainObj* self) {
 #include "mmx6/globals.h"
 #define M2C_UNK s32
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 void func_80042B68(void* arg0, u8 arg1);
 void func_80042C18(struct X4_MainObj* self);
 

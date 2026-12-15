@@ -1,14 +1,15 @@
 // rolefeed (3.1 T4): func_800F063C of src/rock_08/E9860.c
 
 #include "common.h"
+#include "mmx6/version_values.h"
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
 #define FLD(p, type, off) (*(type*)((u8*)(p) + (off)))
 
 void* enemy_slot_alloc();
-M2C_UNK clear_object_slot();
-void func_8002CCB0(struct X4_BaseObj*, s32, s32);
+s32 ZeroObjectState();
+s32 func_8002CCB0();
 extern struct X4_EngineObj g_playthrough_state;
 extern s32 D_800F6AF4;
 
@@ -36,7 +37,7 @@ void func_800F063C(void* arg0) {
         g_playthrough_state.enable_boss = 0;
         g_playthrough_state.boss_ptr = 0;
         if (g_playthrough_state.stage != 0xC) {
-            if ((u32)D_800F6AF4 < 0x1519) {
+            if ((u32)D_800F6AF4 < ROCK_03_800F1904_TIME_LIMIT) {
                 p = enemy_slot_alloc();
                 if (p != 0) {
                     p[0] = 0x41;
@@ -57,6 +58,6 @@ void func_800F063C(void* arg0) {
                 .bytes[g_playthrough_state.checkpoint + 6] = 1;
             g_playthrough_state.checkpoint += 8;
         }
-        clear_object_slot(arg0);
+        ZeroObjectState(arg0);
     }
 }

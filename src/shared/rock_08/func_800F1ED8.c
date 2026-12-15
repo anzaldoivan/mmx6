@@ -3,7 +3,7 @@
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-s32 set_animation(void*, s32);
+s32 set_animation();
 
 void func_800F1ED8(void* arg0) {
     s8 n;

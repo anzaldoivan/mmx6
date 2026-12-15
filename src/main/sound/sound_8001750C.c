@@ -3,10 +3,10 @@
 
 #include "psyq/libsnd.h"
 
-// 0x8001750C silence_sound: zeroes the volume of and keys off a range of sound voices (all 24 for 0xFF).
-// basis: code src/shared/main/silence_sound.c:19 via=SsUtKeyOffV
+// 0x8001750C stop_sound: zeroes the volume of and keys off a range of sound voices (all 24 for 0xFF).
+// basis: code src/shared/main/stop_sound.c:19 via=SsUtKeyOffV
 // callers: exit_stage_from_menu, func_8001D0E4, func_8001D218
-void silence_sound(u8 arg0, u8 arg1) {
+void stop_sound(u8 arg0, u8 arg1) {
     u8 i;
     u8 v;
     s8 n;

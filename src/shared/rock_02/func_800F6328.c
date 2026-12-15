@@ -3,8 +3,8 @@
 
 #define SPAD (*(u8**)0x1F80004C)
 
-M2C_UNK set_animation(void*, M2C_UNK);
-M2C_UNK animate_object();
+s32 set_animation();
+void animate_object();
 
 void func_800F6328(u8* arg0) {
     u8* sp = SPAD;

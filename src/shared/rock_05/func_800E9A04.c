@@ -6,7 +6,7 @@
 
 #define SCRATCH_4C (*(u8**)0x1F80004C)
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 extern u8 D_800F3CD0[];
 
 void func_800E9A04(u8* arg0) {

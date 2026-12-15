@@ -7,16 +7,16 @@
 
 #define M2C_UNK s32
 
-M2C_UNK animate_object();
-M2C_UNK func_8002CA14();
+void animate_object();
+s32 despawn_object();
 s32 is_off_screen(void*, M2C_UNK, M2C_UNK);
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
-s32 func_8002F288();
+void func_8002F288();
 s32 check_enemy_hits(void*);
 M2C_UNK collide_solid_object();
-M2C_UNK func_80031F4C();
+void func_80031F4C();
 M2C_UNK func_8003208C();
-M2C_UNK func_80032BE8();
+void func_80032BE8();
 M2C_UNK func_80049E50(void*);
 extern s32 D_800F3DB4;
 extern void (*D_800F3DCC[])(s8*);
@@ -50,7 +50,7 @@ void func_800EA750(s8* arg0) {
     }
     if (D_800CCEED >= arg0[2]) {
         arg0[3] = 0;
-        func_8002CA14(arg0);
+        despawn_object(arg0);
         return;
     }
     func_8002CCB0(arg0, 0x20, 0x20);
@@ -58,7 +58,7 @@ void func_800EA750(s8* arg0) {
     if (D_80097185 == 0) {
         collide_solid_object(arg0);
     }
-    func_80031F4C(arg0);
+    ((s32(*)())func_80031F4C)(arg0);
     if ((u8)arg0[0x70] & 8) {
         arg0[0x67] = 0;
         return;

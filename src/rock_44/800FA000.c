@@ -25,7 +25,11 @@ INCLUDE_ASM("rock_44/nonmatchings/FA000", D_800FA000);
 #undef func_800F1F50
 
 // clang-format off
-INCLUDE_ASM("rock_44/nonmatchings/FA000", func_800FA984);
+#define func_800F205C func_800FA984
+#define D_800FBC7C D_80102214
+#include "../shared/rock_02/func_800F205C.c"
+#undef func_800F205C
+#undef D_800FBC7C
 // clang-format on
 
 #define func_800F21B0 func_800FAAD8
@@ -43,7 +47,7 @@ INCLUDE_ASM("rock_44/nonmatchings/FA000", func_800FA984);
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 #define SPAD20 (*(s32*)0x1F800020)
 
-M2C_UNK animate_object();
+void animate_object();
 M2C_UNK open_text_box(M2C_UNK, M2C_UNK, M2C_UNK);
 s32 func_8002A47C(s32);
 void* func_8002C458();
@@ -97,7 +101,11 @@ void func_800FAC10(void* arg0) {
 #include "../shared/rock_02/func_800F2438.c"
 #undef func_800F2438
 
-INCLUDE_ASM("rock_44/nonmatchings/FA000", func_800FAEAC);
+#define func_800F2584 func_800FAEAC
+#define D_800FB810 D_80101F4C
+#include "../shared/rock_02/func_800F2584.c"
+#undef func_800F2584
+#undef D_800FB810
 
 // clang-format off
 #define func_800F2864 func_800FB18C
@@ -115,7 +123,7 @@ INCLUDE_ASM("rock_44/nonmatchings/FA000", func_800FAEAC);
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 #define SPAD4C (*(u8**)0x1F80004C)
 
-M2C_UNK animate_object();
+void animate_object();
 void move_object();
 extern struct X4_BackgroundObj background_objects[3];
 
@@ -163,7 +171,11 @@ void func_800FB2AC(void* arg0) {
 #undef func_800F2984
 
 // clang-format off
-INCLUDE_ASM("rock_44/nonmatchings/FA000", func_800FB3F0);
+#define func_800F2AC8 func_800FB3F0
+#define D_800FB810 D_80101F4C
+#include "../shared/rock_02/func_800F2AC8.c"
+#undef func_800F2AC8
+#undef D_800FB810
 // clang-format on
 
 #define func_800F2BE4 func_800FB50C
@@ -179,7 +191,11 @@ INCLUDE_ASM("rock_44/nonmatchings/FA000", func_800FB3F0);
 #undef func_800F2D08
 #undef func_800F82C0
 
-INCLUDE_ASM("rock_44/nonmatchings/FA000", func_800FB7E4);
+#define func_800F2EBC func_800FB7E4
+#define func_800F82C0 func_80100BE8
+#include "../shared/rock_02/func_800F2EBC.c"
+#undef func_800F2EBC
+#undef func_800F82C0
 // clang-format on
 
 #define func_800F303C func_800FB964
@@ -193,8 +209,8 @@ INCLUDE_ASM("rock_44/nonmatchings/FA000", func_800FB7E4);
 
 #define SPAD4C (*(s8**)0x1F80004C)
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 play_sound();
+s32 set_animation();
 void move_object();
 extern struct X4_BackgroundObj background_objects[3];
 
@@ -246,8 +262,8 @@ void func_800FBA8C(void* arg0) {
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 play_sound();
+s32 set_animation();
 void move_object();
 extern struct X4_BackgroundObj background_objects[3];
 
@@ -286,7 +302,11 @@ void func_800FBCE8(void* arg0) {
 #undef background_objects
 
 // clang-format off
-INCLUDE_ASM("rock_44/nonmatchings/FA000", func_800FBDB4);
+#define func_800F348C func_800FBDB4
+#define func_800F82C0 func_80100BE8
+#include "../shared/rock_02/func_800F348C.c"
+#undef func_800F348C
+#undef func_800F82C0
 
 #define func_800F3604 func_800FBF2C
 #define D_800FB810 D_80101F4C
@@ -300,7 +320,21 @@ INCLUDE_ASM("rock_44/nonmatchings/FA000", func_800FBDB4);
 #undef func_800F370C
 
 // clang-format off
-INCLUDE_ASM("rock_44/nonmatchings/FA000", func_800FC21C);
+#define func_800F38F4 func_800FC21C
+#define D_800FB300 D_80101A3C
+#define D_800FB304 D_80101A40
+#define D_800FB308 D_80101A44
+#define D_800FB30C D_80101A48
+#define D_800FB314 D_80101A50
+#define D_800FB318 D_80101A54
+#include "../shared/rock_02/func_800F38F4.c"
+#undef func_800F38F4
+#undef D_800FB300
+#undef D_800FB304
+#undef D_800FB308
+#undef D_800FB30C
+#undef D_800FB314
+#undef D_800FB318
 
 #define func_800F3EE0 func_800FC808
 #define D_800FBA40 D_8010217C
@@ -324,8 +358,8 @@ INCLUDE_ASM("rock_44/nonmatchings/FA000", func_800FC21C);
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK animate_object();
+s32 play_sound();
+void animate_object();
 extern struct X4_BackgroundObj background_objects[3];
 extern u16 D_8009721A;
 
@@ -408,7 +442,13 @@ void func_800FCF48(void* arg0) {
 #undef func_800F4620
 
 // clang-format off
-INCLUDE_ASM("rock_44/nonmatchings/FA000", func_800FD0F4);
+#define func_800F47CC func_800FD0F4
+#define D_800FB308 D_80101A44
+#define D_800FB314 D_80101A50
+#include "../shared/rock_02/func_800F47CC.c"
+#undef func_800F47CC
+#undef D_800FB308
+#undef D_800FB314
 // clang-format on
 
 #define func_800F48EC func_800FD214
@@ -418,8 +458,8 @@ INCLUDE_ASM("rock_44/nonmatchings/FA000", func_800FD0F4);
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 #define SPAD20 (*(s32*)0x1F800020)
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK animate_object();
+s32 play_sound();
+void animate_object();
 s32 func_8002A47C(s32);
 void* func_8002C458();
 void move_object();

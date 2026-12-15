@@ -5,7 +5,7 @@
 #include "mmx6/x4.h"
 #define M2C_UNK s32
 
-s32 func_8003AD18(void* arg0);
+void func_8003AD18(void* arg0);
 extern struct X4_PlayerObj g_Player;
 extern struct X4_BackgroundObj background_objects[3];
 extern struct X4_EngineObj g_playthrough_state;
@@ -36,7 +36,7 @@ void func_800EEDB8(u8* arg0) {
         background_objects[2].unk44 = 1;
         g_Player.x_pos.i.hi = EEDB8_TBL[F16(arg0, 0x7E) * 16];
         g_Player.terrain_box = *(void**)(arg0 + 0x88);
-        func_8003AD18(&g_Player);
+        ((s32 (*)())func_8003AD18)(&g_Player);
         q = (u8*)&g_playthrough_state;
         q[0x10] = 0;
         q[0x11] = 0;

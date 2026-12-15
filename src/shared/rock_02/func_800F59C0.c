@@ -1,7 +1,7 @@
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK apply_object_motion(void*);
+M2C_UNK apply_object_motion();
 extern s16 D_80097214;
 extern s16 D_80097216;
 

@@ -4,11 +4,11 @@
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 M2C_UNK func_8002B6B0();
 M2C_UNK player_load_weapon_palette();
 M2C_UNK func_8003CDF0();
-M2C_UNK clear_flash_palette(void*);
+M2C_UNK player_clear_flash(void*);
 M2C_UNK refresh_weapon_state(void*);
 extern struct X4_PlayerObj g_Player;
 extern struct X4_BackgroundObj background_objects[3];
@@ -46,7 +46,7 @@ void func_800ED148(void* arg0) {
         M2C_FIELD(p, s8*, 5) = 2;
         refresh_weapon_state(p);
         func_8003CDF0(p);
-        clear_flash_palette(p);
+        player_clear_flash(p);
         player_load_weapon_palette(p);
         func_8002B6B0();
         M2C_FIELD(arg0, s16*, 0x7C) = 0;

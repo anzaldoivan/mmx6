@@ -4,3 +4,5 @@
 # stops on a VERSION with no row.
 version	serial	triple
 us	SLUS-01395	gcc2.95.2-psx-aspsx2.86
+eu	SLES-03778	gcc2.95.2-psx-aspsx2.86
+jp	SLPM-86959	gcc2.95.2-psx-aspsx2.86

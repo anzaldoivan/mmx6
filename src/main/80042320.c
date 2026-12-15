@@ -34,7 +34,7 @@ void func_80042320(void* arg0) {
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 #include "mmx6/state.h"
 
 void func_800423A0(void* arg0) {
@@ -94,7 +94,7 @@ void func_80042420(struct X4_MainObj* self) {
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 void func_80042C18(struct X4_MainObj* self);
 
 #define F24E0_S8(p, o) (*(s8*)((u8*)(p) + (o)))
@@ -209,7 +209,7 @@ void func_8004270C(void* arg0) {
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-s32 play_sound(s32 a0, s32 a1, void* arg2);
+s32 play_sound();
 void func_80042A9C(struct X4_MainObj* self, s32 arg1);
 
 void func_80042780(void* arg0) {
@@ -227,7 +227,7 @@ void func_80042780(void* arg0) {
 
 #include "common.h"
 
-s32 play_sound(s32 a0, s32 a1, void* arg2);
+s32 play_sound();
 
 void func_800427E0(s8* arg0) {
     if (--*(s16*)(arg0 + 0x7C) == 0) {
@@ -297,7 +297,7 @@ void func_800428D8(void* arg0) {
 extern struct X4_PlayerObj g_Player;
 extern struct X4_EngineObj g_playthrough_state;
 M2C_UNK apply_object_motion();
-s32 play_sound(s32, s32, void*);
+s32 play_sound();
 
 void func_8004292C(struct X4_BaseObj* self) {
     struct X4_EngineObj* e;
@@ -328,7 +328,7 @@ void func_800429CC(void) {
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 void func_80042D98(s8* arg0);
 extern u8 D_80075EBC[][8];
 

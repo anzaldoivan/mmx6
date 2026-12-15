@@ -2,7 +2,7 @@
 
 #define M2C_UNK s32
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 
 #define SPAD4C (*(u8**)0x1F80004C)
 

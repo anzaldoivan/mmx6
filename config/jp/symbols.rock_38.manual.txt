@@ -1,0 +1,5 @@
+# symport: config/jp/symbols.rock_38.manual.txt -- manual rows for config/jp/symbols.rock_38.txt, kept by tools/mmx6/symport.py port.
+# symport: One row per key: <key> TAB <US value> TAB <JP value or -> TAB # <why>.
+# symport: Fill a JP value only from evidence. Then run symport.py port again.
+func_800FE1FC	0x800FE1FC	-	# rock_38 800FE1FC in no run (a run's last word or end; its offset changes)
+func_800FE234	0x800FE234	-	# rock_38 800FE234 in no run

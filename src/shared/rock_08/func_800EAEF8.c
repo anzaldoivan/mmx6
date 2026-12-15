@@ -7,7 +7,7 @@
 struct X4_VisualObj* find_free_visual_obj(void);
 s32 func_8002D30C();
 M2C_UNK func_800477E4(M2C_UNK, M2C_UNK*, void*);
-void func_8004E654(struct X4_BaseObj* arg0, s8 arg1);
+void func_8004E654();
 extern struct X4_EngineObj g_playthrough_state;
 extern M2C_UNK D_800F55DC;
 

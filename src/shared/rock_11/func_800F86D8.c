@@ -2,7 +2,7 @@
 #include "mmx6/globals.h"
 #define M2C_UNK s32
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 s32 random_byte();
 
 void func_800F86D8(u8* arg0) {

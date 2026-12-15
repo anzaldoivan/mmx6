@@ -11,7 +11,7 @@
 #define F32(p, o) (*(s32*)((u8*)(p) + (o)))
 #define FU8(p, o) (*(u8*)((u8*)(p) + (o)))
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 void func_800EBB70(u8* arg0, u8 arg1);
 
 void func_800EB870(void* arg0) {

@@ -3,8 +3,8 @@
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
 
-s32 play_sound(s32 a0, s32 a1, void* arg2);
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 play_sound();
+s32 set_animation();
 
 #define F8(p, o) (*(u8*)((u8*)(p) + (o)))
 #define S8(p, o) (*(s8*)((u8*)(p) + (o)))
@@ -55,8 +55,8 @@ void func_8004EFD0(struct X4_MainObj* self) {
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-s32 play_sound(s32 a0, s32 a1, void* arg2);
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 play_sound();
+s32 set_animation();
 void func_8004FFF8(void*, s32);
 extern s32 D_800970A8;
 
@@ -118,7 +118,7 @@ void func_8004F144(void* arg0) {
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK set_animation(void*, M2C_UNK);                              /* extern */
+s32 set_animation();                                                /* extern */
 s32 is_off_screen(struct X4_AnimatedObj* arg0, s32 arg1, s32 arg2); /* extern */
 extern u8 D_80011674[8][4];
 extern s32 D_80078CC0;
@@ -206,10 +206,10 @@ void func_8004F2EC(void* arg0) {
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK animate_object();
+void animate_object();
 s32 is_off_screen(struct X4_AnimatedObj* arg0, s32 arg1, s32 arg2);
 void func_8002CCB0(struct X4_BaseObj* arg0, s32 arg1, s32 arg2);
-M2C_UNK apply_object_motion(struct X4_MainObj* self);
+M2C_UNK apply_object_motion();
 void move_object();
 M2C_UNK func_8002EE10(struct X4_PlayerObj* arg0);
 s32 func_80030ECC();
@@ -304,10 +304,10 @@ void func_8004F880(void) {
 
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_8004F8A0(void) {
-    ((M2C_UNK(*)())clear_object_slot)();
+    ((M2C_UNK(*)())ZeroObjectState)();
 }
 
 #include "common.h"
@@ -315,8 +315,8 @@ void func_8004F8A0(void) {
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK set_animation(void*, M2C_UNK); /* extern */
-M2C_UNK func_8004FE8C();               /* extern */
+s32 set_animation();     /* extern */
+M2C_UNK func_8004FE8C(); /* extern */
 
 void func_8004F8C0(void* arg0) {
     func_8004FE8C();
@@ -347,9 +347,9 @@ void func_8004F8C0(void* arg0) {
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK set_animation(void*, M2C_UNK); /* extern */
-M2C_UNK animate_object();              /* extern */
-s32 func_8004FE8C(void*);              /* extern */
+s32 set_animation();      /* extern */
+void animate_object();    /* extern */
+s32 func_8004FE8C(void*); /* extern */
 
 void func_8004F9A0(void* arg0) {
     u8 temp_v0;
@@ -394,12 +394,12 @@ void func_8004F9A0(void* arg0) {
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK animate_object();                                           /* extern */
+void animate_object();                                              /* extern */
 s32 is_off_screen(struct X4_AnimatedObj* arg0, s32 arg1, s32 arg2); /* extern */
 void func_8002CCB0(struct X4_BaseObj* arg0, s32 arg1, s32 arg2);    /* extern */
 void move_object();                                                 /* extern */
 
-M2C_UNK clear_object_slot();
+s32 ZeroObjectState();
 void func_8004FAD0(void* arg0) {
     ((M2C_UNK(*)())animate_object)();
     if (M2C_FIELD(arg0, s8*, 0x45) == 1) {
@@ -409,14 +409,14 @@ void func_8004FAD0(void* arg0) {
         func_8002CCB0(arg0, 0x20, 0x20);
         return;
     }
-    ((M2C_UNK(*)())clear_object_slot)(arg0);
+    ((M2C_UNK(*)())ZeroObjectState)(arg0);
 }
 
 #include "common.h"
 
 #define M2C_UNK s32
 
-M2C_UNK func_8002CA54(); /* extern */
+s32 func_8002CA54(); /* extern */
 
 void func_8004FB40(void) {
     func_8002CA54();
@@ -426,7 +426,7 @@ void func_8004FB40(void) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK animate_object();
+void animate_object();
 s32 func_8002CAB4(struct X4_BaseObj*);
 void func_8002CCB0(struct X4_BaseObj* arg0, s32 arg1, s32 arg2);
 s32 func_80030ECC();
@@ -466,7 +466,7 @@ void func_8004FB60(u8* arg0) {
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 #define set_animation ((void (*)(void*, s32))set_animation)
 extern s32 D_80078908;
 extern s32 D_8007890C;
@@ -508,7 +508,7 @@ void func_8004FC40(u8* arg0) {
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 
 void func_8004FD58(u8* arg0) {
     if (--arg0[0x81] == 0) {

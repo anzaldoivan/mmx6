@@ -2,8 +2,8 @@
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-s32 set_animation(void*, s32);
+s32 play_sound();
+s32 set_animation();
 void func_800F9E04(struct X4_AnimatedObj*);
 extern struct X4_BackgroundObj background_objects[3];
 

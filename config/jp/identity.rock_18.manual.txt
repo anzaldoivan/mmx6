@@ -1,0 +1,20 @@
+# symport: config/jp/identity.rock_18.manual.txt -- manual rows for config/jp/identity.rock_18.txt, kept by tools/mmx6/symport.py port.
+# symport: One row per key: <key> TAB <US value> TAB <JP value or -> TAB # <why>.
+# symport: Fill a JP value only from evidence. Then run symport.py port again.
+D_800E9864	0x800E9864	0x800EAE94	# JP from 3 reference sites (fill)
+D_800F0B30	0x800F0B30	0x800F21A4	# JP from 6 reference sites (fill)
+D_800F0B44	0x800F0B44	0x800F21B8	# JP from 1 reference sites (fill)
+D_800F0B48	0x800F0B48	0x800F21BC	# JP from 1 reference sites (fill)
+D_800F0B4E	0x800F0B4E	0x800F21C2	# JP from 1 reference sites (fill)
+D_800F0B54	0x800F0B54	0x800F21C8	# JP from 1 reference sites (fill)
+D_800F0B5A	0x800F0B5A	0x800F21CE	# func_800EDA38 default case: lbu 0x21CE(lui 0x800F) at JP 800EF138; cases 0-2 load 21BC/21C2/21C8 (800EF11C, 800EF12C), stride 6 as US; no JP word references 0x800F21CA (was 0x800F21CA, fill) (T6.c1)
+D_800F0F0C	0x800F0F0C	0x800F257C	# JP from 1 reference sites (fill)
+D_800F0F60	0x800F0F60	0x800F25D0	# JP from 2 reference sites (fill)
+D_800F0F6C	0x800F0F6C	0x800F25DC	# func_800EF7E4: lui a1 0x800F at JP 800F0E68, addiu a1 0x25DC at 800F0E78; D_800F0F60 -> 800F25D0 (same +0x1670) (T6.c1)
+D_800F0F78	0x800F0F78	0x800F25E8	# JP from 4 reference sites (fill)
+D_800F1008	0x800F1008	0x800F2674	# JP from 7 reference sites (fill)
+D_800F1118	0x800F1118	0x800F2784	# func_800F0618: lui a2 0x800F at JP 800F1C98, addiu a2 0x2784 at 800F1CAC; D_800F10F8 -> 800F2764 (same +0x166C) (T6.c1)
+func_801EA454	0x801EA454	-	# rock_18 801EA454 in no run
+func_801EA560	0x801EA560	-	# rock_18 801EA560 in no run
+func_801EBF94	0x801EBF94	-	# rock_18 801EBF94 in no run
+func_801EC178	0x801EC178	-	# rock_18 801EC178 in no run

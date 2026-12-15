@@ -2,7 +2,7 @@
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK animate_object();
+void animate_object();
 void* alloc_class3_slot();
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
 

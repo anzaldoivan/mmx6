@@ -1,8 +1,8 @@
-/* Adapted from sozud/mmx4 @4e16dfc src/main/mains/main_48_sentry_drone.c:sentry_drone_dash_move, AGPL-3.0; proven shared with X6 by exact signature 0de043eb0114 (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/mains/main_48_sentry_drone.c:sentry_drone_dash_move, AGPL-3.0; proven shared with X6 by exact signature 0de043eb0114 (see THIRD_PARTY.md). */
 #include "common.h"
 #define M2C_UNK s32
 #include "mmx6/x4.h"
-M2C_UNK animate_object();
+void animate_object();
 void move_object();
 
 void func_800ED370(struct X4_MainObj* self) {

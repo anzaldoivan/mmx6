@@ -1,0 +1,9 @@
+# symport: config/jp/identity.rock_49.manual.txt -- manual rows for config/jp/identity.rock_49.txt, kept by tools/mmx6/symport.py port.
+# symport: One row per key: <key> TAB <US value> TAB <JP value or -> TAB # <why>.
+# symport: Fill a JP value only from evidence. Then run symport.py port again.
+func_800EA480	0x800EA480	0x800EBA88	# retail JP jal 0x800EBA88 (0c03aea2) at rock_46 800FA274.., rock_51 800FA4D0.. (T6.c2)
+D_800EA510	0x800EA510	0x800EBB18	# retail JP addiu 0xBB18 (lo of 0x800EBB18) at rock_46 800FA144, rock_49 800FA154, rock_51 800FA3F0 (T6.c2)
+func_801EA454	0x801EA454	-	# rock_49 801EA454 in no run
+func_801EA560	0x801EA560	-	# rock_49 801EA560 in no run
+func_801EBF94	0x801EBF94	-	# rock_49 801EBF94 in no run
+func_801EC178	0x801EC178	-	# rock_49 801EC178 in no run

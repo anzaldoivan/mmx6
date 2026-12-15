@@ -1,0 +1,7 @@
+# symport: config/jp/symbols.rock_24.manual.txt -- manual rows for config/jp/symbols.rock_24.txt, kept by tools/mmx6/symport.py port.
+# symport: One row per key: <key> TAB <US value> TAB <JP value or -> TAB # <why>.
+# symport: Fill a JP value only from evidence. Then run symport.py port again.
+func_800EF590	0x800EF590	0x800F0BC0	# retail word at 800F8C40 = 0x800F0BC0 (a pointer table); jp.diff.tsv row US 0x800EF590 -> JP 0x800F0BC0 (T6.c2)
+func_800F0884	0x800F0884	0x800F1F84	# JP from 1 reference sites (fill)
+func_800F5120	0x800F5120	0x800F1E64	# JP from 1 reference sites (fill)
+func_800F51CC	0x800F51CC	0x800F6818	# JP from 1 reference sites (fill)

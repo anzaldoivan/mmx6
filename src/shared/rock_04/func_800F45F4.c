@@ -3,7 +3,7 @@
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 
 void func_800F45F4(struct X4_MainObj* self) {
     if (self->x_pos.i.hi >= D_8009721E + 0xC0) {

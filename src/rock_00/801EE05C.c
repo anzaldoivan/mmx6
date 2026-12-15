@@ -22,23 +22,23 @@
 #undef func_80041AB8
 #undef D_80075FD8
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/weapons/weapon_22_nova_strike_hitbox.c:nova_strike_hitbox_update, AGPL-3.0; proven shared with X6 by exact signature ab318e028ab5 (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/weapons/weapon_22_nova_strike_hitbox.c:nova_strike_hitbox_update, AGPL-3.0; proven shared with X6 by exact signature ab318e028ab5 (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 #define M2C_UNK s32
 extern struct X4_PlayerObj g_Player;
 #define g_Player (*(struct X4_PlayerObj*)&g_Player)
 extern struct X4_Unk_unk68 D_801F37AC[];
-M2C_UNK clear_object_slot();
-#define clear_object_slot                                                      \
-    ((void (*)(struct X4_ObjectHeader * arg0)) clear_object_slot)
+s32 ZeroObjectState();
+#define ZeroObjectState                                                        \
+    ((void (*)(struct X4_ObjectHeader * arg0)) ZeroObjectState)
 
 void func_801EE14C(struct X4_WeaponObj* arg0) {
     struct X4_PlayerObj* player = &g_Player;
     u8 temp_v0;
 
     if (g_Player.unk17 != 0x6A) {
-        clear_object_slot(OBJECT_HEADER(arg0));
+        ZeroObjectState(OBJECT_HEADER(arg0));
         return;
     }
     if (arg0->state == 0) {
@@ -60,7 +60,7 @@ void func_801EE14C(struct X4_WeaponObj* arg0) {
     arg0->unk15 = player->facing;
 }
 #undef g_Player
-#undef clear_object_slot
+#undef ZeroObjectState
 
 #include "common.h"
 #include "mmx6/x4.h"
@@ -68,16 +68,16 @@ void func_801EE14C(struct X4_WeaponObj* arg0) {
 extern struct X4_PlayerObj g_Player;
 #define g_Player (*(struct X4_PlayerObj*)&g_Player)
 extern struct X4_Unk_unk68 D_801F37C0[];
-M2C_UNK clear_object_slot();
-#define clear_object_slot                                                      \
-    ((void (*)(struct X4_ObjectHeader * arg0)) clear_object_slot)
+s32 ZeroObjectState();
+#define ZeroObjectState                                                        \
+    ((void (*)(struct X4_ObjectHeader * arg0)) ZeroObjectState)
 
 void func_801EE210(struct X4_WeaponObj* arg0) {
     struct X4_PlayerObj* player = &g_Player;
     u8 temp_v0;
 
     if (g_Player.action != 0x23) {
-        clear_object_slot(OBJECT_HEADER(arg0));
+        ZeroObjectState(OBJECT_HEADER(arg0));
         return;
     }
     if (arg0->state == 0) {
@@ -99,7 +99,7 @@ void func_801EE210(struct X4_WeaponObj* arg0) {
     arg0->unk15 = player->facing;
 }
 #undef g_Player
-#undef clear_object_slot
+#undef ZeroObjectState
 
 #define func_80041AB8 func_801EE2D4
 #define D_80075FD8 D_801F382C
@@ -161,7 +161,7 @@ s32 func_801EE434(void) {
     return var_v1;
 }
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/weapons/weapon_00_lemon.c:lemon_main, AGPL-3.0; proven shared with X6 by exact signature e25d4c5c1482 (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/weapons/weapon_00_lemon.c:lemon_main, AGPL-3.0; proven shared with X6 by exact signature e25d4c5c1482 (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 void func_801EE4DC(struct X4_AnimatedObj*);
@@ -169,7 +169,7 @@ void func_801EE538(struct X4_WeaponObj*);
 void func_801EE638(void* arg0);
 #define M2C_UNK s32
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 s32 is_off_screen(struct X4_BaseObj*, s32, s32);
 
 void func_801EE458(struct X4_WeaponObj* arg0) {
@@ -233,13 +233,13 @@ void func_801EE538(struct X4_WeaponObj* arg0) {
     func_8002CCB0(arg0, 0xC, 8);
 }
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/weapons/weapon_00_lemon.c:lemon_deflected, AGPL-3.0; proven shared with X6 by exact signature 9c5292152b2a (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/weapons/weapon_00_lemon.c:lemon_deflected, AGPL-3.0; proven shared with X6 by exact signature 9c5292152b2a (see THIRD_PARTY.md). */
 #include "common.h"
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 void func_801EE638(void* arg0);
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 void move_object();
 s32 is_off_screen(struct X4_BaseObj*, s32, s32);
 
@@ -269,7 +269,7 @@ void func_801EE638(void* arg0) {
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_801EE650(void* arg0) {
     void* temp_v1;
@@ -277,14 +277,14 @@ void func_801EE650(void* arg0) {
     temp_v1 = M2C_FIELD(arg0, void**, 0x7C);
     M2C_FIELD(arg0, s32*, 0x50) = 0;
     M2C_FIELD(temp_v1, u8*, 0x98) = (u8)(M2C_FIELD(temp_v1, u8*, 0x98) - 1);
-    clear_object_slot();
+    ZeroObjectState();
 }
 
 #include "common.h"
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 void move_object();
 s32 is_off_screen(struct X4_BaseObj*, s32, s32);
 M2C_UNK func_8002EE10(void*);
@@ -320,14 +320,14 @@ void func_801EE684(void* arg0) {
 
 extern struct X4_PlayerObj g_Player;
 #define g_Player (*(struct X4_PlayerObj*)&g_Player)
-M2C_UNK clear_object_slot();
+s32 ZeroObjectState();
 
 void func_801EE72C(struct X4_PlayerObj* arg0) {
     arg0->unk50 = 0;
     if (arg0->id != 0x15) {
         g_Player.shot_count--;
     }
-    clear_object_slot();
+    ZeroObjectState();
 }
 #undef g_Player
 
@@ -337,7 +337,7 @@ void func_801EE72C(struct X4_PlayerObj* arg0) {
 #include "mmx6/globals.h"
 extern s32 D_801F37C4;
 extern s32 D_801F37C8;
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 M2C_UNK player_spawn_visual(M2C_UNK, M2C_UNK, s8, M2C_UNK);
 #define SCRATCH_14 (*(u8**)0x1F800014)
 #define SCRATCH_1C (*(u8**)0x1F80001C)
@@ -381,7 +381,7 @@ void func_801EE774(struct X4_WeaponObj* arg0) {
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 s32 is_off_screen(struct X4_BaseObj*, s32, s32);
 void move_object();
 M2C_UNK func_8002EE10(void*);
@@ -416,14 +416,14 @@ void func_801EE860(void* arg0) {
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot();
+s32 ZeroObjectState();
 extern struct X4_PlayerObj g_Player;
 
 void func_801EE940(void) {
     u8* p = (u8*)&g_Player;
 
     p[0x98]--;
-    clear_object_slot();
+    ZeroObjectState();
 }
 
 #include "common.h"
@@ -432,7 +432,7 @@ void func_801EE940(void) {
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 s32 is_off_screen(struct X4_BaseObj*, s32, s32);
 void move_object();
 
@@ -454,17 +454,17 @@ void func_801EE974(void* arg0) {
 
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_801EE9F0(void) {
-    clear_object_slot();
+    ZeroObjectState();
 }
 
 #include "common.h"
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 s32 is_off_screen(struct X4_BaseObj*, s32, s32);
 void func_801ED36C(s8* arg0);
 void func_801EEA8C(void* arg0);
@@ -490,7 +490,7 @@ void func_801EEA10(void* arg0) {
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK set_animation(void*, M2C_UNK);           /* extern */
+s32 set_animation();                             /* extern */
 M2C_UNK set_animation_frame(void*, M2C_UNK, s8); /* extern */
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);  /* extern */
 
@@ -531,7 +531,7 @@ void func_801EEA8C(void* arg0) {
     func_8002CCB0(arg0, 0x2A, 0x22);
 }
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/weapons/weapon_20_plasma_shot.c:buster_shot_follow_muzzle, AGPL-3.0; proven shared with X6 by exact signature 06aa2f0ae247 (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/weapons/weapon_20_plasma_shot.c:buster_shot_follow_muzzle, AGPL-3.0; proven shared with X6 by exact signature 06aa2f0ae247 (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 
@@ -558,7 +558,7 @@ void func_801EEB7C(struct X4_WeaponObj* arg0) {
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 s32 is_off_screen(struct X4_BaseObj*, s32, s32);
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
 void move_object();
@@ -593,12 +593,12 @@ block_6:
 extern struct X4_PlayerObj g_Player;
 #define g_Player (*(struct X4_PlayerObj*)&g_Player)
 
-M2C_UNK clear_object_slot();
+s32 ZeroObjectState();
 void func_801EECA4(struct X4_WeaponObj* arg0) {
     if (arg0->unk2 == 0) {
         g_Player.shot_count--;
     }
-    ((void (*)())clear_object_slot)(arg0);
+    ((void (*)())ZeroObjectState)(arg0);
 }
 #undef g_Player
 
@@ -609,7 +609,7 @@ void func_801EECA4(struct X4_WeaponObj* arg0) {
 extern struct X4_PlayerObj g_Player;
 #define g_Player (*(struct X4_PlayerObj*)&g_Player)
 extern void (*D_801F397C[])(struct X4_WeaponObj*);
-s32 func_8002F288();
+void func_8002F288();
 M2C_UNK collide_solid_object();
 
 void func_801EECE8(struct X4_WeaponObj* arg0) {
@@ -662,8 +662,8 @@ extern struct X4_PlayerObj g_Player;
 #define g_Player (*(struct X4_PlayerObj*)&g_Player)
 extern s32 D_801F3964;
 extern s32 D_801F3968[];
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 play_sound();
+s32 set_animation();
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
 void load_buffered_palette(s32, s32, s32);
 M2C_UNK player_spawn_visual(M2C_UNK, M2C_UNK, s8, M2C_UNK);
@@ -728,8 +728,8 @@ void func_801EEE40(struct X4_WeaponObj* arg0) {
 #include "mmx6/x4.h"
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 extern void (*D_801F398C[])(void*);
-M2C_UNK set_animation(void*, M2C_UNK);
-void animate_object(struct X4_AnimatedObj*);
+s32 set_animation();
+void animate_object();
 s32 is_off_screen(struct X4_BaseObj*, s32, s32);
 M2C_UNK func_80049E50(void*);
 
@@ -831,8 +831,8 @@ void func_801EF0FC(u8* arg0) {
 #include "mmx6/x4.h"
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 extern s32 D_800779F4;
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 play_sound();
+s32 set_animation();
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
 void load_buffered_palette(s32, s32, s32);
 #define set_animation ((void (*)(void*, s32))set_animation)
@@ -976,7 +976,7 @@ void func_801EF410(struct X4_WeaponObj* arg0) {
 #include "common.h"
 #include "mmx6/x4.h"
 
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 s32 is_off_screen(struct X4_BaseObj*, s32, s32);
 extern s32 D_801F3968[];
 
@@ -1041,7 +1041,7 @@ void func_801EF618(void* arg0) {
 #include "common.h"
 #define M2C_UNK s32
 #include "mmx6/x4.h"
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 void move_object();
 s32 is_off_screen(struct X4_BaseObj*, s32, s32);
 M2C_UNK func_8002EE10(void*);
@@ -1073,7 +1073,7 @@ void func_801EF818(void* arg0) {
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot();
+s32 ZeroObjectState();
 extern struct X4_PlayerObj g_Player;
 
 void func_801EF8B0(s8* arg0) {
@@ -1091,12 +1091,12 @@ void func_801EF8B0(s8* arg0) {
             p = (u8*)&g_Player;
             p[0x98]--;
             p[0x99]--;
-            clear_object_slot(arg0);
+            ZeroObjectState(arg0);
         }
     } else if (t == 0x34) {
         q = *(u8**)(arg0 + 0x7C);
         (*(s16*)(q + 0x8A))--;
-        clear_object_slot(arg0);
+        ZeroObjectState(arg0);
     }
 }
 
@@ -1121,8 +1121,8 @@ extern struct X4_PlayerObj g_Player;
 #define g_Player (*(struct X4_PlayerObj*)&g_Player)
 extern s32 D_801F3954;
 extern s32 D_801F395C;
-M2C_UNK set_animation(void*, M2C_UNK);
-s32 func_8002F288();
+s32 set_animation();
+void func_8002F288();
 M2C_UNK func_80049E50(void*);
 s32 func_801EE34C();
 
@@ -1145,7 +1145,7 @@ void func_801EF9C8(struct X4_WeaponObj* arg0) {
         arg0->y_vel.val = 0;
         arg0->unk2C = 0x2800;
         arg0->unk5 = 1;
-        func_8002F288((M2C_UNK*)arg0);
+        ((s32(*)())func_8002F288)((M2C_UNK*)arg0);
         if (arg0->unk70 & 7) {
             func_80049E50(arg0);
             arg0->on_screen = 0;
@@ -1158,7 +1158,7 @@ void func_801EF9C8(struct X4_WeaponObj* arg0) {
 #include "common.h"
 #define M2C_UNK s32
 
-M2C_UNK apply_object_motion(void*);
+M2C_UNK apply_object_motion();
 void func_801EF0FC(u8* arg0);
 
 void func_801EFAB4(u8* arg0) {
@@ -1259,7 +1259,7 @@ end:;
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK clear_object_slot(void*);             /* extern */
+s32 ZeroObjectState();                        /* extern */
 M2C_UNK player_load_weapon_palette(M2C_UNK*); /* extern */
 extern struct X4_PlayerObj g_Player;
 
@@ -1276,7 +1276,7 @@ void func_801EFCF4(void* arg0) {
             if (M2C_FIELD(&g_Player, s8*, 0xA6) == 1) {
                 M2C_FIELD(&g_Player, s8*, 0xA6) = 0;
             }
-            clear_object_slot(arg0);
+            ZeroObjectState(arg0);
         }
     } else {
         temp_v1 = M2C_FIELD(arg0, void**, 0x7C);
@@ -1284,7 +1284,7 @@ void func_801EFCF4(void* arg0) {
             M2C_FIELD(temp_v1, s8*, 6) =
                 (s8)((u8)M2C_FIELD(temp_v1, s8*, 6) - 1);
         }
-        clear_object_slot(arg0);
+        ZeroObjectState(arg0);
     }
 }
 
@@ -1322,7 +1322,7 @@ void func_801EFDA8(struct X4_PlayerObj* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 #define set_animation ((void (*)(void*, s32))set_animation)
 M2C_UNK func_80017B04(M2C_UNK*, M2C_UNK, M2C_UNK);
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
@@ -1464,8 +1464,8 @@ void func_801EFFAC(struct X4_WeaponObj* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 play_sound();
+s32 set_animation();
 #define set_animation ((void (*)(void*, s32))set_animation)
 M2C_UNK func_80017B04(M2C_UNK*, M2C_UNK, M2C_UNK);
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
@@ -1703,7 +1703,7 @@ void func_801F0700(struct X4_PlayerObj* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
 void func_801F0858(void* arg0);
 
@@ -1716,20 +1716,20 @@ void func_801F07C4(void* arg0) {
     ((void (*)(void*, s32, s32))func_8002CCB0)(arg0, 0x30, 0x30);
 }
 
-/* Adapted from sozud/mmx4 @4e16dfc src/main/weapons/weapon_02_frost_tower.c:frost_tower_despawn, AGPL-3.0; proven shared with X6 by exact signature d5fdc58f219e (see THIRD_PARTY.md). */
+/* Adapted from sozud/mmx4 @4010f6d src/main/weapons/weapon_02_frost_tower.c:frost_tower_despawn, AGPL-3.0; proven shared with X6 by exact signature d5fdc58f219e (see THIRD_PARTY.md). */
 #include "common.h"
 #include "mmx6/x4.h"
 #define M2C_UNK s32
 extern struct X4_PlayerObj g_Player;
 #define g_Player (*(struct X4_PlayerObj*)&g_Player)
 
-M2C_UNK clear_object_slot(void*);
+s32 ZeroObjectState();
 void func_801F0814(struct X4_WeaponObj* arg0) {
     arg0->unk50 = 0;
     arg0->unk68 = 0;
     g_Player.shot_count--;
     g_Player.special_shot_count--;
-    clear_object_slot(OBJECT_HEADER(arg0));
+    ZeroObjectState(OBJECT_HEADER(arg0));
 }
 #undef g_Player
 
@@ -1750,8 +1750,8 @@ void func_801F0858(void* arg0) {
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK set_animation(void*, M2C_UNK);
-void animate_object(struct X4_AnimatedObj*);
+s32 set_animation();
+void animate_object();
 s32 is_off_screen(struct X4_BaseObj*, s32, s32);
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
 void move_object();
@@ -1783,7 +1783,7 @@ void func_801F0870(void* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 s32 is_off_screen(struct X4_BaseObj*, s32, s32);
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
 void move_object();
@@ -1815,7 +1815,7 @@ void func_801F0918(void* arg0) {
 #define M2C_UNK s32
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK clear_object_slot();
+s32 ZeroObjectState();
 extern struct X4_PlayerObj g_Player;
 
 void func_801F09C0(void* arg0) {
@@ -1837,15 +1837,15 @@ void func_801F09C0(void* arg0) {
             M2C_FIELD(p, u8*, 7) -= 1;
         }
     }
-    ((M2C_UNK(*)())clear_object_slot)(arg0, arg0);
+    ((M2C_UNK(*)())ZeroObjectState)(arg0, arg0);
 }
 
 #include "common.h"
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 play_sound();
+s32 set_animation();
 #define set_animation ((void (*)(void*, s32))set_animation)
 M2C_UNK func_80017B04(M2C_UNK*, M2C_UNK, M2C_UNK);
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
@@ -1973,7 +1973,7 @@ void func_801F0C30(struct X4_PlayerObj* arg0) {
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 extern struct X4_PlayerObj g_Player;
 #define g_Player (*(struct X4_PlayerObj*)&g_Player)
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 
 void func_801F0CBC(struct X4_WeaponObj* arg0) {
     struct X4_PlayerObj* p = &g_Player;
@@ -2000,7 +2000,7 @@ extern struct X4_PlayerObj g_Player;
 #define g_Player (*(struct X4_PlayerObj*)&g_Player)
 extern s32 D_801F3A10;
 extern s32 D_801F3A14;
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 
 void func_801F0D58(struct X4_WeaponObj* arg0) {
     struct X4_PlayerObj* p = &g_Player;
@@ -2038,9 +2038,9 @@ void func_801F0D58(struct X4_WeaponObj* arg0) {
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 s32 is_off_screen(struct X4_BaseObj*, s32, s32);
-M2C_UNK apply_object_motion(void*);
+M2C_UNK apply_object_motion();
 M2C_UNK func_8002EE10(void*);
 M2C_UNK func_80049E50(void*);
 
@@ -2084,8 +2084,8 @@ void func_801F0F08(s8* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 play_sound();
+s32 set_animation();
 #define set_animation ((void (*)(void*, s32))set_animation)
 M2C_UNK func_80017B04(M2C_UNK*, M2C_UNK, M2C_UNK);
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
@@ -2142,7 +2142,7 @@ void func_801F0F98(struct X4_WeaponObj* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 s32 func_801EE34C(struct X4_WeaponObj* arg0, struct X4_PlayerObj* arg1,
                   s32 arg2);
 extern struct X4_PlayerObj g_Player;
@@ -2167,7 +2167,7 @@ void func_801F10A4(struct X4_WeaponObj* arg0) {
 extern struct X4_PlayerObj g_Player;
 #define g_Player (*(struct X4_PlayerObj*)&g_Player)
 extern s32 D_801F3A18;
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
+s32 play_sound();
 s32 func_801EE34C(struct X4_WeaponObj* arg0, struct X4_PlayerObj* arg1,
                   s32 arg2);
 
@@ -2193,9 +2193,9 @@ void func_801F110C(struct X4_WeaponObj* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 s32 is_off_screen(struct X4_BaseObj*, s32, s32);
-M2C_UNK apply_object_motion(void*);
+M2C_UNK apply_object_motion();
 
 void func_801F11B0(struct X4_BaseObj* arg0) {
     if (is_off_screen(arg0, 0x18, 0x18) == 0) {
@@ -2228,8 +2228,8 @@ void func_801F120C(void* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 play_sound();
+s32 set_animation();
 #define set_animation ((void (*)(void*, s32))set_animation)
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
 #define func_8002CCB0 ((void (*)(void*, s32, s32))func_8002CCB0)
@@ -2300,9 +2300,9 @@ void func_801F129C(struct X4_WeaponObj* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 #define set_animation ((void (*)(void*, s32))set_animation)
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
 #define func_8002CCB0 ((void (*)(void*, s32, s32))func_8002CCB0)
 void move_object();
@@ -2358,8 +2358,8 @@ void func_801F1450(struct X4_WeaponObj* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 play_sound();
+s32 set_animation();
 #define set_animation ((void (*)(void*, s32))set_animation)
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
 #define func_8002CCB0 ((void (*)(void*, s32, s32))func_8002CCB0)
@@ -2524,9 +2524,9 @@ void func_801F1AE8(struct X4_PlayerObj* arg0) {
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 #define set_animation ((void (*)(void*, s32))set_animation)
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
 #define func_8002CCB0 ((void (*)(void*, s32, s32))func_8002CCB0)
 void move_object();
@@ -2567,7 +2567,7 @@ void func_801F1CD4(void* arg0) {
 #include "common.h"
 #define M2C_UNK s32
 
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
 
 void func_801F1DD0(s8* arg0) {
@@ -2594,7 +2594,7 @@ void func_801F1DD0(s8* arg0) {
 #include "mmx6/x4.h"
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK clear_object_slot();
+s32 ZeroObjectState();
 extern struct X4_PlayerObj g_Player;
 #define g_Player (*(struct X4_PlayerObj*)&g_Player)
 
@@ -2604,7 +2604,7 @@ void func_801F1E78(struct PlayerObj* arg0) {
         M2C_FIELD(p, u8*, 0x98)--;
         M2C_FIELD(p, u8*, 0x99)--;
     }
-    ((M2C_UNK(*)())clear_object_slot)(arg0, arg0);
+    ((M2C_UNK(*)())ZeroObjectState)(arg0, arg0);
 }
 #undef g_Player
 
@@ -2612,7 +2612,7 @@ void func_801F1E78(struct PlayerObj* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 void* func_8003D480(M2C_UNK, s8, s8, void*);
 
 #define F_45(p) (*(u8*)((u8*)(p) + 0x45))
@@ -2639,7 +2639,7 @@ void func_801F1EC8(struct X4_WeaponObj* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 void move_object();
 extern struct X4_BackgroundObj background_objects[3];
 
@@ -2687,7 +2687,7 @@ void func_801F2000(struct X4_WeaponObj* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
 void move_object();
 extern struct X4_BackgroundObj background_objects[3];
@@ -2734,7 +2734,7 @@ void func_801F2094(struct X4_WeaponObj* arg0) {
 #include "mmx6/x4.h"
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-M2C_UNK clear_object_slot();
+s32 ZeroObjectState();
 extern struct X4_PlayerObj g_Player;
 #define g_Player (*(struct X4_PlayerObj*)&g_Player)
 
@@ -2768,7 +2768,7 @@ void func_801F21AC(void* arg0, u8 arg1) {
         M2C_FIELD(p, u8*, 0x98)--;
         M2C_FIELD(p, u8*, 0x99)--;
     }
-    clear_object_slot(arg0);
+    ZeroObjectState(arg0);
 }
 #undef g_Player
 
@@ -2776,8 +2776,8 @@ void func_801F21AC(void* arg0, u8 arg1) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 play_sound();
+s32 set_animation();
 #define set_animation ((void (*)(void*, s32))set_animation)
 s32 func_801EE34C();
 extern s32 D_80077A64[];
@@ -2841,12 +2841,12 @@ void func_801F226C(struct X4_WeaponObj* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 void move_object();
 s32 func_801EE34C();
 void func_8002F06C(void*);
 void* func_8003D480(M2C_UNK, s8, s8, void*);
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 #define set_animation ((void (*)(void*, s32))set_animation)
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
 #define func_8002CCB0 ((void (*)(void*, s32, s32))func_8002CCB0)
@@ -2929,11 +2929,11 @@ void func_801F23C8(struct X4_WeaponObj* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 void move_object();
 void func_8002F06C(void*);
 void* func_8003D480(M2C_UNK, s8, s8, void*);
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 #define set_animation ((void (*)(void*, s32))set_animation)
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
 #define func_8002CCB0 ((void (*)(void*, s32, s32))func_8002CCB0)
@@ -3036,7 +3036,7 @@ void func_801F2758(struct ObjectHeader* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 s32 func_801EE34C();
 extern struct X4_PlayerObj g_Player;
 #define g_Player (*(struct X4_PlayerObj*)&g_Player)
@@ -3096,7 +3096,7 @@ void func_801F28F4(s8* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
 
 #define F_S8(p, o) (*(s8*)((u8*)(p) + (o)))
@@ -3122,7 +3122,7 @@ void func_801F2950(void* arg0) {
 extern struct X4_PlayerObj g_Player;
 #define g_Player (*(struct X4_PlayerObj*)&g_Player)
 
-M2C_UNK clear_object_slot(void*);
+s32 ZeroObjectState();
 void func_801F29B8(struct X4_WeaponObj* arg0) {
     struct X4_WeaponObj* owner;
 
@@ -3138,7 +3138,7 @@ void func_801F29B8(struct X4_WeaponObj* arg0) {
             owner->unk7--;
         }
     }
-    ((void (*)())clear_object_slot)(OBJECT_HEADER(arg0));
+    ((void (*)())ZeroObjectState)(OBJECT_HEADER(arg0));
 }
 #undef g_Player
 
@@ -3150,7 +3150,7 @@ void func_801F29B8(struct X4_WeaponObj* arg0) {
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 #define SCRATCH_1C (*(u8**)0x1F80001C)
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 #define set_animation ((void (*)(void*, s32))set_animation)
 extern struct X4_PlayerObj g_Player;
 extern s32 D_801F3ABC;
@@ -3188,7 +3188,7 @@ void func_801F2A38(void* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 void move_object();
 extern struct X4_BackgroundObj background_objects[3];
 
@@ -3233,10 +3233,10 @@ extern struct X4_PlayerObj g_Player;
 extern s32 D_80077AB0;
 extern s32 D_801F3AF0;
 extern s16 D_801F3AF4[];
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 #define set_animation ((void (*)(void*, s32))set_animation)
-void animate_object(struct X4_AnimatedObj*);
-M2C_UNK clear_object_slot();
+void animate_object();
+s32 ZeroObjectState();
 void load_buffered_palette(s32, s32, s32);
 #define SCRATCH_1C (*(u8**)0x1F80001C)
 
@@ -3246,7 +3246,7 @@ void func_801F2C08(u8* arg0) {
     s32 i;
 
     if (M2C_FIELD(player, s8*, 5) != 0x4A) {
-        clear_object_slot(arg0);
+        ZeroObjectState(arg0);
         return;
     }
     if (M2C_FIELD(arg0, s8*, 4) == 0) {
@@ -3286,7 +3286,7 @@ void func_801F2C08(u8* arg0) {
         M2C_FIELD(arg0, s8*, 4)++;
     } else {
         if (player->spike_immune == 0) {
-            clear_object_slot(arg0);
+            ZeroObjectState(arg0);
             return;
         }
         animate_object((struct X4_AnimatedObj*)arg0);
@@ -3315,10 +3315,10 @@ extern struct X4_PlayerObj g_Player;
 #define g_Player (*(struct X4_PlayerObj*)&g_Player)
 extern s32 D_80077AB0;
 extern s16 D_801F3B20[];
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 #define set_animation ((void (*)(void*, s32))set_animation)
-void animate_object(struct X4_AnimatedObj*);
-M2C_UNK clear_object_slot();
+void animate_object();
+s32 ZeroObjectState();
 void load_buffered_palette(s32, s32, s32);
 #define SCRATCH_1C (*(u8**)0x1F80001C)
 
@@ -3328,7 +3328,7 @@ void func_801F2E0C(u8* arg0) {
     s32 i;
 
     if (M2C_FIELD(player, s8*, 5) != 0x4A) {
-        clear_object_slot(arg0);
+        ZeroObjectState(arg0);
         return;
     }
     if (M2C_FIELD(arg0, s8*, 4) == 0) {
@@ -3379,7 +3379,7 @@ void func_801F2E0C(u8* arg0) {
     }
     animate_object((struct X4_AnimatedObj*)arg0);
     if (M2C_FIELD(arg0, s8*, 0x46) == 0) {
-        clear_object_slot(arg0);
+        ZeroObjectState(arg0);
     }
 }
 #undef g_Player
@@ -3390,8 +3390,8 @@ void func_801F2E0C(u8* arg0) {
 #include "mmx6/x4.h"
 #include "mmx6/globals.h"
 
-M2C_UNK play_sound(M2C_UNK, M2C_UNK, void*);
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 play_sound();
+s32 set_animation();
 #define set_animation ((void (*)(void*, s32))set_animation)
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
 #define func_8002CCB0 ((void (*)(void*, s32, s32))func_8002CCB0)
@@ -3457,7 +3457,7 @@ void func_801F2F7C(struct X4_WeaponObj* arg0) {
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 M2C_UNK set_animation_frame(void*, M2C_UNK, s8);
 s32 is_off_screen(struct X4_BaseObj*, s32, s32);
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
@@ -3523,10 +3523,10 @@ extern struct X4_PlayerObj g_Player;
 extern s32 D_80077AD8;
 extern s32 D_801F3B08[];
 extern s16 D_801F3B40[];
-M2C_UNK set_animation(void*, M2C_UNK);
-void animate_object(struct X4_AnimatedObj*);
+s32 set_animation();
+void animate_object();
 M2C_UNK func_80017B04(M2C_UNK*, M2C_UNK, M2C_UNK);
-M2C_UNK clear_object_slot();
+s32 ZeroObjectState();
 void load_buffered_palette(s32, s32, s32);
 #define SCRATCH_14 (*(u8**)0x1F800014)
 #define SCRATCH_1C (*(u8**)0x1F80001C)
@@ -3543,13 +3543,13 @@ void func_801F3200(struct X4_WeaponObj* arg0) {
     player = &g_Player;
     t = player->action;
     if ((t ^ 0x4C) != 0) {
-        clear_object_slot(arg0);
+        ZeroObjectState(arg0);
         return;
     }
     if (arg0->state != 0) {
         animate_object((struct X4_AnimatedObj*)arg0);
         if (M2C_FIELD(arg0, s8*, 0x46) == 0) {
-            clear_object_slot(arg0);
+            ZeroObjectState(arg0);
             return;
         }
     } else {
@@ -3605,12 +3605,12 @@ void func_801F3200(struct X4_WeaponObj* arg0) {
 #define M2C_UNK s32
 #include "mmx6/x4.h"
 
-M2C_UNK set_animation(void*, M2C_UNK);
+s32 set_animation();
 #define set_animation ((void (*)(void*, s32))set_animation)
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 M2C_UNK func_80017B04(M2C_UNK*, M2C_UNK, M2C_UNK);
-M2C_UNK clear_object_slot();
-#define clear_object_slot ((void (*)())clear_object_slot)
+s32 ZeroObjectState();
+#define ZeroObjectState ((void (*)())ZeroObjectState)
 M2C_UNK func_8002CCB0(void*, M2C_UNK, M2C_UNK);
 #define func_8002CCB0 ((void (*)(void*, s32, s32))func_8002CCB0)
 void move_object();
@@ -3635,7 +3635,7 @@ void func_801F33F0(struct X4_WeaponObj* arg0) {
     player = &g_Player;
     t = player->action == 0x4D;
     if (!t) {
-        clear_object_slot();
+        ZeroObjectState();
         return;
     }
     if (arg0->state == 0) {
@@ -3677,13 +3677,13 @@ void func_801F33F0(struct X4_WeaponObj* arg0) {
     }
     func_8002CCB0(arg0, 0x20, 0x30);
     if (arg0->on_screen == 0) {
-        clear_object_slot(arg0);
+        ZeroObjectState(arg0);
         F_U8(player, 0xE1)++;
     }
 }
 #undef g_Player
 #undef set_animation
-#undef clear_object_slot
+#undef ZeroObjectState
 #undef func_8002CCB0
 #undef SCRATCH_14
 #undef SCRATCH_1C
@@ -3698,7 +3698,7 @@ void func_801F33F0(struct X4_WeaponObj* arg0) {
 #include "common.h"
 #include "mmx6/x4.h"
 
-void animate_object(struct X4_AnimatedObj*);
+void animate_object();
 
 void func_801F3640(u8* arg0) {
     animate_object(ANIMATED_OBJECT(arg0));
@@ -3711,10 +3711,10 @@ void func_801F3640(u8* arg0) {
 
 #define M2C_UNK s32
 
-M2C_UNK clear_object_slot(); /* extern */
+s32 ZeroObjectState(); /* extern */
 
 void func_801F3678(void) {
-    ((M2C_UNK(*)())clear_object_slot)();
+    ((M2C_UNK(*)())ZeroObjectState)();
 }
 
 // clang-format off
